@@ -257,6 +257,13 @@ def sequence_from_video(
         print(f"[!] No se pudo abrir el video: {video_path}")
         return None
 
+    # El timestamp solo lo usa el modo VIDEO, pero calcularlo es gratis. Si el
+    # contenedor no declara fps (algunos devuelven 0), 30 es una base sana: lo
+    # unico que MediaPipe exige es que crezca de forma monotona.
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    if not fps or fps != fps or fps <= 0:
+        fps = 30.0
+
     frames: list[np.ndarray] = []
     frame_index = 0
     try:
@@ -278,7 +285,10 @@ def sequence_from_video(
             if ESPEJADO_CANONICO:
                 frame = cv2.flip(frame, 1)
 
-            result = build_feature_vector(detector.process(frame), incluir_posicion)
+            timestamp_ms = int(frame_index / fps * 1000)
+            result = build_feature_vector(
+                detector.process(frame, timestamp_ms=timestamp_ms), incluir_posicion
+            )
             if keep_empty_frames or result.any_hand_present():
                 frames.append(result.vector.astype(np.float32))
 

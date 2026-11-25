@@ -26,6 +26,8 @@ from pathlib import Path
 
 import numpy as np
 
+from common.features import DEFAULT_DETECTION_CONFIDENCE, DEFAULT_RUNNING_MODE
+
 from .data import VideoSample, sequence_from_video
 
 # Si en este tiempo ningun worker devuelve un resultado, algo se rompio: un
@@ -61,20 +63,47 @@ def _init_worker(options: dict) -> None:
     from common.features import new_hands_detector
 
     _options = options
-    _detector = new_hands_detector(max_num_hands=2)
+    # En modo VIDEO el detector es estado de UN stream, asi que se crea uno por
+    # video en _extract_one: reusarlo arrastraria el tracker del video anterior
+    # y los timestamps dejarian de ser monotonos.
+    if options.get("running_mode", DEFAULT_RUNNING_MODE) == "VIDEO":
+        _detector = None
+        return
+
+    _detector = new_hands_detector(
+        max_num_hands=2,
+        min_hand_detection_confidence=options.get(
+            "detection_confidence", DEFAULT_DETECTION_CONFIDENCE
+        ),
+        running_mode="IMAGE",
+    )
 
 
 def _extract_one(job: tuple[int, str]) -> ExtractionResult:
     index, video_path = job
-    if _detector is None:
+    modo = _options.get("running_mode", DEFAULT_RUNNING_MODE)
+    if _detector is None and modo != "VIDEO":
         raise RuntimeError("El worker no fue inicializado con _init_worker.")
+
+    detector, es_propio = _detector, False
+    if modo == "VIDEO":
+        from common.features import new_hands_detector
+
+        detector = new_hands_detector(
+            max_num_hands=2,
+            min_hand_detection_confidence=_options.get(
+                "detection_confidence", DEFAULT_DETECTION_CONFIDENCE
+            ),
+            running_mode="VIDEO",
+        )
+        es_propio = True
 
     try:
         # Siempre se guarda la secuencia COMPLETA: descartar frames es barato y
         # reversible al entrenar, pero recuperarlos cuesta re-extraer todo.
         sequence = sequence_from_video(
             Path(video_path),
-            detector=_detector,
+            detector=detector,
             frame_step=_options["frame_step"],
             max_frames=_options["max_frames"],
             keep_empty_frames=True,
@@ -82,6 +111,9 @@ def _extract_one(job: tuple[int, str]) -> ExtractionResult:
         )
     except Exception as exc:  # un video corrupto no debe tirar toda la corrida
         return ExtractionResult(index=index, sequence=None, reason=f"error: {exc}")
+    finally:
+        if es_propio:
+            detector.close()
 
     if sequence is None or not len(sequence):
         return ExtractionResult(index=index, sequence=None, reason="video ilegible o vacio")
@@ -119,6 +151,8 @@ def extract_sequences(
     min_seq_len: int,
     keep_empty_frames: bool,
     incluir_posicion: bool = False,
+    detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE,
+    running_mode: str = DEFAULT_RUNNING_MODE,
     workers: int | None = None,
     progress_every: int = 25,
 ) -> tuple[dict[int, np.ndarray], list[tuple[str, str]]]:
@@ -133,6 +167,8 @@ def extract_sequences(
         "min_seq_len": min_seq_len,
         "keep_empty_frames": keep_empty_frames,
         "incluir_posicion": incluir_posicion,
+        "detection_confidence": detection_confidence,
+        "running_mode": running_mode,
     }
     jobs = [(idx, str(sample.path)) for idx, sample in enumerate(samples)]
     sequences: dict[int, np.ndarray] = {}

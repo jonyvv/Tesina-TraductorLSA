@@ -16,7 +16,14 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
-from common.features import feature_vector_length_de, feature_version_de
+from common.features import (
+    DEFAULT_DETECTION_CONFIDENCE,
+    DEFAULT_RUNNING_MODE,
+    RUNNING_MODES,
+    feature_vector_length_de,
+    feature_version_de,
+    mediapipe_version,
+)
 from lsa64.cache import FeatureCache, build_meta, save_cache
 from lsa64.config import (
     DEFAULT_FRAME_STEP,
@@ -53,6 +60,19 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="v2: agrega la posicion de la muneca al vector (138 -> 144). "
              "La ubicacion de la mano es un parametro fonologico que v1 descarta.",
+    )
+    parser.add_argument(
+        "--detection-confidence",
+        type=float,
+        default=DEFAULT_DETECTION_CONFIDENCE,
+        help=f"min_hand_detection_confidence de MediaPipe (default {DEFAULT_DETECTION_CONFIDENCE})",
+    )
+    parser.add_argument(
+        "--running-mode",
+        choices=RUNNING_MODES,
+        default=DEFAULT_RUNNING_MODE,
+        help="IMAGE detecta cada frame aislado; VIDEO mantiene un tracker entre "
+             "frames y recupera manos que la deteccion pura pierde",
     )
     parser.add_argument(
         "--workers",
@@ -102,6 +122,8 @@ def main() -> None:
     print(f"Sujetos : {len(sujetos)} -> {sujetos}")
     print(f"Workers : {workers}")
     print(f"Espejado: {ESPEJADO_CANONICO} (contrato ESPEJADO_CANONICO de common/features.py)")
+    print(f"Detector: modo {args.running_mode}, confianza {args.detection_confidence}, "
+          f"MediaPipe {mediapipe_version()}")
     print("Frames  : se guarda la secuencia completa; los sin mano se filtran al entrenar")
     if not sujetos:
         print("[!] Ningun video tiene sujeto identificable: el split no va a poder")
@@ -116,6 +138,8 @@ def main() -> None:
         min_seq_len=args.min_seq_len,
         keep_empty_frames=True,  # siempre completo; el filtro es del entrenamiento
         incluir_posicion=args.con_posicion,
+        detection_confidence=args.detection_confidence,
+        running_mode=args.running_mode,
         workers=workers,
     )
     elapsed = time.perf_counter() - start
@@ -138,6 +162,9 @@ def main() -> None:
             max_frames=args.max_frames,
             keep_empty_frames=True,
             espejado=ESPEJADO_CANONICO,
+            min_hand_detection_confidence=args.detection_confidence,
+            running_mode=args.running_mode,
+            mediapipe_version=mediapipe_version(),
             min_seq_len=args.min_seq_len,
             dataset_dir=str(dataset_root),
             n_videos_encontrados=len(samples),

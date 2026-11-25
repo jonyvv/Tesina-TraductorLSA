@@ -4,6 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from common.features import (
+    DEFAULT_DETECTION_CONFIDENCE,
+    DEFAULT_RUNNING_MODE,
     FEATURE_VECTOR_LENGTH,
     FEATURE_VERSION,
     feature_vector_length_de,
@@ -66,6 +68,11 @@ class LSA64TrainingConfig:
     # v2: agrega la posicion de la muneca al vector (138 -> 144). Ver el bloque
     # "Variante v2" de common/features.py.
     incluir_posicion: bool = False
+    # Configuracion del detector con que se extrajeron (o se van a extraer) las
+    # features. Entran al meta del cache y son claves invalidantes: un cache
+    # extraido en modo VIDEO no sirve para entrenar declarando IMAGE.
+    detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE
+    running_mode: str = DEFAULT_RUNNING_MODE
 
     def __post_init__(self) -> None:
         # feature_version y feature_vector_length son DERIVADOS: no se pueden

@@ -15,8 +15,11 @@ from pathlib import Path
 
 import numpy as np
 
+from common.features import mediapipe_version
+
 from .cache import (
     FeatureCache,
+    advertencia_de_version,
     build_meta,
     load_cache_if_compatible,
     puede_servir_frames_completos,
@@ -46,6 +49,8 @@ def _expected_meta(config: LSA64TrainingConfig) -> dict:
         max_frames=config.max_frames,
         keep_empty_frames=config.keep_empty_frames,
         espejado=ESPEJADO_CANONICO,
+        min_hand_detection_confidence=config.detection_confidence,
+        running_mode=config.running_mode,
     )
 
 
@@ -71,6 +76,8 @@ def _extract_and_cache(config: LSA64TrainingConfig, cache_path: Path) -> Feature
         max_frames=config.max_frames,
         min_seq_len=config.min_seq_len,
         keep_empty_frames=True,  # siempre completo; el filtro es del entrenamiento
+        detection_confidence=config.detection_confidence,
+        running_mode=config.running_mode,
         workers=workers,
     )
     if not sequences:
@@ -94,6 +101,9 @@ def _extract_and_cache(config: LSA64TrainingConfig, cache_path: Path) -> Feature
             max_frames=config.max_frames,
             keep_empty_frames=True,
             espejado=ESPEJADO_CANONICO,
+            min_hand_detection_confidence=config.detection_confidence,
+            running_mode=config.running_mode,
+            mediapipe_version=mediapipe_version(),
             min_seq_len=config.min_seq_len,
             dataset_dir=str(config.dataset_dir),
         ),
@@ -250,6 +260,11 @@ def load_features(config: LSA64TrainingConfig) -> FeatureCache:
         print(f"Cache de features: {cache_path}")
         print(f"  {cache.summary()}")
         print(f"  frames: {'completos' if config.keep_empty_frames else 'solo con mano'}")
+        print(f"  detector: modo {cache.meta.get('running_mode', 'IMAGE')}, "
+              f"confianza {cache.meta.get('min_hand_detection_confidence', 0.6)}")
+        aviso = advertencia_de_version(cache.meta, mediapipe_version())
+        if aviso:
+            print(f"[!] {aviso}")
 
         if config.keep_empty_frames and not puede_servir_frames_completos(cache.meta):
             raise ValueError(

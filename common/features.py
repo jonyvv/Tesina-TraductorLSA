@@ -79,6 +79,16 @@ FEATURES_PER_HAND = (
 )  # 1 + 63 + 5 = 69
 
 NUM_HANDS = 2  # slots fijos: [izquierda, derecha]
+
+# Configuracion del detector. Se centraliza porque tiene que ser IDENTICA en
+# extraccion y en servido: cambiarla en un solo lado desalinea las features sin
+# que FEATURE_VERSION se entere (versiona el esquema, no al detector).
+# IMAGE detecta cada frame aislado; VIDEO mantiene un tracker entre frames y
+# recupera bastantes manos que la deteccion pura pierde, a cambio de ser estado
+# por stream. En IMAGE, min_tracking_confidence no tiene ningun efecto.
+DEFAULT_DETECTION_CONFIDENCE = 0.6
+DEFAULT_RUNNING_MODE = "IMAGE"
+RUNNING_MODES = ("IMAGE", "VIDEO")
 FEATURE_VECTOR_LENGTH = FEATURES_PER_HAND * NUM_HANDS  # 138
 
 # ---------------------------------------------------------------------------
@@ -350,8 +360,9 @@ class HandDetector:
     """
 
     def __init__(self, model_path: Optional[str] = None, max_num_hands: int = 2,
-                 min_hand_detection_confidence: float = 0.6,
-                 min_tracking_confidence: float = 0.5):
+                 min_hand_detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE,
+                 min_tracking_confidence: float = 0.5,
+                 running_mode: str = DEFAULT_RUNNING_MODE):
         import mediapipe as mp
 
         path = Path(model_path) if model_path else DEFAULT_MODEL_PATH
@@ -362,23 +373,41 @@ class HandDetector:
                 f"para descargar 'hand_landmarker.task' (una sola vez, ~8 MB)."
             )
 
+        if running_mode not in RUNNING_MODES:
+            raise ValueError(f"running_mode invalido: {running_mode!r}. Usar IMAGE o VIDEO.")
+
         base_options = mp.tasks.BaseOptions(model_asset_path=str(path))
         options = mp.tasks.vision.HandLandmarkerOptions(
             base_options=base_options,
-            running_mode=mp.tasks.vision.RunningMode.IMAGE,
+            running_mode=getattr(mp.tasks.vision.RunningMode, running_mode),
             num_hands=max_num_hands,
             min_hand_detection_confidence=min_hand_detection_confidence,
             min_tracking_confidence=min_tracking_confidence,
         )
         self._mp = mp
+        self._running_mode = running_mode
         self._landmarker = mp.tasks.vision.HandLandmarker.create_from_options(options)
 
-    def process(self, frame_bgr: np.ndarray):
-        """Recibe un frame BGR (formato OpenCV) y devuelve un HandLandmarkerResult."""
+    @property
+    def running_mode(self) -> str:
+        return self._running_mode
+
+    def process(self, frame_bgr: np.ndarray, timestamp_ms: Optional[int] = None):
+        """Recibe un frame BGR (formato OpenCV) y devuelve un HandLandmarkerResult.
+
+        En modo VIDEO hace falta `timestamp_ms`, estrictamente creciente dentro
+        de la vida del detector: MediaPipe lo usa para el tracker y rechaza un
+        timestamp que no avanza. Un detector en modo VIDEO es ESTADO de UN
+        stream — no se puede compartir entre videos ni entre conexiones.
+        """
         import cv2
 
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         mp_image = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=rgb)
+        if self._running_mode == "VIDEO":
+            if timestamp_ms is None:
+                raise ValueError("En modo VIDEO hay que pasar timestamp_ms.")
+            return self._landmarker.detect_for_video(mp_image, int(timestamp_ms))
         return self._landmarker.detect(mp_image)
 
     def close(self):
@@ -392,8 +421,9 @@ class HandDetector:
 
 
 def new_hands_detector(model_path: Optional[str] = None, max_num_hands: int = 2,
-                        min_hand_detection_confidence: float = 0.6,
-                        min_tracking_confidence: float = 0.5) -> HandDetector:
+                        min_hand_detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE,
+                        min_tracking_confidence: float = 0.5,
+                        running_mode: str = DEFAULT_RUNNING_MODE) -> HandDetector:
     """Factory con parámetros consistentes en todo el proyecto (captura,
     entrenamiento y backend). Ver `HandDetector` para el detalle de uso."""
     return HandDetector(
@@ -401,7 +431,24 @@ def new_hands_detector(model_path: Optional[str] = None, max_num_hands: int = 2,
         max_num_hands=max_num_hands,
         min_hand_detection_confidence=min_hand_detection_confidence,
         min_tracking_confidence=min_tracking_confidence,
+        running_mode=running_mode,
     )
+
+
+def mediapipe_version() -> str:
+    """Version de MediaPipe instalada, para registrarla junto a las features.
+
+    FEATURE_VERSION versiona el ESQUEMA del vector (este modulo), no quien
+    produce los landmarks. Un salto de version de MediaPipe puede cambiar los
+    valores dejando el esquema intacto, asi que la provenencia se guarda
+    aparte: ver build_meta() en ml/lsa64/cache.py.
+    """
+    try:
+        import mediapipe
+
+        return str(mediapipe.__version__)
+    except Exception:
+        return "desconocida"
 
 
 # ---------------------------------------------------------------------------

@@ -17,6 +17,11 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
+from common.features import (
+    DEFAULT_DETECTION_CONFIDENCE,
+    DEFAULT_RUNNING_MODE,
+    RUNNING_MODES,
+)
 from lsa64.config import LSA64TrainingConfig, MODELS_DIR, default_cache_path
 from lsa64.source import resolve_dataset_root
 from lsa64.training import train_lsa64_model
@@ -52,6 +57,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-frames", type=int, default=120)
     parser.add_argument("--min-seq-len", type=int, default=8)
     parser.add_argument("--keep-empty-frames", action="store_true")
+    parser.add_argument(
+        "--detection-confidence",
+        type=float,
+        default=DEFAULT_DETECTION_CONFIDENCE,
+        help="con que min_hand_detection_confidence se extrajo el cache",
+    )
+    parser.add_argument(
+        "--running-mode",
+        choices=RUNNING_MODES,
+        default=DEFAULT_RUNNING_MODE,
+        help="con que running_mode de MediaPipe se extrajo el cache",
+    )
     parser.add_argument(
         "--con-posicion",
         action="store_true",
@@ -107,6 +124,8 @@ def main() -> None:
         min_seq_len=args.min_seq_len,
         keep_empty_frames=args.keep_empty_frames,
         incluir_posicion=args.con_posicion,
+        detection_confidence=args.detection_confidence,
+        running_mode=args.running_mode,
         dropout=args.dropout,
         weight_decay=args.weight_decay,
         aug_noise=args.aug_noise,
