@@ -2,6 +2,11 @@
 
 _Armado el 1/12/2026 sobre los 16 pendientes que lista `python docs/tesina/build/verificar.py`._
 
+**El despliegue, para que quede asentado:** el servicio de inferencia corre en el equipo de Jonatan,
+expuesto por **ngrok** en cuanto él levanta el backend, y la interfaz está publicada en **Vercel**.
+Las dos cosas en capa gratuita. Ése es el despliegue del proyecto —no hay otro planeado— y es el
+esquema que ya describe la sección 13.4. Ver la tarea 2.
+
 **Cómo se usa este archivo.** Es el tablero que vamos moviendo entre Leandro y Jonatan: una tarea
 por bloque, con los pasos concretos, quién la hace y qué hueco del documento cierra. Se actualiza
 acá mismo (es un `.md` en git): cuando una tarea se termina, se marca `[x]`, se escribe en una línea
@@ -60,51 +65,67 @@ D-2 y D-3 conviene resolverlas en la misma charla, porque la segunda vuelve irre
 
 ---
 
-## 2. Despliegue
+## 2. Despliegue: verificarlo y documentarlo
 
-**Leandro · 2–3 h · cierra 13.4 y el punto 5 de las conclusiones · habilita las tareas 3 y 4**
+**Jonatan (su equipo y el túnel) + Leandro (Vercel y el documento) · 1 h · cierra 13.4 y el punto 5
+de las conclusiones**
 
-Es la tarea que más cosas destraba: sin ella no hay latencia "desplegado" (tarea 4), ni prueba en el
-teléfono (tarea 3), ni dirección pública para el Anexo C.
+**El despliegue ya existe y es el que va a quedar**: el servicio de inferencia corre en el equipo de
+Jonatan y queda expuesto por **ngrok** en cuanto él levanta el backend, y la interfaz está publicada
+en **Vercel**. Las dos cosas en capa gratuita. Es exactamente el esquema que ya describe 13.4 —sitio
+estático servido por HTTPS más el contenedor en una computadora de los autores detrás de un túnel
+con certificado TLS—, así que **no hay nada que montar ni que reescribir en el capítulo**: falta
+verificarlo de punta a punta y traer los datos que el hueco de 13.4 pide.
 
 Pasos:
 
-- [ ] 1. Construir y levantar la imagen, ya con el `Dockerfile` arreglado:
+- [ ] 1. **Jonatan pasa tres datos**: el dominio fijo de su túnel de ngrok, si levanta el backend
+      con el contenedor o con uvicorn directo (cambia el tiempo de arranque que se informa: el
+      contenedor tarda ~15 s en responder `/health`) y el comando con el que levanta el túnel.
+- [ ] 2. Poner ese dominio en `frontend/config.js` (`window.LSA_CONFIG.backend`) y volver a
+      publicar en Vercel. Una sola vez, porque el dominio de la capa gratuita de ngrok no cambia al
+      reiniciar el túnel.
+- [ ] 3. **Jonatan arranca el backend con `LSA_CORS_ORIGINS` igual al dominio de Vercel.** Esto hay
+      que hacerlo sí o sí, por dos razones: sin la variable el backend acepta **cualquier** origen
+      (`origenes_permitidos` devuelve `*`), y 13.2 afirma que en la versión desplegada está
+      restringido —si no se fija, el documento dice una cosa y el sistema hace otra, y eso es
+      justamente lo que un jurado puede pedir ver—. Dos cuidados:
+      - el valor va **con esquema y sin barra final** (`https://loquesea.vercel.app`), porque la
+        comparación es exacta;
+      - **los dominios de vista previa de Vercel son otros** (`...-git-....vercel.app`): si prueban
+        desde uno de ésos, hay que agregarlo separado por coma o el WebSocket se rechaza antes de
+        aceptarse. Ojo que el error no se ve como un problema de CORS: la conexión simplemente no
+        abre, porque `/ws/translate` valida el `Origin` por su cuenta.
+- [ ] 4. Abrir la página de Vercel **desde otra red** (datos del celular, por ejemplo) y comprobar,
+      en este orden: que `/health` y `/model/info` devuelvan JSON y no el HTML de la página de aviso
+      de ngrok, que la cámara arranque, que reconozca una seña y que el panel de métricas muestre
+      valores. Si aparece el HTML de aviso, hay que mandar el encabezado
+      `ngrok-skip-browser-warning` desde el cliente: **ese cambio lo hago yo**, avisame.
+- [ ] 5. Anotar para 13.4: **la dirección pública de la interfaz** (la de Vercel), que el servicio
+      corre en el equipo de uno de los autores expuesto por el túnel, el tiempo de arranque hasta
+      que `/health` responde, y los cupos de las capas gratuitas que se están usando (ngrok: 1 GB de
+      transferencia y 20.000 pedidos HTTP por mes).
+- [ ] 6. **Para la mesa**: la disponibilidad depende de que el equipo de Jonatan esté prendido con el
+      túnel arriba. El capítulo ya lo dice como limitación; lo que hay que hacer es coordinarlo el
+      día de la defensa —backend y túnel levantados **antes** de entrar— y tener el plan B de servir
+      todo desde la notebook en local, porque ahí el frontend lo sirve el mismo backend y CORS ni
+      interviene.
 
-      docker build -t traductor-lsa .
-      docker run --rm -p 8000:8000 -e LSA_CORS_ORIGINS="https://<dominio-del-front>" traductor-lsa
-
-- [ ] 2. Verificar en local que responde antes de exponer nada: `http://localhost:8000/health` y
-      `/model/info` tienen que devolver JSON (el contenedor tarda ~15 s en estar listo).
-- [ ] 3. Levantar el túnel de ngrok contra el 8000, con el dominio fijo de la cuenta gratuita.
-      Anotar el comando exacto que se usó: va al texto de 13.4.
-- [ ] 4. **Comprobar la página de aviso de ngrok.** Si los `fetch` a `/health` y `/model/info`
-      reciben HTML en lugar de JSON, hay que mandar el encabezado `ngrok-skip-browser-warning` desde
-      el cliente. Si pasa, decímelo: el cambio en `frontend/app.js` **puedo hacerlo yo**.
-- [ ] 5. Publicar la interfaz como sitio estático por HTTPS (la carpeta `frontend/`) y poner el
-      dominio del túnel en `frontend/config.js` (`window.LSA_CONFIG.backend`). Una sola vez, porque
-      el dominio de ngrok no cambia al reiniciar.
-- [ ] 6. Probar de punta a punta desde otra red (datos del celular, por ejemplo): cámara, una seña
-      reconocida y el panel de métricas con valores.
-- [ ] 7. Anotar para el documento: **la dirección pública**, los pasos tal como quedaron, el tiempo
-      de arranque en frío del contenedor y los cupos de la capa gratuita que se estén usando
-      (1 GB de transferencia y 20.000 pedidos HTTP por mes).
-
-**Puedo hacerlo yo:** redactar 13.4 y la conclusión 5 con los datos del punto 7, y el encabezado de
-ngrok si hace falta. El despliegue en sí no, porque necesita las cuentas.
-
----
+**Puedo hacerlo yo:** redactar 13.4 y la conclusión 5 con los datos del punto 5, y el encabezado de
+ngrok si hace falta. Lo que no: levantar el túnel en el equipo de Jonatan ni publicar en Vercel,
+porque son sus cuentas.
 
 ## 3. Capturas de pantalla
 
-**Leandro · 1 h · cierra 12.1, 12.7 y 7.1.2**
+**Leandro · 1 h · cierra 12.1, 12.7 y 7.1.2 · el teléfono necesita el backend de Jonatan prendido**
 
 - [ ] **Captura con la cámara activa** (`figuras/cap_interfaz_camara.png`): esqueleto de la mano
       dibujado, una seña reconocida, el panel de métricas con valores y el texto acumulado. Sin
       otras personas de fondo. Las señas que el modelo reconoce mejor son **Verde, Dónde, Dulce de
       leche, Agua y Rojo**: conviene usar una de ésas para que la captura muestre un acierto.
-- [ ] **Prueba en un teléfono real**, después del despliegue (sin HTTPS el navegador no da acceso a
-      la cámara). Mirar que no desborde a 320, 360 y 400 px de ancho. Si desborda, mandame la
+- [ ] **Prueba en un teléfono real** contra la página de Vercel, con el túnel de Jonatan arriba
+      (hace falta HTTPS: sin eso el navegador del teléfono no da acceso a la cámara, así que no
+      sirve probar contra `localhost` desde el celular). Mirar que no desborde a 320, 360 y 400 px de ancho. Si desborda, mandame la
       captura y **lo arreglo yo** en `styles.css`.
 - [ ] **Captura del tablero de Trello** para 7.1.2.
 
@@ -115,7 +136,7 @@ entrada en el índice de figuras, y regenerar el documento.
 
 ## 4. Latencia en tiempo real
 
-**Leandro · 1 h · cierra 14.8.1 · depende de la tarea 2**
+**Leandro · 1 h · cierra 14.8.1 · el escenario desplegado necesita a Jonatan prendido**
 
 La tabla pide tres escenarios por dos frecuencias. Ya hay una medición: **local sin Docker, 8 fps:
 23 ms total, 21 ms servidor, 2 ms red** (17/11).
@@ -129,9 +150,13 @@ La tabla pide tres escenarios por dos frecuencias. Ya hay una medición: **local
       |---|---|---|
       | Servidor local (mismo equipo) | 23 / 21 / 2 ms | |
       | En la red local (otro dispositivo) | | |
-      | Desplegado (por el túnel) | | |
+      | Desplegado (Vercel → túnel → equipo de Jonatan) | | |
 
       El selector de fps está en la interfaz; el valor por defecto es 8.
+- [ ] **El escenario desplegado hay que medirlo con Jonatan**, y el cómputo del servidor que salga
+      va a ser el de **su** equipo, no el de la notebook donde se midió el local. Eso hay que
+      aclararlo en 14.8.1 al presentar la tabla: si no, parece que los tres escenarios comparan la
+      misma máquina y la columna del servidor no se puede leer.
 - [ ] Anotar también si a 15 fps se acumulan envíos pendientes (el cliente los descarta a partir de
       un límite, justamente para que la latencia no crezca sin freno): si pasa, es un dato para el
       texto.
@@ -312,9 +337,13 @@ cd docs/tesina/build && node build.js && powershell -ExecutionPolicy Bypass -Fil
 ## 12. Orden sugerido
 
 1. **Decisiones D-2 y D-3** (Jonatan) y **D-1 y D-4** (con el tutor). Sin D-2 la tarea 5 no arranca.
-2. **Tarea 1** (higiene) — 20 minutos que destraban el despliegue.
-3. **Tarea 2** (despliegue) → **4** (latencia) → **3** (capturas y teléfono). En ese orden, porque
-   cada una necesita la anterior.
+2. **Tarea 1** (higiene) — 20 minutos. Los arreglos del `Dockerfile` le importan sobre todo a
+   Jonatan, que es quien levanta el servicio: si lo corre con el contenedor, sin esos cambios no
+   arranca.
+3. **Tareas 2, 4 y 3 en una sola sentada con Jonatan**, que ahora entra en una tarde: el despliegue
+   ya está arriba, así que es pedirle que levante el backend con `LSA_CORS_ORIGINS`, verificar de
+   punta a punta, medir las seis latencias y sacar las capturas y la prueba del teléfono contra la
+   página de Vercel, todo en la misma sesión.
 4. **Tarea 5** (un solo capítulo 14) en paralelo, que no depende de nada de Leandro.
 5. **Tarea 9** (CI) y la parte de código de la **7** las puedo ir haciendo mientras ustedes hacen lo
    de arriba.

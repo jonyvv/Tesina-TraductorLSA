@@ -28,12 +28,17 @@ moviendo.
 
 ## 2. Trabajo ordenado, con lo que cierra cada cosa
 
-### A. Desplegar el sistema — **Leandro**
+### A. Despliegue: verificarlo y documentarlo — **Jonatan y Leandro**
 
 | Hueco | Qué dato hay que traer |
 |---|---|
 | **13.4 Despliegue** | La dirección pública de la interfaz, los pasos seguidos y la latencia medida contra el servicio expuesto por el túnel. |
 | **Conclusiones, punto 5** | Una línea con el resultado del despliegue. |
+
+**El despliegue ya está arriba**: el backend corre en el equipo de Jonatan y ngrok lo expone en
+cuanto él lo levanta, y la interfaz está publicada en Vercel, las dos en capa gratuita. Lo que falta
+es verificarlo de punta a punta, fijar `LSA_CORS_ORIGINS` al dominio de Vercel y traer los datos
+—los pasos están en `TAREAS_PENDIENTES.md`, tarea 2—.
 
 La imagen ya está construida y probada: `docker run --rm -p 8000:8000 traductor-lsa` levanta el
 servicio que va detrás del túnel. La dirección configurable del backend (`frontend/config.js`) y la
