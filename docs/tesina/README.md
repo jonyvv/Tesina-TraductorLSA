@@ -6,6 +6,7 @@ El texto de la tesina vive en Markdown, un archivo por capítulo, y se convierte
 docs/tesina/
 ├── PLAN.md              # historia del plan, decisiones y hallazgos de la revisión
 ├── PENDIENTES.md        # qué falta completar en el documento, agrupado por la acción que lo cierra
+├── TAREAS_PENDIENTES.md # el tablero: paso a paso de cada tarea, quién la hace y qué hueco cierra
 ├── capitulos/           # el texto: 00_ a 51_, en el orden del documento
 ├── figuras/             # PNG + generar_figuras.py (las figuras de resultados salen de ml/reports/)
 ├── build/

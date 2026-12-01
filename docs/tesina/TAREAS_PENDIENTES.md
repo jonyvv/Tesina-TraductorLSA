@@ -1,0 +1,332 @@
+# Tareas pendientes — tablero de trabajo
+
+_Armado el 1/12/2026 sobre los 16 pendientes que lista `python docs/tesina/build/verificar.py`._
+
+**Cómo se usa este archivo.** Es el tablero que vamos moviendo entre Leandro y Jonatan: una tarea
+por bloque, con los pasos concretos, quién la hace y qué hueco del documento cierra. Se actualiza
+acá mismo (es un `.md` en git): cuando una tarea se termina, se marca `[x]`, se escribe en una línea
+qué dato salió y se completa el hueco del capítulo.
+
+Los otros dos archivos siguen sirviendo para otra cosa, para no duplicar:
+
+- **`PENDIENTES.md`** — inventario de los 16 huecos y las decisiones abiertas, agrupado por lo que
+  los cierra. Es la foto del estado del documento.
+- **`PLAN.md`** — historia del plan (septiembre a noviembre) y los hallazgos de la revisión del
+  código. No se actualiza más; vale como registro.
+- **`TAREAS_PENDIENTES.md`** (este) — el paso a paso de cada tarea.
+
+**Dónde dice "puedo hacerlo yo"** es trabajo que puede hacer Claude en una sesión del repo: código,
+scripts, recálculos sobre los reportes que ya están y redacción de los párrafos. Lo que no puede
+hacer es todo lo que necesita una cámara, un teléfono, una cuenta, los videos de LSA64 en el disco
+o una decisión de ustedes.
+
+---
+
+## 0. Qué hay que decidir antes (nos bloquea texto)
+
+| # | Decisión | Quién | Por qué bloquea |
+|---|---|---|---|
+| **D-1** | **Título**: ¿se unifica con el del anteproyecto o se cambia el del anteproyecto? | Con el tutor | Cambia la carátula (`build/build.js`), el resumen y las citas internas. |
+| **D-2** | **¿Cuál es la ejecución "definitiva"?** Hoy conviven `loso_do40_fd30.json` (81,7 % ± 7,9 %, la regularizada) y `loso_ref_gpu.json` (81,0 % ± 6,1 %, el mismo modelo en la máquina con GPU). El capítulo 14 informa 79,8 % ± 8,9 % (`loso_lsa64.json`) como referencia. | Jonatan | De esto depende **toda la tarea 5**: no se puede "repetir el análisis sobre la ejecución regularizada" sin saber cuál es. |
+| **D-3** | **¿v2 (features con posición) pasa a ser el resultado principal?** 83,4 % ± 7,2 % contra 81,0 % de v1 en el mismo equipo. | Jonatan + tutor | Si es sí, las tareas 5, 6 y 7 se hacen sobre v2 y hay que reentrenar el `.pt` del backend y reescribir 14.2, 14.10, el resumen y las conclusiones. **Mi recomendación: no.** A esta altura el costo de reescritura es alto y v2 depende del encuadre de la cámara; conviene dejarlo como está hoy, medido y explicado en 14.6.4, y mencionarlo en trabajo futuro. |
+| **D-4** | **Interlineado** (1,5 como está, o doble como pide el formato escaneado). | Con el tutor | Con doble el documento da ~144 páginas y se pasa del máximo de 120. |
+| **D-5** | **Licencia del repositorio.** Hoy no hay `LICENSE`. | Los dos | Si se agrega (MIT, por ejemplo) se puede decir "código abierto" en vez de "repositorio público". Es un `LICENSE` y una línea en el Anexo C: **puedo hacerlo yo** cuando elijan. |
+
+D-2 y D-3 conviene resolverlas en la misma charla, porque la segunda vuelve irrelevante a la primera.
+
+---
+
+## 1. Higiene del repositorio (antes de todo lo demás)
+
+**Leandro · 20 min · no cierra ningún hueco, pero destraba el resto**
+
+- [ ] **Commitear los tres archivos sueltos.** Hoy están sin commitear y son arreglos reales que el
+      despliegue necesita:
+      - `Dockerfile`: agrega `libegl1` y `libgles2` (sin ellas el backend no arranca en el
+        contenedor) y reinstala OpenCV sin interfaz gráfica después de MediaPipe.
+      - `backend/requirements.txt`: fija `torch==2.12.1`.
+      - `frontend/styles.css`: el globo de ayuda se cortaba por la izquierda en una sola columna.
+- [ ] **Mergear `docs/tesina` a `test`** (26 commits adelante). Ojo: `mejoras/despliegue` **ya está
+      contenida** en `docs/tesina`, así que esa rama no hay que mergearla aparte —`PENDIENTES.md` y
+      `PLAN.md` dicen que sigue pendiente y eso ya no es cierto.
+- [ ] **Jonatan: configurar su nombre en git.** 26 de los 40 commits figuran como `Your Name`:
+
+      git config --global user.name "Jonatan Videla"
+      git config --global user.email "<su mail>"
+
+      Los commits viejos no se arreglan (reescribir la historia de una rama compartida es peor), pero
+      de acá en adelante quedan con su nombre. Si el tribunal mira el repo, hoy parece que escribió
+      una sola persona.
+
+---
+
+## 2. Despliegue
+
+**Leandro · 2–3 h · cierra 13.4 y el punto 5 de las conclusiones · habilita las tareas 3 y 4**
+
+Es la tarea que más cosas destraba: sin ella no hay latencia "desplegado" (tarea 4), ni prueba en el
+teléfono (tarea 3), ni dirección pública para el Anexo C.
+
+Pasos:
+
+- [ ] 1. Construir y levantar la imagen, ya con el `Dockerfile` arreglado:
+
+      docker build -t traductor-lsa .
+      docker run --rm -p 8000:8000 -e LSA_CORS_ORIGINS="https://<dominio-del-front>" traductor-lsa
+
+- [ ] 2. Verificar en local que responde antes de exponer nada: `http://localhost:8000/health` y
+      `/model/info` tienen que devolver JSON (el contenedor tarda ~15 s en estar listo).
+- [ ] 3. Levantar el túnel de ngrok contra el 8000, con el dominio fijo de la cuenta gratuita.
+      Anotar el comando exacto que se usó: va al texto de 13.4.
+- [ ] 4. **Comprobar la página de aviso de ngrok.** Si los `fetch` a `/health` y `/model/info`
+      reciben HTML en lugar de JSON, hay que mandar el encabezado `ngrok-skip-browser-warning` desde
+      el cliente. Si pasa, decímelo: el cambio en `frontend/app.js` **puedo hacerlo yo**.
+- [ ] 5. Publicar la interfaz como sitio estático por HTTPS (la carpeta `frontend/`) y poner el
+      dominio del túnel en `frontend/config.js` (`window.LSA_CONFIG.backend`). Una sola vez, porque
+      el dominio de ngrok no cambia al reiniciar.
+- [ ] 6. Probar de punta a punta desde otra red (datos del celular, por ejemplo): cámara, una seña
+      reconocida y el panel de métricas con valores.
+- [ ] 7. Anotar para el documento: **la dirección pública**, los pasos tal como quedaron, el tiempo
+      de arranque en frío del contenedor y los cupos de la capa gratuita que se estén usando
+      (1 GB de transferencia y 20.000 pedidos HTTP por mes).
+
+**Puedo hacerlo yo:** redactar 13.4 y la conclusión 5 con los datos del punto 7, y el encabezado de
+ngrok si hace falta. El despliegue en sí no, porque necesita las cuentas.
+
+---
+
+## 3. Capturas de pantalla
+
+**Leandro · 1 h · cierra 12.1, 12.7 y 7.1.2**
+
+- [ ] **Captura con la cámara activa** (`figuras/cap_interfaz_camara.png`): esqueleto de la mano
+      dibujado, una seña reconocida, el panel de métricas con valores y el texto acumulado. Sin
+      otras personas de fondo. Las señas que el modelo reconoce mejor son **Verde, Dónde, Dulce de
+      leche, Agua y Rojo**: conviene usar una de ésas para que la captura muestre un acierto.
+- [ ] **Prueba en un teléfono real**, después del despliegue (sin HTTPS el navegador no da acceso a
+      la cámara). Mirar que no desborde a 320, 360 y 400 px de ancho. Si desborda, mandame la
+      captura y **lo arreglo yo** en `styles.css`.
+- [ ] **Captura del tablero de Trello** para 7.1.2.
+
+**Puedo hacerlo yo:** insertar las figuras en los capítulos con su epígrafe, referencia cruzada y
+entrada en el índice de figuras, y regenerar el documento.
+
+---
+
+## 4. Latencia en tiempo real
+
+**Leandro · 1 h · cierra 14.8.1 · depende de la tarea 2**
+
+La tabla pide tres escenarios por dos frecuencias. Ya hay una medición: **local sin Docker, 8 fps:
+23 ms total, 21 ms servidor, 2 ms red** (17/11).
+
+- [ ] Para cada una de las seis combinaciones: abrir la interfaz, dejar la cámara andando ~30 s con
+      las manos a la vista (el panel promedia las últimas 30 muestras), y anotar los tres valores
+      que muestra: **latencia total**, **cómputo del servidor** y **red** (que el panel calcula como
+      la diferencia).
+
+      | Escenario | 8 fps | 15 fps |
+      |---|---|---|
+      | Servidor local (mismo equipo) | 23 / 21 / 2 ms | |
+      | En la red local (otro dispositivo) | | |
+      | Desplegado (por el túnel) | | |
+
+      El selector de fps está en la interfaz; el valor por defecto es 8.
+- [ ] Anotar también si a 15 fps se acumulan envíos pendientes (el cliente los descarta a partir de
+      un límite, justamente para que la latencia no crezca sin freno): si pasa, es un dato para el
+      texto.
+
+**Puedo hacerlo yo:** armar la tabla en 14.8.1 y redactar la lectura de los números una vez que
+estén.
+
+---
+
+## 5. Que todo el capítulo 14 informe la misma ejecución
+
+**Jonatan decide, pero el trabajo puedo hacerlo yo · cierra 14.2 (y arregla 14.4, 14.5 y 14.7.1)**
+
+**Buena noticia: no hay que reentrenar nada.** Los reportes guardan `accuracy_por_clase`,
+`labels` y `predicciones` completas, así que el análisis por clase, la matriz de confusión, la
+correlación con la retención y la comparación con la línea base se **recalculan** desde el JSON que
+ya está en `ml/reports/`. Hoy `docs/tesina/figuras/generar_figuras.py` lee `loso_lsa64.json` (la
+ejecución de referencia, 79,8 %) en las figuras de accuracy por clase, matriz de confusión y
+retención; la regularizada (`loso_do40_fd30.json`, 81,7 %) sólo se usa en una.
+
+Pasos, una vez resuelta la decisión D-2:
+
+- [ ] 1. Jonatan confirma cuál es la ejecución definitiva (ver D-2).
+- [ ] 2. Apuntar `fig_accuracy_por_clase`, `fig_matriz_confusion` y `fig_retencion_vs_accuracy` a
+      ese reporte y regenerar las figuras. La retención por sujeto no depende de la ejecución, así
+      que la correlación se recalcula sola con la exactitud nueva.
+- [ ] 3. Recalcular la comparación con la línea base:
+
+      python ml/comparar_modelos.py --a ml/reports/loso_do40_fd30.json --b ml/reports/baseline_rf_loso.json --nombre-a BiLSTM --nombre-b RandomForest --output ml/reports/comparacion_bilstm_rf.json
+
+      (hoy ese archivo compara el RF contra la ejecución de 79,8 %).
+- [ ] 4. Actualizar en el texto los números de 14.4, 14.5 y 14.7.1, **la tabla de pares confundidos**
+      (cambia con la ejecución) y el párrafo "A qué ejecución corresponde cada análisis" de 14.2,
+      que hoy explica justamente que los análisis son de otra ejecución: si todo pasa a la
+      definitiva, ese párrafo se simplifica.
+- [ ] 5. Regenerar el documento y mirar el número de páginas.
+
+**Puedo hacerlo yo:** los pasos 2 a 5 enteros. Sólo necesito el paso 1.
+
+---
+
+## 6. Los pares más confundidos, mirados en los videos
+
+**Jonatan · 1–1,5 h · cierra 14.4.2, 14.7.2 y la figura del Anexo A**
+
+Ojo con el enunciado, porque cambió: la hipótesis de que las señas confundidas "comparten
+configuración y difieren en ubicación" **quedó descartada** por la medición de v2 (14.7.2). Mirar
+los videos sigue sirviendo, pero para **describir** en qué se parecen las señas que el sistema
+confunde, no para confirmar esa hipótesis.
+
+Los pares de hoy (cambian si se rehace la tarea 5 primero, así que conviene hacer la 5 antes):
+Aprender↔Caramelo (12 y 9 casos), Ayudar→Agradecer (11), Espumadera→Brillante (10), Hijo→Mujer (8),
+Hombre→Aprender (7).
+
+- [ ] 1. Tener los videos de LSA64 en el disco (en `data/` no están; se pasan con `--dataset-dir`,
+      `--dataset-archive` o `--download-url`).
+- [ ] 2. Mirar los dos videos de cada par y escribir **una línea por par**: qué comparten (mano,
+      forma, trayectoria) y en qué se diferencian.
+- [ ] 3. Sacar un cuadro representativo de cada seña involucrada, para la figura.
+- [ ] 4. Con eso se cierran los tres huecos de una vez: la descripción en 14.4.2 y 14.7.2, y la
+      **figura del Anexo A** con señas de ejemplo de LSA64 — que hay que acompañar con la cita de la
+      fuente y la licencia **CC BY-NC-SA 4.0**, como pide el anteproyecto.
+
+**Puedo hacerlo yo:** el script que extrae los cuadros y arma la figura con sus epígrafes, y la
+redacción de los párrafos a partir de las líneas del paso 2. Mirar los videos no, obviamente.
+
+---
+
+## 7. Retención: umbrales más bajos y modo VIDEO de MediaPipe
+
+**Jonatan, con un cambio de código mío · 2 h + ~47 min de extracción · cierra 9.10**
+
+Es la variable que más explica la diferencia entre personas (correlación 0,68 con la exactitud), así
+que es el experimento con más chance de mover el número.
+
+Hoy `common/features.py` crea el detector en `RunningMode.IMAGE` fijo, que vuelve a buscar la palma
+desde cero en cada cuadro, y el umbral (`min_hand_detection_confidence=0.6`) no se puede pasar por
+línea de comandos a `ml/extract_features.py`.
+
+- [ ] 1. **Puedo hacerlo yo:** exponer en `HandDetector` el modo (`IMAGE`/`VIDEO`, que necesita
+      pasar la marca de tiempo de cada cuadro) y agregar `--min-detection-confidence` y
+      `--running-mode` a `ml/extract_features.py`, con los valores de hoy como predeterminados para
+      que nada cambie si no se piden.
+- [ ] 2. Jonatan extrae con umbral 0,4 y 0,5 y con modo VIDEO, y cuenta **cuántas de las 338
+      secuencias descartadas se recuperan**.
+- [ ] 3. Correr el LOSO con el caché nuevo y comparar contra la ejecución definitiva:
+
+      python ml/evaluate_loso.py --cache <nuevo.npz> --dropout 0.4 --aug-frame-drop 0.30 --output ml/reports/loso_video_umbral.json
+      python ml/comparar_modelos.py --a ml/reports/loso_video_umbral.json --b ml/reports/loso_do40_fd30.json --nombre-a "VIDEO 0,4" --nombre-b "Definitiva"
+
+- [ ] 4. Si mejora, queda para 9.10 y para trabajo futuro; **reentrenar el modelo servido con esa
+      configuración es decisión aparte**, porque arrastra el `.pt` del backend y los números del
+      capítulo 14.
+
+Mientras se toca eso: en `common/features.py`, `build_feature_vector` **pierde una mano sin avisar**
+si MediaPipe etiqueta las dos como `Right` (pasa con oclusiones). Arreglarlo cambia las features y
+obliga a reextraer, así que va en el mismo viaje que este experimento o no va.
+
+---
+
+## 8. La brecha con el uso en tiempo real
+
+**Los dos · 3–4 h · cierra 14.8.2 · es el riesgo más grande para la demo**
+
+El modelo se entrenó con señas **completas** a 30 fps y en vivo recibe **ventanas deslizantes de 8
+cuadros a 8 fps**: ve las señas aceleradas y cortadas en cualquier punto. El 79,8 % del LOSO no dice
+nada sobre cómo anda frente a la cámara. El texto ya lo declara como limitación y promete dos
+acciones:
+
+- [ ] **(a) Alinear la frecuencia.** Dos caminos: subir el cliente a 15 fps y remuestrear del lado
+      del servidor, o reentrenar con un `frame_step` equivalente al del cliente. El primero no
+      obliga a reentrenar; **la parte de código puedo hacerla yo**, la decisión y el reentrenamiento
+      son de Jonatan.
+- [ ] **(b) Segmentar por presencia de manos** en lugar de la ventana fija: acumular mientras haya
+      manos a la vista y clasificar la secuencia completa al bajarlas, que es como se entrenó.
+      **Puedo implementarlo yo** en el backend y el cliente, detrás de una opción para poder
+      comparar los dos modos.
+- [ ] Medir los dos modos con la tarea 4 ya andando y escribir el resultado en 14.8.2.
+
+Si el tiempo no alcanza: **(b) sola ya mejora la demo** y es la que mejor se explica en la defensa.
+Lo que no conviene es llegar a la mesa sin haber probado ninguna de las dos, porque la primera
+pregunta va a ser "¿y en vivo cómo anda?".
+
+---
+
+## 9. Pruebas automáticas en cada push
+
+**Puedo hacerlo yo entero · 45 min · cierra 13.1.3**
+
+- [ ] 1. Crear `.github/workflows/tests.yml`: Python 3.12, instalar `requirements-dev.txt`, bajar el
+      modelo de MediaPipe (`python common/download_model.py`) y correr `pytest tests ml/tests`.
+- [ ] 2. **Que falle si los tests de punta a punta se saltean.** Hoy los nueve tests del backend se
+      saltean solos si no está instalado `httpx2`, así que en una máquina limpia podrían saltearse
+      sin que nadie se entere. El paso de CI tiene que verificarlo explícitamente.
+- [ ] 3. Pushear a `jonyvv/Tesina-TraductorLSA` y esperar el primer tilde verde.
+- [ ] 4. Escribir en 13.1.3 qué corre, cuándo y qué pasa si falla.
+
+Lo único que necesito de ustedes es el OK para agregar el workflow y que alguno mire que la primera
+corrida pase en GitHub.
+
+---
+
+## 10. Trámites y forma
+
+**Los dos · 1–2 h**
+
+- [ ] **Agradecimientos** — redacción final con palabras propias. Hoy hay un borrador. Es de
+      ustedes: no lo escribo yo.
+- [ ] **8.4, prototipo de escritorio** — citar de dónde salió (autor y repositorio) y agregarlo a la
+      bibliografía. Esto lo tienen que contestar ustedes porque yo no sé de dónde salió, y es lo
+      primero que puede preguntar un jurado si hay código de terceros sin citar. Con el dato,
+      **la cita y la entrada en la bibliografía las hago yo**.
+- [ ] **Anexo C** — la dirección de la carpeta compartida "Fuentes del proyecto" que exige la
+      facultad (Leandro).
+- [ ] **Decisiones D-1 a D-5** de la sección 0.
+
+---
+
+## 11. Después de cada cambio (siempre)
+
+```bash
+python docs/tesina/build/verificar.py
+cd docs/tesina/build && node build.js && powershell -ExecutionPolicy Bypass -File postproceso.ps1
+```
+
+- `verificar.py` lista los pendientes que quedan y chequea bibliografía, glosario y referencias.
+- `postproceso.ps1` **imprime la cantidad de páginas: hay que mirar ese número.** El documento está
+  en 120, que es el máximo del rango 90–120, así que cualquier texto que se agregue puede volver a
+  pasarse. Si se pasa, se recorta donde una página nueva arranca con dos o tres renglones.
+- El Google Doc del Drive es una **copia** del `.docx`: los cambios se hacen en los `.md`, se
+  regenera el Word y se sube como versión nueva del mismo archivo. Lo que se edite a mano en el
+  Drive se pierde en la próxima regeneración.
+- El PDF se sube con el nombre que pide la facultad: apellidos + fecha + versión
+  (`ProvenzanoVidela<AAAAMMDD>v<NN>.pdf`).
+
+---
+
+## 12. Orden sugerido
+
+1. **Decisiones D-2 y D-3** (Jonatan) y **D-1 y D-4** (con el tutor). Sin D-2 la tarea 5 no arranca.
+2. **Tarea 1** (higiene) — 20 minutos que destraban el despliegue.
+3. **Tarea 2** (despliegue) → **4** (latencia) → **3** (capturas y teléfono). En ese orden, porque
+   cada una necesita la anterior.
+4. **Tarea 5** (un solo capítulo 14) en paralelo, que no depende de nada de Leandro.
+5. **Tarea 9** (CI) y la parte de código de la **7** las puedo ir haciendo mientras ustedes hacen lo
+   de arriba.
+6. **Tareas 6 y 7** (Jonatan, con los videos y la máquina con GPU).
+7. **Tarea 8** (los dos) — la que más mueve la defensa; si el tiempo aprieta, sólo la opción (b).
+8. **Tarea 10** en los huecos muertos, y la regeneración final.
+
+---
+
+## 13. Registro de lo que se fue cerrando
+
+_Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe acá antes de marcar
+`[x]` arriba._
+
+- (vacío)

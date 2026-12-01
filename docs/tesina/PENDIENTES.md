@@ -9,6 +9,10 @@ amarillo** en el Word, así que se los puede recorrer abriendo el archivo y busc
 Este archivo los agrupa por la acción que los cierra. Las decisiones van primero porque cambian
 qué hay que escribir.
 
+Este archivo es el **inventario**. El paso a paso de cada tarea —cómo se hace, quién la hace y en
+qué orden— está en [`TAREAS_PENDIENTES.md`](TAREAS_PENDIENTES.md), que es el tablero que vamos
+moviendo.
+
 ---
 
 ## 1. Decisiones
