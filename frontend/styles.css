@@ -683,6 +683,9 @@ input[type="range"] {
   .cabecera { padding-inline: var(--e-4); }
   .pie { padding-inline: var(--e-4); }
   .metricas--grilla { grid-template-columns: 1fr 1fr; }
+  /* En una sola columna el "?" queda pegado al borde izquierdo: centrado sobre
+     el ícono, el globo de 210px se cortaba por la izquierda. Se alinea al ícono. */
+  .ayuda__globo { left: 0; transform: none; }
 }
 
 @media (max-width: 560px) {

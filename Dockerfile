@@ -13,9 +13,11 @@
 FROM python:3.12-slim
 
 # - libglib2.0-0: la requiere MediaPipe en tiempo de ejecución.
+# - libegl1 y libgles2: libmediapipe.so enlaza libEGL.so.1 y libGLESv2.so.2
+#   aunque infiera en CPU; sin ellas el backend no arranca.
 # - No hace falta libGL: se usa `opencv-python-headless`, que no abre ventanas.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libglib2.0-0 \
+    && apt-get install -y --no-install-recommends libglib2.0-0 libegl1 libgles2 \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -31,11 +33,19 @@ WORKDIR /app
 # PyTorch se instala ANTES y desde el índice de ruedas CPU: la versión por
 # defecto de PyPI arrastra las bibliotecas de CUDA (~2,5 GB) que el contenedor
 # nunca usa, porque la BiLSTM infiere de a una ventana por vez en CPU en pocos
-# milisegundos. Con torch ya instalado, el `torch>=2.2.0` de requirements.txt
-# queda satisfecho y pip no baja la versión con CUDA. En la capa gratuita de
-# Render/Railway el tamaño de la imagen pesa en el build y en el arranque en frío.
+# milisegundos. Con torch ya instalado, el `torch==2.12.1` de requirements.txt
+# queda satisfecho por la 2.12.1+cpu y pip no baja la versión con CUDA.
+#
+# MediaPipe declara como dependencia `opencv-contrib-python`, la versión con
+# interfaz gráfica, que pisa el `cv2` de la headless y al importarse pide
+# bibliotecas de X11 (libxcb.so.1) que esta imagen no tiene: el backend no
+# arrancaba. Se desinstala y se reinstala la headless, que tiene todo lo que
+# usan backend/ y common/ (imdecode, cvtColor, flip, line, circle).
 COPY backend/requirements.txt ./backend/requirements.txt
-RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu     && pip install --no-cache-dir -r backend/requirements.txt
+RUN pip install --no-cache-dir torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu \
+    && pip install --no-cache-dir -r backend/requirements.txt \
+    && pip uninstall -y opencv-contrib-python \
+    && pip install --no-cache-dir --no-deps --force-reinstall opencv-python-headless==5.0.0.93
 
 # El modelo de MediaPipe se descarga en tiempo de BUILD para que la imagen quede
 # autocontenida: si se bajara al arrancar, cada despliegue dependería de que
