@@ -351,7 +351,18 @@ cd docs/tesina/build && node build.js && powershell -ExecutionPolicy Bypass -Fil
   regenera el Word y se sube como versión nueva del mismo archivo. Lo que se edite a mano en el
   Drive se pierde en la próxima regeneración.
 - El PDF se sube con el nombre que pide la facultad: apellidos + fecha + versión
-  (`ProvenzanoVidela<AAAAMMDD>v<NN>.pdf`).
+  (`ProvenzanoVidela<AAAAMMDD>v<NN>.pdf`). `postproceso.ps1` ya lo deja con ese nombre en
+  `salida/`.
+
+**Subir al Drive la versión del 2/12 — pendiente, lo tiene que hacer alguno de ustedes.** Yo no
+puedo: no hay conector de Google Drive en la sesión. Son tres pasos y mantienen el mismo enlace, así
+que lo que ya está compartido no se rompe:
+
+1. En Drive, clic derecho sobre el archivo de la tesina → **Gestionar versiones** → *Subir nueva
+   versión*, y elegir `docs/tesina/salida/Tesina-TraductorLSA.docx`.
+2. Si en vez de eso editan el Google Doc a mano, **ese cambio se pierde** en la próxima
+   regeneración: lo que vale son los `.md`.
+3. El PDF con nombre de entrega queda en `docs/tesina/salida/ProvenzanoVidela20261202v01.pdf`.
 
 ---
 
