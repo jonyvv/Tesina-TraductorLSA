@@ -54,7 +54,7 @@ La exactitud no es pareja entre las 64 señas. La @fig:por-clase ordena las clas
 
 ![Exactitud por clase en las predicciones agrupadas del LOSO, ordenada de menor a mayor. En rojo, las clases por debajo de 60 %; en naranja, entre 60 % y 80 %. La línea punteada indica la exactitud global.](figuras/fig_accuracy_por_clase.png){ancho=13.5 #fig:por-clase}
 
-Las clases con peor desempeño son Burlarse (37,0 %), Paciencia (45,5 %), Aprender (56,0 %), Opaco (58,0 %) y Fideos (58,0 %). Dos de ellas coinciden con las clases que más secuencias perdieron por falta de detección de las manos (sección 9.10): Paciencia conserva 22 de sus 50 videos y Burlarse, 27. Con menos de la mitad de los datos, esas dos clases están subrepresentadas en el entrenamiento. Las otras tres conservan sus 50 secuencias, de modo que en ellas el problema no es la cantidad de datos sino la confusión con otra seña: Aprender se confunde con Caramelo y Opaco se reparte entre Brillante y Apagar (sección 14.4.2).
+Las clases con peor desempeño son Burlarse (37,0 %), Paciencia (45,5 %), Aprender (56,0 %), Opaco (58,0 %) y Fideos (58,0 %). Dos de ellas están entre las que más secuencias perdieron por falta de detección (sección 9.10): Paciencia conserva 22 de sus 50 videos y Burlarse, 27, así que están subrepresentadas en el entrenamiento. Las otras tres conservan sus 50: ahí el problema no son los datos sino la confusión con otra seña (sección 14.4.2).
 
 ### 14.4.1 Señas de una y dos manos
 
@@ -85,7 +85,7 @@ Tabla: Pares de señas más confundidos en el LOSO. {#tab:confusiones}
 | Hijo | Mujer | 6 | 44 |
 | Lejos | Copiar | 6 | 50 |
 
-Ningún par concentra una porción importante del error: el más frecuente, Aprender predicha como Caramelo, son 11 casos sobre 50 secuencias, y la confusión es simétrica, porque Caramelo se predice como Aprender en 6 de sus 46. Los doce pares de la tabla explican 82 de los 520 errores, el 16 %; los 520 se reparten entre 240 pares distintos, y 198 de esos pares tienen tres casos o menos. El error, por lo tanto, no está concentrado en unas pocas parejas de señas parecidas sino repartido en una cola larga de confusiones ocasionales, y el corte de doce filas es arbitrario: otros cuatro pares tienen los mismos 6 casos que las últimas. Según el análisis del modelo servido, las confusiones se concentran en señas que comparten configuración manual y difieren principalmente en la **ubicación**, precisamente el parámetro que la normalización respecto de la muñeca descarta (sección 9.6). [[PENDIENTE: verificar con los videos de LSA64, par por par, si las señas más confundidas comparten configuración y difieren en ubicación, e ilustrarlo con una figura.]]
+Ningún par concentra una porción importante del error: el más frecuente, Aprender predicha como Caramelo, son 11 casos sobre 50 secuencias, y la confusión es simétrica, porque Caramelo se predice como Aprender en 6 de sus 46. Los doce pares de la tabla explican 82 de los 520 errores (el 16 %), que se reparten entre 240 pares distintos, 198 de ellos con tres casos o menos: el error no está concentrado en unas pocas parejas parecidas sino repartido en una cola larga de confusiones ocasionales. Según el análisis del modelo servido, las confusiones se concentran en señas que comparten configuración manual y difieren principalmente en la **ubicación**, precisamente el parámetro que la normalización respecto de la muñeca descarta (sección 9.6). [[PENDIENTE: verificar con los videos de LSA64, par por par, si las señas más confundidas comparten configuración y difieren en ubicación, e ilustrarlo con una figura.]]
 
 ## 14.5 Detección de manos y desempeño
 
@@ -210,8 +210,6 @@ Tabla: Comparación pareada entre la BiLSTM y la línea base de bosque aleatorio
 - **Wilcoxon pareado sobre las diez personas**: p = 0,02. A nivel de persona la diferencia es consistente: la red gana en ocho de las diez, y en las dos en que pierde lo hace por menos de dos puntos, con una dispersión de ±3,3 puntos entre personas.
 - **McNemar sobre las 2862 predicciones agrupadas**: p < 0,001. Los dos modelos aciertan juntos en 2044 secuencias y fallan juntos en 322; de las 496 en que difieren, la BiLSTM acierta 298 y el bosque 198.
 
-Conviene señalar que con la configuración de referencia, sin regularización, esta misma comparación daba una ventaja de 1,6 puntos que no era consistente por persona (Wilcoxon p = 0,20): buena parte de lo que la regularización mejoró (sección 14.6.3) es ventaja sobre la línea base.
-
 Los dos modelos producen **la misma predicción en el 76,2 % de las secuencias**. Por clase, la BiLSTM es mejor en 33, el bosque en 24 y empatan en 7.
 
 **Interpretación.** Con esta representación, el orden temporal aporta poco. Un modelo tabular que sólo conoce la distribución de cada característica a lo largo de la seña —sin saber en qué orden ocurrieron los cuadros— alcanza el 95,7 % del desempeño de la red recurrente. Esto no invalida la elección de la BiLSTM, pero obliga a matizarla: la mayor parte de la información discriminante de LSA64, tal como la representa este sistema, está en *qué configuraciones de mano aparecen y en qué rango se mueven*, no en *en qué orden*.
@@ -225,7 +223,7 @@ Esa lectura es falsa, o al menos no se puede sostener con los datos. Para compro
 - **Recorrido de la muñeca**: la suma de los desplazamientos entre cuadros consecutivos, tomada de la representación v2, que es la única que conserva dónde está la mano (sección 9.6). Correlación con la ventaja de la BiLSTM: r = -0,21 (p = 0,09).
 - **Cambio de configuración**: el cambio medio entre cuadros consecutivos del bloque de landmarks normalizados, es decir cuánto se deforma la mano aunque no se traslade. Correlación: r = -0,08 (p = 0,54).
 
-Ninguna de las dos es significativa, y las dos apuntan en la dirección **contraria** a la esperada. Separando las clases en tercios por recorrido, el tercio que más se mueve muestra una ventaja media de +1,2 puntos para la red y el que menos se mueve, de +3,9 (Mann-Whitney en la dirección de la hipótesis: p = 0,87). Dos de las cinco señas en que el bosque gana —Música y Asado— están, de hecho, entre las ocho de mayor recorrido de todo el conjunto, que es lo contrario de lo que la lectura intuitiva predice.
+Ninguna de las dos es significativa, y las dos apuntan en la dirección **contraria** a la esperada. Separando las clases en tercios por recorrido, el tercio que más se mueve muestra una ventaja media de +1,2 puntos para la red y el que menos se mueve, de +3,9 (Mann-Whitney en la dirección de la hipótesis: p = 0,87). Dos de las señas en que el bosque gana, Música y Asado, están entre las ocho de mayor recorrido, que es lo contrario de lo que la intuición predice.
 
 La conclusión es que las diez señas citadas más arriba son los extremos de una distribución ruidosa, y que la narrativa de "trayectoria contra configuración" se construyó sobre ellas después de verlas. La pequeña ventaja de la BiLSTM existe, pero **no se explica por cuánto se mueve la seña**, y con los datos disponibles queda sin explicar.
 
@@ -253,7 +251,7 @@ La exactitud del LOSO mide la capacidad del modelo para clasificar una seña com
 
 Ninguno de estos aspectos se refleja en la cifra del LOSO, y es esperable que el desempeño percibido en la aplicación sea menor. Para reducir esta brecha se prevén dos acciones: (a) alinear la frecuencia, enviando a 15 cuadros por segundo o volviendo a entrenar con un muestreo equivalente al del cliente; y (b) reemplazar la ventana fija por una segmentación según la presencia de las manos, que acumule la seña completa y la clasifique al bajar las manos.
 
-La acción (b) está implementada (sección 11.5) y se elige desde el panel de opciones del cliente; la (a), en su versión que no exige reentrenar, se reduce a subir la frecuencia de envío, que admite hasta 15 cuadros por segundo. [[PENDIENTE: medir los dos modos de segmentación a 8 y a 15 cuadros por segundo frente a una cámara, y reportar acá con qué combinación responde mejor.]]
+Las dos están implementadas y se eligen desde el panel de opciones del cliente (sección 11.5); la (a), sin reentrenar: con la seña completa, el servidor la remuestrea a la frecuencia del entrenamiento, así una seña de un segundo llega al modelo con 31 muestras y no con 9. [[PENDIENTE: medir las tres variantes —ventana deslizante, seña completa y seña completa con la frecuencia alineada— a 8 y a 15 cuadros por segundo frente a una cámara, y reportar acá con cuál responde mejor.]]
 
 Medir esa brecha requiere probar el sistema con personas usuarias de LSA ajenas al conjunto de datos, una prueba que no forma parte de este trabajo (sección 1.5).
 

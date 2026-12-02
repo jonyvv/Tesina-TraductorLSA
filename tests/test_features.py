@@ -18,14 +18,15 @@ import pytest
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from common.features import (  # noqa: E402
+    build_feature_vector,
+    calculate_angles,
     FEATURES_PER_HAND,
     FEATURE_VECTOR_LENGTH,
     HAND_CONNECTIONS,
-    NUM_LANDMARKS,
-    build_feature_vector,
-    calculate_angles,
     landmarks_para_overlay,
     normalize_landmarks,
+    NUM_LANDMARKS,
+    remuestrear_secuencia,
 )
 
 
@@ -155,3 +156,49 @@ class TestLandmarksParaOverlay:
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+class TestRemuestrearSecuencia:
+    """Remuestreo temporal compartido: lo usan la aumentación por escala
+    temporal del entrenamiento y la alineación de frecuencia del backend."""
+
+    def _secuencia(self, largo):
+        # Primera columna = número de cuadro, para poder rastrear cuál es cuál.
+        seq = np.zeros((largo, FEATURE_VECTOR_LENGTH), dtype=np.float32)
+        seq[:, 0] = np.arange(1, largo + 1)
+        return seq
+
+    def test_el_mismo_largo_no_cambia_nada(self):
+        seq = self._secuencia(5)
+        assert np.array_equal(remuestrear_secuencia(seq, 5), seq)
+
+    def test_estira(self):
+        salida = remuestrear_secuencia(self._secuencia(3), 7)
+        assert salida.shape == (7, FEATURE_VECTOR_LENGTH)
+
+    def test_acorta(self):
+        salida = remuestrear_secuencia(self._secuencia(10), 4)
+        assert salida.shape == (4, FEATURE_VECTOR_LENGTH)
+
+    def test_no_inventa_cuadros(self):
+        """Vecino más cercano, nunca un promedio: cada cuadro de la salida es uno
+        de la entrada. Interpolar daría medio flag de presencia, que es un cuadro
+        con una mano que no se detectó."""
+        entrada = self._secuencia(4)
+        for largo in (2, 3, 5, 9, 31):
+            salida = remuestrear_secuencia(entrada, largo)
+            assert set(salida[:, 0].tolist()) <= set(entrada[:, 0].tolist()), largo
+
+    def test_conserva_las_puntas_y_el_orden(self):
+        salida = remuestrear_secuencia(self._secuencia(6), 13)
+        assert salida[0, 0] == 1 and salida[-1, 0] == 6
+        assert list(salida[:, 0]) == sorted(salida[:, 0])
+
+    def test_un_solo_cuadro_se_repite(self):
+        salida = remuestrear_secuencia(self._secuencia(1), 4)
+        assert salida.shape[0] == 4
+        assert set(salida[:, 0].tolist()) == {1}
+
+    def test_rechaza_algo_que_no_sea_una_secuencia(self):
+        with pytest.raises(ValueError, match="forma"):
+            remuestrear_secuencia(np.zeros(FEATURE_VECTOR_LENGTH, dtype=np.float32), 3)

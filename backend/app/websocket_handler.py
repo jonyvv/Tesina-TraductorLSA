@@ -28,7 +28,8 @@ class WebSocketHandler:
         self.conexiones: dict[WebSocket, SesionTraduccion] = {}
 
     async def conectar(self, ws: WebSocket, modo: str | None = None,
-                       cuadros_para_cerrar: int | None = None) -> None:
+                       cuadros_para_cerrar: int | None = None,
+                       remuestreo: bool | None = None) -> None:
         """Acepta la conexión y le crea su sesión.
 
         `modo` y `cuadros_para_cerrar` vienen de la query del WebSocket, para
@@ -37,11 +38,13 @@ class WebSocketHandler:
         uno contra otro). Un modo inválido levanta ValueError y lo maneja el
         endpoint, antes de aceptar nada.
         """
-        sesion = self.servicio.nueva_sesion(modo=modo, cuadros_para_cerrar=cuadros_para_cerrar)
+        sesion = self.servicio.nueva_sesion(modo=modo, cuadros_para_cerrar=cuadros_para_cerrar,
+                                            remuestreo=remuestreo)
         await ws.accept()
         self.conexiones[ws] = sesion
-        logger.info("Cliente conectado en modo '%s' (%d activos)",
-                    sesion.modo, len(self.conexiones))
+        logger.info("Cliente conectado en modo '%s'%s (%d activos)",
+                    sesion.modo, " con remuestreo" if sesion.remuestreo else "",
+                    len(self.conexiones))
 
     def desconectar(self, ws: WebSocket) -> None:
         self.conexiones.pop(ws, None)

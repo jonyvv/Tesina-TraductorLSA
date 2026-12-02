@@ -24,6 +24,7 @@ import pytest
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
+import backend.app.traductor_service as servicio_mod  # noqa: E402
 from backend.app.prediccion import Prediccion  # noqa: E402
 from backend.app.traductor_service import (  # noqa: E402
     MODO_SENAS,
@@ -70,9 +71,12 @@ class ModeloSecuenciaFalso:
 
     requiere_secuencia = True
 
-    def __init__(self, umbral=0.6, ventana=4, confianza=0.9):
+    def __init__(self, umbral=0.6, ventana=4, confianza=0.9,
+                 fps_entrenamiento=30.0, max_cuadros=None):
         self.umbral_confianza = umbral
         self.ventana_inferencia = ventana
+        self.cuadros_por_segundo_entrenamiento = fps_entrenamiento
+        self.max_cuadros_entrenamiento = max_cuadros
         self.etiqueta = "Verde"
         self.confianza = confianza
         self.secuencias: list[np.ndarray] = []
@@ -89,13 +93,17 @@ class ModeloSecuenciaFalso:
 @pytest.fixture
 def armar():
     """Devuelve una fábrica (preprocesador, modelo, sesión) configurable."""
-    def _armar(ventana=4, confianza=0.9, sostener=0.0, cerrar=3, max_cuadros=48):
+    def _armar(ventana=4, confianza=0.9, sostener=0.0, cerrar=3, max_cuadros=48,
+               remuestreo=False, fps_entrenamiento=30.0, max_cuadros_entrenamiento=None):
         prep = PreprocesadorFalso()
-        modelo = ModeloSecuenciaFalso(ventana=ventana, confianza=confianza)
+        modelo = ModeloSecuenciaFalso(ventana=ventana, confianza=confianza,
+                                      fps_entrenamiento=fps_entrenamiento,
+                                      max_cuadros=max_cuadros_entrenamiento)
         servicio = TraductorService(preprocesador=prep, modelo=modelo,
                                     modo=MODO_SENAS,
                                     cuadros_para_cerrar=cerrar,
-                                    max_cuadros_sena=max_cuadros)
+                                    max_cuadros_sena=max_cuadros,
+                                    remuestreo=remuestreo)
         sesion = servicio.nueva_sesion()
         sesion._sostener_s = sostener
         return prep, modelo, sesion
@@ -244,3 +252,81 @@ class TestAislamientoYModos:
         assert correr(prep, sesion, "m")[0]["modo"] == MODO_SENAS
         ventana = sesion.servicio.nueva_sesion(modo=MODO_VENTANA)
         assert correr(prep, ventana, "m")[0]["modo"] == MODO_VENTANA
+
+
+class TestAlineacionDeFrecuencia:
+    """El modelo se entrenó con 30 cuadros por segundo y el cliente envía 8: una
+    seña de un segundo son 31 muestras en el entrenamiento y 9 en la aplicación.
+    Con la seña entera se puede corregir sin reentrenar, remuestreándola al largo
+    que tendría a la frecuencia del entrenamiento."""
+
+    @pytest.fixture
+    def reloj(self, monkeypatch):
+        """Reloj falso que avanza un intervalo fijo en cada lectura."""
+        def _reloj(intervalo_s):
+            estado = {"t": 1000.0}
+
+            def monotonic():
+                ahora = estado["t"]
+                estado["t"] += intervalo_s
+                return ahora
+
+            monkeypatch.setattr(servicio_mod.time, "monotonic", monotonic)
+        return _reloj
+
+    def test_sin_remuestreo_el_modelo_recibe_los_cuadros_que_llegaron(self, armar, reloj):
+        reloj(0.125)                                   # 8 cuadros por segundo
+        prep, modelo, sesion = armar(ventana=4, cerrar=2, remuestreo=False)
+        correr(prep, sesion, "mmmmmmmmm..")
+        assert modelo.secuencias[0].shape[0] == 9
+
+    def test_con_remuestreo_la_sena_se_estira_a_la_frecuencia_del_entrenamiento(self, armar, reloj):
+        reloj(0.125)
+        prep, modelo, sesion = armar(ventana=4, cerrar=2, remuestreo=True)
+        respuestas = correr(prep, sesion, "mmmmmmmmm..")
+        # 9 cuadros a 8 fps son 1,0 s; a 30 cuadros por segundo, 31 muestras.
+        assert modelo.secuencias[0].shape[0] == 31
+        cierre = [r for r in respuestas if r["estado"] == "sena_reconocida"][0]
+        assert cierre["cuadros_recibidos"] == 9
+        assert cierre["cuadros_clasificados"] == 31
+        assert cierre["remuestreo"] is True
+
+    def test_el_remuestreo_no_inventa_poses(self, armar, reloj):
+        """Vecino más cercano, no interpolación: cada cuadro que recibe el modelo
+        es uno de los que llegaron de la cámara. Interpolar ensuciaría el flag de
+        presencia, que es lo que distingue una mano detectada de una ausente."""
+        reloj(0.125)
+        prep, modelo, sesion = armar(ventana=4, cerrar=2, remuestreo=True)
+        correr(prep, sesion, "mmmmmmmmm..")
+        valores = {float(v) for v in modelo.secuencias[0][:, 0]}
+        assert valores <= {float(i) for i in range(1, 10)}
+
+    def test_respeta_el_maximo_con_el_que_se_entreno(self, armar, reloj):
+        reloj(0.125)
+        prep, modelo, sesion = armar(ventana=4, cerrar=2, remuestreo=True,
+                                     max_cuadros_entrenamiento=12)
+        correr(prep, sesion, "mmmmmmmmm..")
+        assert modelo.secuencias[0].shape[0] == 12
+
+    def test_rescata_una_sena_corta_enviada_a_poca_frecuencia(self, armar, reloj):
+        """Cuatro cuadros a 8 fps son 0,375 s de seña: a la frecuencia del
+        entrenamiento son 12 muestras, de sobra para el mínimo de 8. Sin
+        remuestrear se descartaba por corta, que era lo mismo que castigar al
+        cliente por enviar despacio."""
+        reloj(0.125)
+        prep, modelo, sesion = armar(ventana=8, cerrar=2, remuestreo=True)
+        respuestas = correr(prep, sesion, "mmmm..")
+        assert modelo.secuencias[0].shape[0] == 12
+        assert respuestas[-1]["estado"] == "sena_reconocida"
+
+        prep2, modelo2, sesion2 = armar(ventana=8, cerrar=2, remuestreo=False)
+        assert correr(prep2, sesion2, "mmmm..")[-1]["estado"] == "sena_corta"
+
+    def test_sin_frecuencia_conocida_no_se_remuestrea(self, armar, reloj):
+        """Un modelo que no informa con qué frecuencia se entrenó no se puede
+        alinear: se clasifica lo que llegó, sin inventar nada."""
+        reloj(0.125)
+        prep, modelo, sesion = armar(ventana=4, cerrar=2, remuestreo=True,
+                                     fps_entrenamiento=None)
+        correr(prep, sesion, "mmmmmmmmm..")
+        assert modelo.secuencias[0].shape[0] == 9

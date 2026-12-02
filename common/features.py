@@ -148,6 +148,34 @@ def incluye_posicion(feature_vector_length: int) -> bool:
     return per_hand_width(feature_vector_length) == FEATURES_PER_HAND_CON_POSICION
 
 
+def remuestrear_secuencia(secuencia: np.ndarray, nuevo_largo: int) -> np.ndarray:
+    """Lleva una secuencia (T, F) a `nuevo_largo` cuadros, por **vecino más
+    cercano** sobre el eje temporal.
+
+    Vive acá, y no en el pipeline de entrenamiento, porque lo usan los dos lados:
+    la aumentación por escala temporal (`ml/lsa64/augment.py`) y el backend, que
+    alinea la frecuencia de los cuadros que llegan de la cámara con la del
+    entrenamiento (`backend/app/traductor_service.py`). Es la misma operación y
+    tiene que ser la misma en los dos lugares.
+
+    **No interpola a propósito.** Promediar dos cuadros inventaría poses
+    intermedias que nunca ocurrieron y, sobre todo, ensuciaría el flag de
+    presencia: la media entre "mano detectada" y "mano ausente" daría medio flag,
+    que es un cuadro con datos falsos. Repetir el cuadro más cercano no inventa
+    nada.
+    """
+    if secuencia.ndim != 2:
+        raise ValueError("La secuencia debe tener forma (T, F).")
+    largo = len(secuencia)
+    nuevo_largo = max(1, int(nuevo_largo))
+    if largo == 0 or nuevo_largo == largo:
+        return secuencia
+    if largo == 1:
+        return np.repeat(secuencia, nuevo_largo, axis=0)
+    idx = np.clip(np.round(np.linspace(0, largo - 1, nuevo_largo)).astype(int), 0, largo - 1)
+    return secuencia[idx]
+
+
 def presence_indices(feature_vector_length: int) -> list[int]:
     """Indices del flag de presencia de cada mano, para cualquier version."""
     ancho = per_hand_width(feature_vector_length)

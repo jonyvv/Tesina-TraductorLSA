@@ -185,12 +185,18 @@
           <option value="ventana" selected>Ventana deslizante</option>
           <option value="senas">Seña completa</option>
         </select>
+        <label class="opcion__control" for="chk-remuestreo">
+          <input type="checkbox" id="chk-remuestreo" disabled />
+          <span>Alinear la frecuencia con la del entrenamiento</span>
+        </label>
         <p class="nota" id="estado-segmentacion" aria-live="polite" hidden></p>
         <p class="nota nota__tenue" id="ayuda-modo">
           <strong>Ventana deslizante</strong>: clasifica los últimos cuadros en cada envío, todo el
           tiempo. <strong>Seña completa</strong>: acumula mientras haya manos a la vista y clasifica
-          la seña entera al bajarlas, que es la unidad con la que se entrenó el modelo. Cambiar de
-          modo reconecta.
+          la seña entera al bajarlas, que es la unidad con la que se entrenó el modelo. Con la seña
+          entera se puede además <strong>alinear la frecuencia</strong>: el modelo se entrenó con 30
+          cuadros por segundo y acá se envían 8, así que la seña se remuestrea al largo que tendría a
+          esa frecuencia. Cambiar cualquiera de las dos cosas reconecta.
         </p>
       </div>
 

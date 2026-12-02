@@ -24,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .modelo_lse import ModeloLSE
 from .preprocesador import Preprocesador
-from .traductor_service import MODO_VENTANA, TraductorService, modo_valido
+from .traductor_service import MODO_SENAS, MODO_VENTANA, TraductorService, modo_valido
 from .websocket_handler import WebSocketHandler
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -63,6 +63,17 @@ def modo_segmentacion_del_entorno() -> str:
 
 
 MODO_SEGMENTACION = modo_segmentacion_del_entorno()
+
+
+def bandera(valor: str | None) -> bool:
+    """Lee una bandera de entorno o de query: 1/true/si/on prenden."""
+    return str(valor or "").strip().lower() in {"1", "true", "si", "sí", "on"}
+
+
+# Alinear la frecuencia de los cuadros con la del entrenamiento (acción (a) de
+# la sección 14.8.2). Sólo tiene efecto con el modo de seña completa, que es el
+# único que ve la seña entera antes de clasificarla.
+REMUESTREO = bandera(os.getenv("LSA_REMUESTREO"))
 
 
 def origenes_permitidos(valor: str | None) -> list[str]:
@@ -144,7 +155,7 @@ def inicializar() -> None:
 
     if preprocesador is not None:
         traductor_service = TraductorService(preprocesador=preprocesador, modelo=modelo,
-                                            modo=MODO_SEGMENTACION)
+                                            modo=MODO_SEGMENTACION, remuestreo=REMUESTREO)
         ws_handler = WebSocketHandler(servicio=traductor_service)
 
 
@@ -205,6 +216,10 @@ def model_info() -> dict:
         "max_cuadros_por_sena": (
             traductor_service.max_cuadros_sena if traductor_service else None
         ),
+        # Alineación de frecuencia: con el modo de seña completa, la seña se
+        # remuestrea al largo que tendría a la frecuencia del entrenamiento.
+        "remuestreo": (traductor_service.remuestreo if traductor_service else REMUESTREO),
+        "cuadros_por_segundo_entrenamiento": modelo.cuadros_por_segundo_entrenamiento,
         # El frontend dibuja el esqueleto de la mano con estas conexiones. Se
         # sirven desde acá en vez de hardcodearlas en el JS para que haya una
         # sola definición del esqueleto en todo el proyecto (misma razón por la
@@ -239,13 +254,23 @@ async def ws_translate(ws: WebSocket) -> None:
         modo = modo_valido(ws.query_params.get("modo"), por_omision=ws_handler.servicio.modo)
         cierre = ws.query_params.get("cierre")
         cuadros_para_cerrar = int(cierre) if cierre else None
+        pedido_remuestreo = ws.query_params.get("remuestreo")
+        remuestreo = bandera(pedido_remuestreo) if pedido_remuestreo is not None else None
+        if remuestreo and modo != MODO_SENAS:
+            # Se rechaza en vez de ignorarse: una opción que se pide y no se
+            # aplica en silencio arruina cualquier medición.
+            raise ValueError(
+                "El remuestreo sólo se aplica con el modo de seña completa "
+                f"(modo={MODO_SENAS}): la ventana deslizante no ve la seña entera."
+            )
     except ValueError as exc:
         await ws.accept()
         await ws.send_text(json.dumps({"error": str(exc)}, ensure_ascii=False))
         await ws.close(code=1008)
         return
 
-    await ws_handler.conectar(ws, modo=modo, cuadros_para_cerrar=cuadros_para_cerrar)
+    await ws_handler.conectar(ws, modo=modo, cuadros_para_cerrar=cuadros_para_cerrar,
+                              remuestreo=remuestreo)
     await ws_handler.recibir_frame(ws)
 
 

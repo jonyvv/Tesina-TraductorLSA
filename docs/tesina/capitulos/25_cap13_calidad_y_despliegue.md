@@ -4,18 +4,18 @@ Este capítulo describe las pruebas automatizadas del sistema, las consideracion
 
 ## 13.1 Pruebas automatizadas
 
-El proyecto cuenta con **164 pruebas automatizadas** escritas con pytest, organizadas en dos carpetas: `tests/`, para el backend y el módulo compartido, y `ml/tests/`, para el pipeline de datos y entrenamiento de LSA64. Todas se ejecutan sin cámara, sin un modelo entrenado y, salvo las de integración, sin MediaPipe: utilizan **dobles de prueba** —objetos que imitan la interfaz de un componente real con un comportamiento controlado— y datos sintéticos. Esto permite ejecutarlas en cualquier máquina en menos de un minuto. La @tab:pruebas resume su distribución.
+El proyecto cuenta con **177 pruebas automatizadas** escritas con pytest, organizadas en dos carpetas: `tests/`, para el backend y el módulo compartido, y `ml/tests/`, para el pipeline de datos y entrenamiento de LSA64. Todas se ejecutan sin cámara, sin un modelo entrenado y, salvo las de integración, sin MediaPipe: utilizan **dobles de prueba** —objetos que imitan la interfaz de un componente real con un comportamiento controlado— y datos sintéticos. Esto permite ejecutarlas en cualquier máquina en menos de un minuto. La @tab:pruebas resume su distribución.
 
 Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 
 | Archivo | Pruebas | Qué verifica |
 |---|---|---|
-| `tests/test_features.py` | 14 | Invarianza a traslación y escala, posiciones fijas por mano, indicador de presencia, serialización de los puntos para el dibujo |
+| `tests/test_features.py` | 21 | Invarianza a traslación y escala, posiciones fijas por mano, indicador de presencia, serialización de los puntos para el dibujo |
 | `tests/test_modelo_lse.py` | 14 | Carga de modelos, rechazo de esquemas incompatibles, correspondencia entre columnas y clases |
 | `tests/test_traductor_service.py` | 20 | Suavizado, separación de confianza y estabilidad, aislamiento entre sesiones, ventana temporal |
 | `tests/test_backend_e2e.py` | 12 | Arranque de la aplicación, servicios HTTP, ida y vuelta de un cuadro por WebSocket, conexiones simultáneas, modo de segmentación |
 | `tests/test_cors.py` | 9 | Orígenes permitidos: lectura de la variable de entorno, aceptación y rechazo del encabezado `Origin` en el WebSocket (sección 13.2) |
-| `tests/test_segmentacion_senas.py` | 16 | Modo de seña completa: cierre al bajar las manos, tolerancia a cuadros sin detección, descarte de secuencias cortas, techo de cuadros |
+| `tests/test_segmentacion_senas.py` | 22 | Modo de seña completa: cierre al bajar las manos, tolerancia a cuadros sin detección, descarte de secuencias cortas, techo de cuadros, alineación de frecuencia |
 | `tests/test_detector_modo_video.py` | 9 | Modo de seguimiento del detector: timestamps estrictamente crecientes, rechazo de un modo inválido, equivalencia del modo cuadro a cuadro (sección 9.10) |
 | `ml/tests/test_lsa64_data.py` | 9 | Lectura de la nomenclatura de LSA64, etiqueta y persona de cada video, reparto por persona, guardado e invalidación del caché |
 | `ml/tests/test_lsa64_training.py` | 9 | Uso del caché sin releer los videos, rechazo de cachés incompatibles, filtrado de cuadros vacíos, longitud mínima, detección de fuga |
@@ -25,7 +25,7 @@ Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 | `ml/tests/test_features_posicion.py` | 12 | Variante v2 del vector: índices derivados del ancho real, compatibilidad con v1 |
 | `ml/tests/test_baseline_rf.py` | 7 | Resumen de secuencias de la línea base: largo y orden de los agregados, secuencias de un cuadro, que el resumen descarte el orden temporal |
 | `ml/tests/test_lsa64_cache_detector.py` | 4 | Que un caché extraído con otro modo o umbral de detección se declare incompatible, y que los extraídos antes de que eso fuera configurable sigan sirviendo |
-| **Total** | **164** | |
+| **Total** | **177** | |
 
 ### 13.1.1 Pruebas de regresión
 
@@ -45,7 +45,7 @@ Las pruebas de `test_backend_e2e.py` levantan la aplicación completa con el cli
 
 ### 13.1.3 Ejecución automática
 
-Las pruebas no dependen de que alguien se acuerde de correrlas: un flujo de trabajo de **integración continua** (GitHub Actions) las ejecuta en cada envío al repositorio y en cada solicitud de incorporación de cambios. Cada ejecución parte de un entorno de Linux limpio, instala las dependencias en las mismas versiones exactas que el entorno de desarrollo, descarga el archivo de pesos de MediaPipe —que no se versiona— y corre las 164 pruebas. La instalación replica dos decisiones del contenedor (sección 13.3), la distribución de PyTorch para CPU y la versión de OpenCV sin interfaz gráfica, para que el entorno donde se prueba no se aparte del que se despliega.
+Las pruebas no dependen de que alguien se acuerde de correrlas: un flujo de trabajo de **integración continua** (GitHub Actions) las ejecuta en cada envío al repositorio y en cada solicitud de incorporación de cambios. Cada ejecución parte de un entorno de Linux limpio, instala las dependencias en las mismas versiones exactas que el entorno de desarrollo, descarga el archivo de pesos de MediaPipe —que no se versiona— y corre las 177 pruebas. La instalación replica dos decisiones del contenedor (sección 13.3), la distribución de PyTorch para CPU y la versión de OpenCV sin interfaz gráfica, para que el entorno donde se prueba no se aparte del que se despliega.
 
 Una prueba omitida se considera un error: las de integración se omiten solas si falta una dependencia o el archivo de pesos (sección 13.1.2), lo que dejaría la ejecución en verde habiendo probado doce pruebas menos, así que el flujo verifica que ninguna se haya omitido y falla si alguna lo fue. Un segundo trabajo ejecuta los controles del propio documento: que toda referencia de la bibliografía esté citada, que toda cita tenga su entrada, que los términos del glosario aparezcan en negrita y que las referencias cruzadas apunten a secciones existentes.
 

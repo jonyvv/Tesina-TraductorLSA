@@ -69,6 +69,15 @@ class ModeloLSE:
     def ventana_inferencia(self) -> int:
         return 1 if self.adaptador is None else self.adaptador.ventana_inferencia
 
+    @property
+    def cuadros_por_segundo_entrenamiento(self) -> float | None:
+        """Cuadros por segundo de video con los que se entrenó, si se saben."""
+        return None if self.adaptador is None else self.adaptador.cuadros_por_segundo_entrenamiento
+
+    @property
+    def max_cuadros_entrenamiento(self) -> int | None:
+        return None if self.adaptador is None else self.adaptador.max_cuadros_entrenamiento
+
     # --- Carga --------------------------------------------------------------
 
     def cargar(self) -> None:

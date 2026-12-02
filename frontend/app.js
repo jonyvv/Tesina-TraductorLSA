@@ -117,6 +117,7 @@
 
   const chkOverlay = $("chk-overlay");
   const selModo = $("modo-segmentacion");
+  const chkRemuestreo = $("chk-remuestreo");
   const estadoSegmentacion = $("estado-segmentacion");
   const chkAutoescribir = $("chk-autoescribir");
   const rangoFps = $("rango-fps");
@@ -282,7 +283,19 @@
    */
   function urlWebSocket() {
     const modo = selModo.value;
-    return modo && modo !== "ventana" ? `${WS_URL}?modo=${encodeURIComponent(modo)}` : WS_URL;
+    if (!modo || modo === "ventana") return WS_URL;
+    const query = new URLSearchParams({ modo });
+    // El backend rechaza el remuestreo con la ventana deslizante, que no ve la
+    // seña entera: por eso sólo viaja con el modo de seña completa.
+    if (chkRemuestreo.checked) query.set("remuestreo", "1");
+    return `${WS_URL}?${query}`;
+  }
+
+  /** La alineación de frecuencia sólo existe en el modo de seña completa. */
+  function sincronizarRemuestreo() {
+    const disponible = selModo.value === "senas";
+    chkRemuestreo.disabled = !disponible;
+    if (!disponible) chkRemuestreo.checked = false;
   }
 
   /** Corta la conexión actual sin que se dispare la reconexión automática. */
@@ -572,7 +585,10 @@
   function mostrarEstadoSegmentacion(datos) {
     const estados = {
       acumulando: (d) => `Acumulando la seña… ${d.cuadros_sena} cuadros`,
-      sena_reconocida: () => "Seña reconocida",
+      sena_reconocida: (d) =>
+        d.cuadros_clasificados && d.cuadros_clasificados !== d.cuadros_recibidos
+          ? `Seña reconocida · ${d.cuadros_recibidos} cuadros → ${d.cuadros_clasificados}`
+          : `Seña reconocida · ${d.cuadros_recibidos ?? "—"} cuadros`,
       sena_corta: () => "Seña descartada: demasiado corta",
       sena_poco_confiable: () => "Seña descartada: poca confianza",
       esperando: () => "Esperando una seña",
@@ -648,19 +664,31 @@
   // sin tener que tocar el selector en cada prueba.
   const modoDesdeUrl = new URLSearchParams(location.search).get("modo");
   if (MODOS_SEGMENTACION.includes(modoDesdeUrl)) selModo.value = modoDesdeUrl;
+  sincronizarRemuestreo();
+  if (new URLSearchParams(location.search).get("remuestreo") === "1" && !chkRemuestreo.disabled) {
+    chkRemuestreo.checked = true;
+  }
     if (ws && ws.readyState === WebSocket.OPEN) reprogramarEnvio();
   });
 
+  chkRemuestreo.addEventListener("change", reconectarPorOpciones);
+
   selModo.addEventListener("change", () => {
+    sincronizarRemuestreo();
+    reconectarPorOpciones();
+  });
+
+  function reconectarPorOpciones() {
     mostrarEstadoSegmentacion(null);
-    // El modo viaja en la URL del WebSocket, así que para cambiarlo hay que
-    // reconectar. Sin cámara prendida no hay conexión: lo toma la próxima.
+    // El modo y el remuestreo viajan en la URL del WebSocket, así que para
+    // cambiarlos hay que reconectar. Sin cámara prendida no hay conexión: lo
+    // toma la próxima.
     if (!stream) return;
     clearInterval(temporizadorEnvio);
     cerrarWebSocketSilencioso();
     intentosReconexion = 0;
     conectarWebSocket();
-  });
+  }
 
   chkOverlay.addEventListener("change", () => {
     if (!chkOverlay.checked) ctxOverlay.clearRect(0, 0, overlay.width, overlay.height);

@@ -271,7 +271,7 @@ obliga a reextraer, así que va en el mismo viaje que este experimento o no va.
 
 ## 8. La brecha con el uso en tiempo real
 
-**(b) hecha el 2/12 · falta medirla · cierra 14.8.2 · es el riesgo más grande para la demo**
+**(a) y (b) hechas el 2/12 · falta medirlas · cierra 14.8.2 · es el riesgo más grande para la demo**
 
 El modelo se entrenó con señas **completas** a 30 fps y en vivo recibe **ventanas deslizantes de 8
 cuadros a 8 fps**: ve las señas aceleradas y cortadas en cualquier punto. El 79,8 % del LOSO no dice
@@ -286,14 +286,31 @@ acciones:
       Devuelve una predicción por seña y sostiene el resultado 1,5 s para que se alcance a leer.
       Se puede fijar por entorno (`LSA_MODO_SEGMENTACION=senas`) o por conexión (`?modo=senas`),
       así que los dos modos se comparan sin reiniciar el backend. 19 pruebas nuevas.
-- [ ] **(a) Alinear la frecuencia.** Lo que no exige reentrenar ya está: el selector del cliente
-      llega hasta 15 fps. Lo otro —reentrenar con un `frame_step` equivalente al del cliente— es
-      decisión de Jonatan.
-- [ ] **Medir.** Junto con la tarea 4: los dos modos a 8 y a 15 fps, con el despliegue arriba.
-      Eso es lo que cierra el hueco de 14.8.2, que ahora pide sólo la medición.
+- [x] **(a) Alinear la frecuencia** — hecha, y sin reentrenar. Con la seña completa el servidor
+      mide cuánto duró la seña y la remuestrea al largo que tendría a los 30 cuadros por segundo del
+      entrenamiento: una seña de un segundo llega al modelo con 31 muestras en vez de 9. Tres cosas
+      que conviene saber:
+      - **la frecuencia se mide, no se pregunta**: cuenta la llegada de los cuadros al servidor, así
+        que un cliente configurado en 15 fps que sólo logra 9 se remuestrea como 9, que es lo que el
+        modelo ve de verdad;
+      - **remuestrea repitiendo el cuadro más cercano, nunca interpolando**. El promedio de dos
+        cuadros daría medio indicador de presencia, o sea un cuadro con una mano que no se detectó.
+        Es el mismo criterio que ya usaba la aumentación por escala temporal, y ahora los dos usan
+        la misma función (`remuestrear_secuencia` en `common/features.py`);
+      - **rescata las señas cortas**: cuatro cuadros a 8 fps son 0,375 s, que al remuestrearse son
+        12 muestras y ya pasan el mínimo de 8. Antes se descartaban, que era castigar al cliente por
+        enviar despacio.
+      Se prende con `LSA_REMUESTREO=1` o con `?remuestreo=1`, y está en el panel de opciones del
+      cliente. Pedirlo con la ventana deslizante **se rechaza** en vez de ignorarse, para que no
+      arruine una medición sin avisar. Reentrenar con un `frame_step` equivalente al del cliente
+      sigue siendo decisión de Jonatan, pero ya no hace falta para cerrar (a).
+- [ ] **Medir.** Junto con la tarea 4, con el despliegue arriba: las tres variantes (ventana
+      deslizante, seña completa, seña completa con la frecuencia alineada) a 8 y a 15 fps. Eso es lo
+      único que falta para cerrar 14.8.2. El cliente ayuda: en el modo por seña la línea de estado
+      muestra "Seña reconocida · 16 cuadros → 45", así que se ve qué le llegó al modelo.
 
-Lo que falta es probarlo frente a una cámara: **nadie midió todavía si el modo por seña anda mejor
-que la ventana deslizante**, y la tesina no afirma que lo haga. Es la primera pregunta que va a
+Lo que falta es probarlo frente a una cámara: **nadie midió todavía si el modo por seña, con o sin
+frecuencia alineada, anda mejor que la ventana deslizante**, y la tesina no afirma que lo haga. Es la primera pregunta que va a
 aparecer en la mesa ("¿y en vivo cómo anda?"), así que conviene llegar con los dos modos probados.
 
 ---
@@ -414,5 +431,8 @@ _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe a
 - **2/12 · Tarea 8(b).** Segmentación por seña implementada en el backend y elegible desde el
   cliente, con 19 pruebas nuevas (164 en total). Documentada en 11.5 y en 14.8.2, donde el pendiente
   quedó reducido a medir. **Sin medir todavía**: hace falta una cámara.
+- **2/12 · Tarea 8(a).** Alineación de frecuencia implementada: el servidor remuestrea la seña al
+  largo que tendría a 30 cuadros por segundo, midiendo la frecuencia real de llegada. 13 pruebas
+  nuevas (177 en total). Documentada en 11.5 y 14.8.2. **Sin medir todavía**, como la (b).
 - **2/12 · Documento regenerado** con 13.1.3 y la tabla de pruebas al día: **120 páginas** y 34.932
   palabras. Sigue justo en el máximo del rango. Tras la tarea 5: 120 páginas y 35.077 palabras.

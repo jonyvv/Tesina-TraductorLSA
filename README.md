@@ -326,6 +326,15 @@ conexión con `?modo=senas` en el WebSocket — que es lo que hace el selector d
 panel de opciones del cliente, así los dos modos se pueden comparar sin
 reiniciar nada. `/model/info` informa cuál está activo.
 
+**Alineación de frecuencia** (`LSA_REMUESTREO=1`, o `?remuestreo=1`, sólo con
+`modo=senas`): el modelo se entrenó con 30 cuadros por segundo de video y el
+cliente envía 8 ó 15, así que ve las señas aceleradas. Con la seña completa el
+servidor mide cuánto duró —por la llegada de los cuadros, o sea la frecuencia
+real y no la configurada— y la remuestrea al largo que tendría a 30 cuadros por
+segundo, repitiendo el cuadro más cercano (nunca interpolando: el promedio de
+dos cuadros ensuciaría el flag de presencia). Pedirlo con `modo=ventana` se
+rechaza en vez de ignorarse, para que no arruine una medición sin avisar.
+
 ### 3. Frontend (si se quiere servir aparte, ej. durante desarrollo del UI)
 
 ```bash
@@ -383,7 +392,7 @@ pip install -r requirements-dev.txt
 pytest tests/ ml/tests/ -v
 ```
 
-**164 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
+**177 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
 traslación/escala, slots estables por mano), la carga y validación de modelos, el
 suavizado temporal con aislamiento entre conexiones, el pipeline de LSA64 (splits, caché,
 augmentation, línea base) y los orígenes permitidos. Buena parte son **regresiones** de

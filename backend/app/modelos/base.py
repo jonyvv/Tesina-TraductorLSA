@@ -30,6 +30,20 @@ class ModeloAdaptador(ABC):
         return False
 
     @property
+    def cuadros_por_segundo_entrenamiento(self) -> float | None:
+        """Cuántos cuadros por segundo de video vio el modelo al entrenarse.
+
+        `None` cuando no se puede saber: sin ese dato no hay con qué alinear la
+        frecuencia de la cámara (ver el remuestreo en traductor_service.py).
+        """
+        return None
+
+    @property
+    def max_cuadros_entrenamiento(self) -> int | None:
+        """Secuencia más larga con la que se entrenó, si el modelo lo informa."""
+        return None
+
+    @property
     def ventana_inferencia(self) -> int:
         return 1
 

@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from common.features import landmarks_para_overlay  # noqa: E402
+from common.features import landmarks_para_overlay, remuestrear_secuencia  # noqa: E402
 
 # --- Modos de segmentación ---------------------------------------------------
 # Cómo se decide QUÉ tramo de video se clasifica. Es la diferencia más grande
@@ -75,6 +75,16 @@ MAX_CUADROS_POR_SENA = 48
 # Cuánto se sigue informando la última seña reconocida. Sin esto el cliente la
 # recibiría en un único cuadro (125 ms a 8 fps) y no habría tiempo de leerla.
 SOSTENER_RESULTADO_S = 1.5
+
+
+# Alineación de frecuencia. El modelo se entrenó con 30 cuadros por segundo de
+# video y el cliente envía 8 ó 15: una seña de un segundo ocupa 30 cuadros en el
+# entrenamiento y 8 en la aplicación, así que el modelo la ve "acelerada" (la
+# acción (a) de la sección 14.8.2). Con el modo por seña se puede corregir sin
+# reentrenar: se mide cuánto duró la seña y se la remuestrea al largo que
+# tendría a la frecuencia del entrenamiento. Queda apagado por omisión para que
+# se lo pueda medir contra el modo sin remuestrear.
+REMUESTREO_POR_OMISION = False
 
 
 def modo_valido(valor: str | None, por_omision: str = MODO_VENTANA) -> str:
@@ -120,13 +130,15 @@ class TraductorService:
                  tam_buffer_suavizado: int = 10,
                  modo: str = MODO_VENTANA,
                  cuadros_para_cerrar: int = CUADROS_SIN_MANOS_PARA_CERRAR,
-                 max_cuadros_sena: int = MAX_CUADROS_POR_SENA):
+                 max_cuadros_sena: int = MAX_CUADROS_POR_SENA,
+                 remuestreo: bool = REMUESTREO_POR_OMISION):
         self.preprocesador = preprocesador
         self.modelo = modelo
         self.tam_buffer_suavizado = tam_buffer_suavizado
         self.modo = modo_valido(modo)
         self.cuadros_para_cerrar = max(1, int(cuadros_para_cerrar))
         self.max_cuadros_sena = max(1, int(max_cuadros_sena))
+        self.remuestreo = bool(remuestreo)
 
     def extraer(self, frame: Frame) -> Extraccion:
         """Decodifica el cuadro y corre MediaPipe. Es la parte cara del pipeline
@@ -185,7 +197,8 @@ class TraductorService:
         return _resultado(self.modelo.predecir(extraccion.vector))
 
     def nueva_sesion(self, modo: str | None = None,
-                     cuadros_para_cerrar: int | None = None) -> "SesionTraduccion":
+                     cuadros_para_cerrar: int | None = None,
+                     remuestreo: bool | None = None) -> "SesionTraduccion":
         """Crea el estado de suavizado/historial para una conexión nueva.
 
         `modo` permite que una conexión use un modo de segmentación distinto del
@@ -197,6 +210,7 @@ class TraductorService:
             modo=modo_valido(modo, por_omision=self.modo),
             cuadros_para_cerrar=(self.cuadros_para_cerrar if cuadros_para_cerrar is None
                                  else max(1, int(cuadros_para_cerrar))),
+            remuestreo=(self.remuestreo if remuestreo is None else bool(remuestreo)),
         )
 
 
@@ -206,16 +220,23 @@ class SesionTraduccion:
     def __init__(self, servicio: TraductorService, tam_buffer: int = 10,
                  modo: str = MODO_VENTANA,
                  cuadros_para_cerrar: int = CUADROS_SIN_MANOS_PARA_CERRAR,
-                 sostener_resultado_s: float = SOSTENER_RESULTADO_S):
+                 sostener_resultado_s: float = SOSTENER_RESULTADO_S,
+                 remuestreo: bool = REMUESTREO_POR_OMISION):
         self.servicio = servicio
         self.modo = modo_valido(modo)
+        self.remuestreo = bool(remuestreo)
         self._cuadros_para_cerrar = max(1, int(cuadros_para_cerrar))
         self._sostener_s = float(sostener_resultado_s)
         # Estado del modo "senas": la seña que se está acumulando, cuántos
         # cuadros seguidos vinieron sin manos, y la última seña reconocida con
         # hasta cuándo se la sigue informando.
         self._sena: list[np.ndarray] = []
+        # Momento en que llegó cada cuadro de la seña en curso, para saber a qué
+        # frecuencia está enviando este cliente.
+        self._tiempos: list[float] = []
         self._sin_manos = 0
+        self._cuadros_recibidos = 0
+        self._cuadros_clasificados = 0
         self._ultima: Prediccion | None = None
         self._sostener_hasta = 0.0
         # Buffer de suavizado por voto mayoritario: estabiliza la predicción
@@ -252,6 +273,7 @@ class SesionTraduccion:
         if extraccion.hay_manos:
             self._sin_manos = 0
             self._sena.append(extraccion.vector)
+            self._tiempos.append(time.monotonic())
             if len(self._sena) >= self.servicio.max_cuadros_sena:
                 cerrada, motivo = self._cerrar_sena()
         else:
@@ -290,6 +312,13 @@ class SesionTraduccion:
         respuesta["modo"] = MODO_SENAS
         respuesta["estado"] = estado
         respuesta["cuadros_sena"] = len(self._sena)
+        respuesta["remuestreo"] = self.remuestreo
+        if cerrada is not None:
+            # Cuántos cuadros se le pasaron al modelo. Con remuestreo no es la
+            # cantidad que llegó de la cámara, y la diferencia entre los dos
+            # números es justamente lo que hay que mirar al medir.
+            respuesta["cuadros_recibidos"] = self._cuadros_recibidos
+            respuesta["cuadros_clasificados"] = self._cuadros_clasificados
         respuesta["ms_servidor"] = round((time.perf_counter() - inicio) * 1000, 2)
         return respuesta
 
@@ -302,12 +331,57 @@ class SesionTraduccion:
         modelo nunca vio nada.
         """
         cuadros, self._sena = self._sena, []
+        tiempos, self._tiempos = self._tiempos, []
         self._sin_manos = 0
-        minimo = max(1, self.servicio.modelo.ventana_inferencia)
-        if len(cuadros) < minimo:
+        self._cuadros_recibidos = len(cuadros)
+        self._cuadros_clasificados = 0
+        if not cuadros:
             return None, "corta"
+
         secuencia = np.asarray(cuadros, dtype=np.float32)
+        if self.remuestreo:
+            secuencia = self._alinear_frecuencia(secuencia, tiempos)
+
+        # El largo mínimo se mide sobre la secuencia que va a clasificarse. Con
+        # remuestreo eso es lo correcto: una seña de medio segundo son 4 cuadros
+        # a 8 fps —y se descartaría— pero 15 a la frecuencia del entrenamiento,
+        # que es largo de sobra. Lo que el mínimo quiere descartar es una seña
+        # demasiado BREVE, no una enviada a poca frecuencia.
+        minimo = max(1, self.servicio.modelo.ventana_inferencia)
+        if len(secuencia) < minimo:
+            return None, "corta"
+
+        self._cuadros_clasificados = len(secuencia)
         return self.servicio.modelo.predecir_secuencia(secuencia), "ok"
+
+    def _alinear_frecuencia(self, secuencia: np.ndarray, tiempos: list[float]) -> np.ndarray:
+        """Lleva la seña al largo que tendría a la frecuencia del entrenamiento.
+
+        La frecuencia de envío se mide acá y no se la pregunta al cliente a
+        propósito: lo que importa es a qué ritmo llegan los cuadros de verdad,
+        que es lo que el modelo ve. Un cliente configurado en 15 cuadros por
+        segundo que solo logra 9 tiene que remuestrearse como 9.
+
+        Los tiempos se toman al llegar el cuadro al servidor, no al capturarse,
+        así que el jitter de la red mete ruido cuadro a cuadro; sobre una seña
+        entera, que es el único lugar donde se usa, se promedia.
+        """
+        fps_entrenamiento = self.servicio.modelo.cuadros_por_segundo_entrenamiento
+        if not fps_entrenamiento or len(tiempos) < 2:
+            return secuencia
+        duracion = tiempos[-1] - tiempos[0]
+        if duracion <= 0:
+            return secuencia
+
+        # `duracion` cubre los intervalos entre cuadros, que son uno menos que
+        # los cuadros: una seña de 1 s a 30 cuadros por segundo son 31 muestras.
+        largo = int(round(duracion * fps_entrenamiento)) + 1
+        techo = self.servicio.modelo.max_cuadros_entrenamiento
+        if techo:
+            # No tiene sentido pasarle una secuencia más larga que la más larga
+            # con la que se entrenó.
+            largo = min(largo, techo)
+        return remuestrear_secuencia(secuencia, max(1, largo))
 
     def _traducir_ventana(self, datos: bytes) -> dict:
         inicio = time.perf_counter()
@@ -387,6 +461,9 @@ class SesionTraduccion:
         self._buffer.clear()
         self._secuencia.clear()
         self._sena.clear()
+        self._tiempos.clear()
         self._sin_manos = 0
+        self._cuadros_recibidos = 0
+        self._cuadros_clasificados = 0
         self._ultima = None
         self._sostener_hasta = 0.0

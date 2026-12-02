@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from common.features import coord_slices, presence_indices
+from common.features import coord_slices, presence_indices, remuestrear_secuencia
 
 MIN_FRAMES_TRAS_AUGMENTAR = 4
 
@@ -99,8 +99,7 @@ def aplicar_time_scale(seq: np.ndarray, s: float, rng: np.random.RandomState) ->
     nuevo_largo = max(MIN_FRAMES_TRAS_AUGMENTAR, nuevo_largo)
     if nuevo_largo == len(seq):
         return seq
-    idx = np.clip(np.round(np.linspace(0, len(seq) - 1, nuevo_largo)).astype(int), 0, len(seq) - 1)
-    return seq[idx]
+    return remuestrear_secuencia(seq, nuevo_largo)
 
 
 def augmentar(

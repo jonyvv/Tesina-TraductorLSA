@@ -8,6 +8,13 @@ from common.models.lsa64 import BiLSTMClassifier
 
 from .base import ModeloAdaptador
 
+# LSA64 está grabado a 60 cuadros por segundo. Con `frame_step` 2 —que es como
+# se extrajeron las características— el modelo vio 30 cuadros por segundo de
+# video. Es el dato que el backend necesita para alinear la frecuencia de la
+# cámara con la del entrenamiento; para otro conjunto de datos no se puede
+# suponer, así que se informa None.
+CUADROS_POR_SEGUNDO_LSA64 = 60
+
 
 class TorchCheckpointAdapter(ModeloAdaptador):
     def __init__(self, ruta_modelo: Path):
@@ -15,6 +22,9 @@ class TorchCheckpointAdapter(ModeloAdaptador):
         self.model = None
         self._clases: list[str] = []
         self._ventana_inferencia = 8
+        self._frame_step = 0
+        self._dataset = ""
+        self._max_frames = 0
 
     def cargar(self) -> dict:
         try:
@@ -35,6 +45,9 @@ class TorchCheckpointAdapter(ModeloAdaptador):
         checkpoint = torch.load(self.ruta_modelo, map_location="cpu", weights_only=False)
         self._clases = list(checkpoint["label_classes"])
         self._ventana_inferencia = int(checkpoint.get("min_seq_len", 8))
+        self._frame_step = int(checkpoint.get("frame_step", 0))
+        self._dataset = str(checkpoint.get("dataset", ""))
+        self._max_frames = int(checkpoint.get("max_frames", 0))
         hidden_size = int(checkpoint["hidden_size"])
         input_size = int(checkpoint["feature_vector_length"])
         self.model = BiLSTMClassifier(input_size=input_size, hidden_size=hidden_size, num_classes=len(self._clases))
@@ -68,6 +81,16 @@ class TorchCheckpointAdapter(ModeloAdaptador):
     @property
     def requiere_secuencia(self) -> bool:
         return True
+
+    @property
+    def cuadros_por_segundo_entrenamiento(self) -> float | None:
+        if self._dataset.upper() != "LSA64" or self._frame_step <= 0:
+            return None
+        return CUADROS_POR_SEGUNDO_LSA64 / self._frame_step
+
+    @property
+    def max_cuadros_entrenamiento(self) -> int | None:
+        return self._max_frames or None
 
     @property
     def ventana_inferencia(self) -> int:
