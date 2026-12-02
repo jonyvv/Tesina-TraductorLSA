@@ -35,7 +35,7 @@ o una decisión de ustedes.
 | **D-2** | ~~¿Cuál es la ejecución "definitiva"?~~ **Resuelta (2/12), estaba contestada en el propio documento**: el resultado principal de 14.2 son los 81,7 % ± 7,9 % de `loso_do40_fd30.json`, y la tabla de particiones de esa sección coincide persona por persona con ese reporte. `loso_ref_gpu.json` (81,0 % ± 6,1 %) es del segundo equipo, con GPU, y por la regla de 10.4 sólo se compara con las otras corridas de ese equipo. La tarea 5 se hizo sobre `loso_do40_fd30.json`. | — | — |
 | **D-3** | **¿v2 (features con posición) pasa a ser el resultado principal?** 83,4 % ± 7,2 % contra 81,0 % de v1 en el mismo equipo. | Jonatan + tutor | Si es sí, las tareas 5, 6 y 7 se hacen sobre v2 y hay que reentrenar el `.pt` del backend y reescribir 14.2, 14.10, el resumen y las conclusiones. **Mi recomendación: no.** A esta altura el costo de reescritura es alto y v2 depende del encuadre de la cámara; conviene dejarlo como está hoy, medido y explicado en 14.6.4, y mencionarlo en trabajo futuro. |
 | **D-4** | **Interlineado** (1,5 como está, o doble como pide el formato escaneado). | Con el tutor | Con doble el documento da ~144 páginas y se pasa del máximo de 120. |
-| **D-5** | **Licencia del repositorio.** Hoy no hay `LICENSE`. | Los dos | Si se agrega (MIT, por ejemplo) se puede decir "código abierto" en vez de "repositorio público". Es un `LICENSE` y una línea en el Anexo C: **puedo hacerlo yo** cuando elijan. |
+| **D-5** | ~~Licencia del repositorio~~ **Resuelta (2/12): MIT.** | — | Hay `LICENSE`, el Anexo C y las conclusiones ya dicen "software libre bajo licencia MIT". **Ojo con el alcance**: el `.pt` versionado es obra derivada de LSA64 (CC BY-NC-SA 4.0) y conserva sus términos no comerciales, así que la MIT cubre el código y no los pesos. Está dicho en el Anexo C y detallado en el README. |
 
 D-2 y D-3 conviene resolverlas en la misma charla, porque la segunda vuelve irrelevante a la primera.
 
@@ -434,5 +434,8 @@ _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe a
 - **2/12 · Tarea 8(a).** Alineación de frecuencia implementada: el servidor remuestrea la seña al
   largo que tendría a 30 cuadros por segundo, midiendo la frecuencia real de llegada. 13 pruebas
   nuevas (177 en total). Documentada en 11.5 y 14.8.2. **Sin medir todavía**, como la (b).
+- **2/12 · Decisión D-5.** Licencia MIT para el código (`LICENSE`), con el alcance aclarado en el
+  Anexo C y en el README: el modelo entrenado hereda los términos no comerciales de LSA64. Las
+  conclusiones pasan de "repositorio público" a "software libre bajo licencia MIT".
 - **2/12 · Documento regenerado** con 13.1.3 y la tabla de pruebas al día: **120 páginas** y 34.932
   palabras. Sigue justo en el máximo del rango. Tras la tarea 5: 120 páginas y 35.077 palabras.

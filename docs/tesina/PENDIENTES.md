@@ -91,9 +91,10 @@ Fuera del documento, pero visible en el repositorio:
 
 - **Jonatan tiene que configurar su nombre en git** (`git config --global user.name "Jonatan Videla"`
   y su mail). 26 de los 39 commits figuran como "Your Name".
-- **Licencia.** El repositorio no tiene `LICENSE`. La tesina dice "código publicado en un
-  repositorio público", no "código abierto"; si se agrega una licencia (por ejemplo MIT), se puede
-  volver a decir "código abierto".
+- **Licencia: resuelta el 2/12.** El repositorio tiene `LICENSE` con la MIT, y las conclusiones y
+  el Anexo C ya dicen "software libre bajo licencia MIT". El modelo entrenado que viaja versionado
+  es obra derivada de LSA64 y conserva sus términos no comerciales: eso está aclarado en los dos
+  lugares.
 
 ---
 

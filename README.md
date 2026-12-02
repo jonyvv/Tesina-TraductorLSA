@@ -444,3 +444,24 @@ experimentos sugeridos para la sección de resultados de la tesina.
 El documento de la tesina (borrador completo, Word/PDF) se genera desde
 `docs/tesina/` — ver `docs/tesina/README.md` y el plan de trabajo en
 `docs/tesina/PLAN.md`.
+
+## Licencia
+
+El código de este repositorio se publica bajo la licencia **MIT** (ver
+[`LICENSE`](LICENSE)).
+
+**Ojo con lo que la MIT NO cubre**, porque no es nuestro:
+
+- **LSA64**, el conjunto de datos con el que se entrenó el modelo, se distribuye
+  bajo **Creative Commons BY-NC-SA 4.0** (atribución, no comercial, compartir
+  igual) por el Instituto de Investigación en Informática LIDI de la UNLP. Los
+  videos no están en este repositorio: se bajan aparte.
+- **El modelo entrenado** (`backend/models/*.pt`) sí está versionado acá, pero es
+  una obra derivada de esos videos, así que hereda los términos de esa licencia:
+  **no se puede usar comercialmente**. La MIT alcanza al código que lo entrena y
+  lo sirve, no a los pesos.
+- **MediaPipe** (Apache 2.0) y el resto de las dependencias conservan cada una la
+  suya.
+
+Dicho de otra forma: el código se puede reusar para lo que sea; el modelo, sólo
+para usos no comerciales y citando a LSA64.

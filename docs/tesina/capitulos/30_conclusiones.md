@@ -27,7 +27,7 @@ El aprendizaje común a todos estos casos es que, en un sistema de aprendizaje a
 
 ## Contribuciones y aportes
 
-**A la comunidad sorda y a la sociedad.** El trabajo ofrece una herramienta, con su código publicado en un repositorio público, que demuestra la viabilidad de reconocer señas de la LSA en tiempo real con una cámara común y un navegador, y que puede servir como base para herramientas de apoyo a la comunicación en ámbitos concretos —atención al público, salud, educación—, con un vocabulario adaptado a cada uno.
+**A la comunidad sorda y a la sociedad.** El trabajo ofrece una herramienta, con su código publicado como software libre bajo licencia MIT, que demuestra la viabilidad de reconocer señas de la LSA en tiempo real con una cámara común y un navegador, y que puede servir como base para herramientas de apoyo a la comunicación en ámbitos concretos —atención al público, salud, educación—, con un vocabulario adaptado a cada uno.
 
 **A otros estudiantes e investigadores.**
 
