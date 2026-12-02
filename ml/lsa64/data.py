@@ -257,6 +257,10 @@ def sequence_from_video(
         print(f"[!] No se pudo abrir el video: {video_path}")
         return None
 
+    # Momento de cada cuadro dentro del video, que el modo VIDEO del detector
+    # necesita para seguir la mano de uno al siguiente. En modo IMAGE se ignora.
+    fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
+
     frames: list[np.ndarray] = []
     frame_index = 0
     try:
@@ -278,7 +282,10 @@ def sequence_from_video(
             if ESPEJADO_CANONICO:
                 frame = cv2.flip(frame, 1)
 
-            result = build_feature_vector(detector.process(frame), incluir_posicion)
+            timestamp_ms = int(frame_index * 1000 / fps) if fps > 0 else None
+            result = build_feature_vector(
+                detector.process(frame, timestamp_ms), incluir_posicion
+            )
             if keep_empty_frames or result.any_hand_present():
                 frames.append(result.vector.astype(np.float32))
 

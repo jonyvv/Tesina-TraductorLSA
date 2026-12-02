@@ -331,12 +331,35 @@ def landmarks_para_overlay(hand_landmarker_result, decimales: int = 4) -> list[d
     return manos
 
 
+PASO_TIMESTAMP_MS = 33  # ~30 fps, la frecuencia efectiva con la que se extrajo LSA64
+
+
+def siguiente_timestamp_ms(anterior: int, propuesto: Optional[int] = None,
+                           paso: int = PASO_TIMESTAMP_MS) -> int:
+    """Siguiente timestamp válido para el modo VIDEO de MediaPipe.
+
+    `detect_for_video` exige timestamps **estrictamente crecientes** y aborta si
+    recibe uno repetido o anterior al último. Eso pasa solo con cuadros muy
+    seguidos, cuando dos caen en el mismo milisegundo redondeado, así que acá se
+    corrige empujando un milisegundo en vez de hacer fallar la extracción entera
+    por un redondeo.
+
+    Con `propuesto=None` (el llamador no sabe en qué momento va el cuadro)
+    avanza `paso` milisegundos, que equivale a suponer 30 cuadros por segundo.
+    """
+    if propuesto is None:
+        return anterior + paso if anterior >= 0 else 0
+    return max(int(propuesto), anterior + 1)
+
+
 class HandDetector:
     """
-    Wrapper fino sobre `mediapipe.tasks.vision.HandLandmarker` en modo IMAGE
-    (adecuado para procesar frames sueltos, uno a la vez, como llegan por
-    WebSocket o desde una cámara leída con OpenCV — no requiere manejar
-    timestamps de video como el modo VIDEO/LIVE_STREAM).
+    Wrapper fino sobre `mediapipe.tasks.vision.HandLandmarker`, en modo IMAGE
+    (el de siempre: cada cuadro se procesa solo, como llegan por WebSocket o
+    desde una cámara leída con OpenCV) o en modo VIDEO, que sigue la mano entre
+    cuadros y por eso necesita el timestamp de cada uno. El modo VIDEO arrastra
+    estado: un detector sirve para UN video, no para varios (ver
+    `ml/lsa64/extract.py`).
 
     Uso:
         detector = HandDetector()
@@ -351,8 +374,17 @@ class HandDetector:
 
     def __init__(self, model_path: Optional[str] = None, max_num_hands: int = 2,
                  min_hand_detection_confidence: float = 0.6,
-                 min_tracking_confidence: float = 0.5):
+                 min_tracking_confidence: float = 0.5,
+                 running_mode: str = "image"):
         import mediapipe as mp
+
+        # Se valida ANTES de tocar el disco para que un modo mal escrito falle
+        # con un mensaje claro aunque falte el archivo del modelo.
+        modo = (running_mode or "image").strip().lower()
+        if modo not in ("image", "video"):
+            raise ValueError(
+                f"running_mode invalido: {running_mode!r}. Valores validos: 'image', 'video'."
+            )
 
         path = Path(model_path) if model_path else DEFAULT_MODEL_PATH
         if not path.exists():
@@ -362,24 +394,45 @@ class HandDetector:
                 f"para descargar 'hand_landmarker.task' (una sola vez, ~8 MB)."
             )
 
+        modos = {
+            "image": mp.tasks.vision.RunningMode.IMAGE,
+            "video": mp.tasks.vision.RunningMode.VIDEO,
+        }
         base_options = mp.tasks.BaseOptions(model_asset_path=str(path))
         options = mp.tasks.vision.HandLandmarkerOptions(
             base_options=base_options,
-            running_mode=mp.tasks.vision.RunningMode.IMAGE,
+            running_mode=modos[modo],
             num_hands=max_num_hands,
             min_hand_detection_confidence=min_hand_detection_confidence,
             min_tracking_confidence=min_tracking_confidence,
         )
         self._mp = mp
+        self._modo = modo
+        self._ultimo_timestamp_ms = -1
         self._landmarker = mp.tasks.vision.HandLandmarker.create_from_options(options)
 
-    def process(self, frame_bgr: np.ndarray):
-        """Recibe un frame BGR (formato OpenCV) y devuelve un HandLandmarkerResult."""
+    @property
+    def running_mode(self) -> str:
+        """`"image"` o `"video"`: con cual de los dos modos se creo el detector."""
+        return self._modo
+
+    def process(self, frame_bgr: np.ndarray, timestamp_ms: Optional[int] = None):
+        """Recibe un frame BGR (formato OpenCV) y devuelve un HandLandmarkerResult.
+
+        `timestamp_ms` solo se usa en modo VIDEO, que necesita saber en que
+        momento del video va cada cuadro para seguir la mano entre uno y otro.
+        En modo IMAGE se ignora, asi que el mismo codigo sirve para los dos.
+        """
         import cv2
 
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         mp_image = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=rgb)
-        return self._landmarker.detect(mp_image)
+        if self._modo == "image":
+            return self._landmarker.detect(mp_image)
+        self._ultimo_timestamp_ms = siguiente_timestamp_ms(
+            self._ultimo_timestamp_ms, timestamp_ms
+        )
+        return self._landmarker.detect_for_video(mp_image, self._ultimo_timestamp_ms)
 
     def close(self):
         self._landmarker.close()
@@ -393,14 +446,21 @@ class HandDetector:
 
 def new_hands_detector(model_path: Optional[str] = None, max_num_hands: int = 2,
                         min_hand_detection_confidence: float = 0.6,
-                        min_tracking_confidence: float = 0.5) -> HandDetector:
+                        min_tracking_confidence: float = 0.5,
+                        running_mode: str = "image") -> HandDetector:
     """Factory con parámetros consistentes en todo el proyecto (captura,
-    entrenamiento y backend). Ver `HandDetector` para el detalle de uso."""
+    entrenamiento y backend). Ver `HandDetector` para el detalle de uso.
+
+    Los valores por omisión son los que se usaron para extraer las
+    características con las que está entrenado el modelo servido: cambiarlos
+    cambia los landmarks, así que un caché extraído con otros no es comparable
+    (`ml/lsa64/cache.py` lo registra y lo chequea)."""
     return HandDetector(
         model_path=model_path,
         max_num_hands=max_num_hands,
         min_hand_detection_confidence=min_hand_detection_confidence,
         min_tracking_confidence=min_tracking_confidence,
+        running_mode=running_mode,
     )
 
 

@@ -49,7 +49,20 @@ INVALIDATING_KEYS = (
     # con esta clave si se puede, al menos para el cache. Un cache extraido con
     # otra orientacion tiene los slots de mano invertidos y no sirve.
     "espejado",
+    # Configuracion del detector: en modo VIDEO MediaPipe sigue la mano entre
+    # cuadros y con otro umbral detecta mas (o menos) palmas, asi que los
+    # landmarks no son los mismos y los dos caches no son comparables.
+    "running_mode",
+    "min_detection_confidence",
 )
+
+# Con que valores se extrajeron los caches anteriores a que estos parametros
+# fueran configurables. Un cache sin la clave se extrajo asi, no "sin valor":
+# sin esto, cada cache viejo pareceria incompatible con lo que se le pide.
+VALORES_HISTORICOS = {
+    "running_mode": "image",
+    "min_detection_confidence": 0.6,
+}
 
 # keep_empty_frames NO invalida el cache: la extraccion guarda siempre la
 # secuencia completa y el entrenamiento decide si descarta los frames sin mano.
@@ -107,8 +120,9 @@ def incompatibilities(cache_meta: dict, expected_meta: dict) -> list[str]:
     Vacia => el cache se puede usar tal cual."""
     diffs = []
     for key in INVALIDATING_KEYS:
-        got = cache_meta.get(key)
-        want = expected_meta.get(key)
+        historico = VALORES_HISTORICOS.get(key)
+        got = cache_meta.get(key, historico)
+        want = expected_meta.get(key, historico)
         if got != want:
             diffs.append(f"{key}: cache={got!r} pedido={want!r}")
     return diffs
