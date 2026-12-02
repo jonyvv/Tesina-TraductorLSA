@@ -45,8 +45,8 @@ D-2 y D-3 conviene resolverlas en la misma charla, porque la segunda vuelve irre
 
 **Leandro · 20 min · no cierra ningún hueco, pero destraba el resto**
 
-- [ ] **Commitear los tres archivos sueltos.** Hoy están sin commitear y son arreglos reales que el
-      despliegue necesita:
+- [x] **Commitear los tres archivos sueltos** (hecho el 2/12, commit `97b8abc`). Eran arreglos
+      reales que el despliegue necesita:
       - `Dockerfile`: agrega `libegl1` y `libgles2` (sin ellas el backend no arranca en el
         contenedor) y reinstala OpenCV sin interfaz gráfica después de MediaPipe.
       - `backend/requirements.txt`: fija `torch==2.12.1`.
@@ -232,16 +232,26 @@ redacción de los párrafos a partir de las líneas del paso 2. Mirar los videos
 Es la variable que más explica la diferencia entre personas (correlación 0,68 con la exactitud), así
 que es el experimento con más chance de mover el número.
 
-Hoy `common/features.py` crea el detector en `RunningMode.IMAGE` fijo, que vuelve a buscar la palma
-desde cero en cada cuadro, y el umbral (`min_hand_detection_confidence=0.6`) no se puede pasar por
-línea de comandos a `ml/extract_features.py`.
-
-- [ ] 1. **Puedo hacerlo yo:** exponer en `HandDetector` el modo (`IMAGE`/`VIDEO`, que necesita
-      pasar la marca de tiempo de cada cuadro) y agregar `--min-detection-confidence` y
-      `--running-mode` a `ml/extract_features.py`, con los valores de hoy como predeterminados para
-      que nada cambie si no se piden.
+- [x] 1. **El código ya está** (2/12). `HandDetector` acepta `running_mode="image"` (lo de
+      siempre) o `"video"`, y `ml/extract_features.py` tiene `--running-mode` y
+      `--min-detection-confidence`. Los valores por omisión son los de hoy, así que una extracción
+      sin esas opciones da exactamente lo mismo que antes. Tres detalles que conviene saber:
+      - en modo VIDEO los cuadros llevan su momento dentro del video (se calcula con los cuadros por
+        segundo que declara el archivo), porque MediaPipe lo necesita para seguir la mano;
+      - **el detector se crea de nuevo para cada video** en modo VIDEO: arrastra el seguimiento, y
+        reutilizarlo haría que los primeros cuadros de una seña busquen la mano donde estaba la del
+        video anterior. Cuesta ~1 s por video sobre los ~2,5 s que tarda cada uno, así que la
+        extracción completa pasa de ~47 min a ~65 min;
+      - el caché guarda con qué modo y con qué umbral se extrajo, y `incompatibilities` avisa si se
+        mezcla con otro. Los cachés viejos siguen sirviendo: no tienen esas claves y se leen como
+        "modo IMAGE, umbral 0,6", que es con lo que se extrajeron.
 - [ ] 2. Jonatan extrae con umbral 0,4 y 0,5 y con modo VIDEO, y cuenta **cuántas de las 338
-      secuencias descartadas se recuperan**.
+      secuencias descartadas se recuperan** (el script imprime los descartes con su motivo):
+
+      python ml/extract_features.py --dataset-dir <videos> --running-mode video --output .lsa64_cache/video.npz
+      python ml/extract_features.py --dataset-dir <videos> --min-detection-confidence 0.4 --output .lsa64_cache/umbral04.npz
+
+      Conviene una corrida de prueba con `--limit 20` antes de pagar la extracción entera.
 - [ ] 3. Correr el LOSO con el caché nuevo y comparar contra la ejecución definitiva:
 
       python ml/evaluate_loso.py --cache <nuevo.npz> --dropout 0.4 --aug-frame-drop 0.30 --output ml/reports/loso_video_umbral.json
@@ -284,18 +294,27 @@ pregunta va a ser "¿y en vivo cómo anda?".
 
 ## 9. Pruebas automáticas en cada push
 
-**Puedo hacerlo yo entero · 45 min · cierra 13.1.3**
+**Hecha el 2/12 · cierra 13.1.3 · falta mirar la primera corrida en GitHub**
 
-- [ ] 1. Crear `.github/workflows/tests.yml`: Python 3.12, instalar `requirements-dev.txt`, bajar el
-      modelo de MediaPipe (`python common/download_model.py`) y correr `pytest tests ml/tests`.
-- [ ] 2. **Que falle si los tests de punta a punta se saltean.** Hoy los nueve tests del backend se
-      saltean solos si no está instalado `httpx2`, así que en una máquina limpia podrían saltearse
-      sin que nadie se entere. El paso de CI tiene que verificarlo explícitamente.
-- [ ] 3. Pushear a `jonyvv/Tesina-TraductorLSA` y esperar el primer tilde verde.
-- [ ] 4. Escribir en 13.1.3 qué corre, cuándo y qué pasa si falla.
-
-Lo único que necesito de ustedes es el OK para agregar el workflow y que alguno mire que la primera
-corrida pase en GitHub.
+- [x] 1. `.github/workflows/pruebas.yml`: en cada push y en cada pull request, Ubuntu limpio,
+      Python 3.12, las bibliotecas de sistema que pide MediaPipe (`libegl1`, `libgles2`), PyTorch
+      desde el índice de ruedas CPU y OpenCV sin interfaz gráfica —las mismas decisiones que el
+      `Dockerfile`—, `python common/download_model.py` y `pytest tests ml/tests`.
+      No instala `requirements-dev.txt` entero porque es un congelado del entorno de trabajo y
+      arrastra matplotlib, pandas, seaborn, torchvision, torchaudio y sounddevice, que ninguna
+      prueba importa; las versiones que sí importan (MediaPipe, OpenCV, NumPy) están fijas en
+      `backend/requirements.txt`. Si una prueba nueva necesita otra cosa, se agrega ahí.
+- [x] 2. **Una prueba salteada es un error.** Dos controles, porque hay dos formas de saltearse:
+      antes de correr se verifica que estén `httpx2` (o `httpx`) y el archivo de MediaPipe, que es
+      lo que saltea el módulo entero; y después se lee el reporte de pytest y la corrida falla si
+      alguna prueba quedó salteada.
+- [x] 3. Un segundo trabajo corre `verificar.py`: bibliografía citada, citas con entrada,
+      glosario en negrita y referencias a secciones existentes. No necesita dependencias, así que
+      avisa en segundos.
+- [x] 4. 13.1.3 "Ejecución automática" escrita, y las limitaciones de las pruebas pasaron a 13.1.4.
+- [ ] 5. **Mirar la primera corrida en GitHub** (pestaña Actions del repositorio). Si falla, lo más
+      probable es la instalación de PyTorch: la rueda CPU de la versión fijada tiene que existir en
+      el índice. Si eso pasa, avisame y lo arreglo.
 
 ---
 
@@ -358,4 +377,16 @@ cd docs/tesina/build && node build.js && powershell -ExecutionPolicy Bypass -Fil
 _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe acá antes de marcar
 `[x]` arriba._
 
-- (vacío)
+- **2/12 · Tarea 1 (parte).** Commiteados los tres arreglos sueltos (`97b8abc`): el contenedor no
+  arrancaba por `libegl1`/`libgles2` y por el OpenCV con interfaz gráfica que mete MediaPipe, y el
+  globo de ayuda se cortaba en una sola columna. Queda mergear `docs/tesina` a `test` y que Jonatan
+  configure su nombre en git.
+- **2/12 · Tarea 9.** Integración continua andando en `.github/workflows/pruebas.yml`, con el
+  control de pruebas salteadas y un segundo trabajo que corre los controles del documento. Cierra el
+  hueco de 13.1.3. Falta mirar la primera corrida en la pestaña Actions.
+- **2/12 · Tarea 7 (paso 1).** `HandDetector` acepta modo VIDEO y `ml/extract_features.py` tiene
+  `--running-mode` y `--min-detection-confidence`; el caché registra las dos cosas y avisa si se
+  mezclan extracciones. 13 pruebas nuevas: **145 en total**, ninguna salteada. El experimento (qué
+  tanto sube la retención) sigue siendo de Jonatan.
+- **2/12 · Documento regenerado** con 13.1.3 y la tabla de pruebas al día: **120 páginas** y 34.932
+  palabras. Sigue justo en el máximo del rango.
