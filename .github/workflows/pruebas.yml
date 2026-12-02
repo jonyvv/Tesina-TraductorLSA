@@ -25,9 +25,9 @@ jobs:
     name: pytest (tests y ml/tests)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -63,6 +63,27 @@ jobs:
       - name: Modelo de MediaPipe
         run: python common/download_model.py
 
+      # Las nueve pruebas de punta a punta se saltean ENTERAS, en la etapa de
+      # recolección, si falta el cliente HTTP o el archivo de pesos. Un salteo
+      # de módulo entero no siempre queda registrado como prueba salteada en el
+      # reporte, así que la condición se chequea antes, donde es determinista.
+      - name: Las pruebas de punta a punta pueden correr
+        run: |
+          python - <<'PY'
+          import importlib.util, sys
+          sys.path.insert(0, ".")
+          from common.features import DEFAULT_MODEL_PATH
+          falta = []
+          if not any(importlib.util.find_spec(p) for p in ("httpx2", "httpx")):
+              falta.append("httpx2 o httpx, que necesita starlette.testclient")
+          if not DEFAULT_MODEL_PATH.exists():
+              falta.append(f"el archivo de pesos de MediaPipe ({DEFAULT_MODEL_PATH})")
+          if falta:
+              sys.exit("Falta " + " y ".join(falta)
+                       + ": las nueve pruebas de punta a punta se saltearían (sección 13.1.3).")
+          print("Las pruebas de punta a punta pueden correr.")
+          PY
+
       - name: pytest
         run: pytest tests ml/tests -q -rs --junitxml=junit.xml
 
@@ -92,8 +113,8 @@ jobs:
     name: controles del documento
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       # Sólo biblioteca estándar: bibliografía citada, citas con entrada en la
