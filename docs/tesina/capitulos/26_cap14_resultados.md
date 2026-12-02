@@ -239,7 +239,18 @@ El experimento se reproduce con `python ml/baseline_rf.py` y la comparación con
 
 ### 14.8.1 Latencia
 
-[[PENDIENTE: medir la latencia con el panel de rendimiento del cliente en tres escenarios (servidor local, en la red local y desplegado), a 8 y 15 cuadros por segundo, y presentar en una tabla la latencia total, el cómputo del servidor y el tiempo de red.]]
+La latencia se midió reproduciendo contra el servicio clips grabados de antemano, con una herramienta que replica la frecuencia de envío del cliente, su salteo de cuadros y su límite de dos cuadros sin respuesta. Reproducir un clip, en lugar de hacer la seña en cada corrida, es lo que vuelve comparables las mediciones: todas reciben los mismos datos. Las magnitudes son las del panel de rendimiento del cliente: el viaje completo de un cuadro, el cómputo que el backend informa en cada respuesta, y la diferencia entre ambos promedios, que incluye la red y la codificación.
+
+Tabla: Latencia por cuadro, promedio de cuatro clips de una seña cada uno. {#tab:latencia}
+
+| Escenario | Cuadros por segundo | Total | Servidor | Red |
+|---|---|---|---|---|
+| Servidor local (mismo equipo) | 8 | 30,7 ms | 28,6 ms | 2,1 ms |
+| Servidor local (mismo equipo) | 15 | 28,1 ms | 26,3 ms | 1,8 ms |
+
+La @tab:latencia muestra que **el costo es casi todo cómputo**: la red y la codificación aportan unos 2 ms sobre más de 28. La cifra por clip va de 26,6 a 34,6 ms, y la variación no es ruido: el modelo sólo corre en los cuadros con manos, así que un clip con la seña más larga gasta más por cuadro. En los dos casos la latencia queda muy por debajo del intervalo entre envíos —125 ms a 8 cuadros por segundo—, de modo que el sistema no acumula atraso.
+
+[[PENDIENTE: completar la tabla con los escenarios "en la red local" y "desplegado", que requieren un segundo dispositivo y el servicio publicado (sección 13.4). Se miden con el mismo comando, cambiando la dirección del backend.]]
 
 ### 14.8.2 Brecha entre el entrenamiento y el uso en tiempo real
 
@@ -251,9 +262,30 @@ La exactitud del LOSO mide la capacidad del modelo para clasificar una seña com
 
 Ninguno de estos aspectos se refleja en la cifra del LOSO, y es esperable que el desempeño percibido en la aplicación sea menor. Para reducir esta brecha se prevén dos acciones: (a) alinear la frecuencia, enviando a 15 cuadros por segundo o volviendo a entrenar con un muestreo equivalente al del cliente; y (b) reemplazar la ventana fija por una segmentación según la presencia de las manos, que acumule la seña completa y la clasifique al bajar las manos.
 
-Las dos están implementadas y se eligen desde el panel de opciones del cliente (sección 11.5); la (a), sin reentrenar: con la seña completa, el servidor la remuestrea a la frecuencia del entrenamiento, así una seña de un segundo llega al modelo con 31 muestras y no con 9. [[PENDIENTE: medir las tres variantes —ventana deslizante, seña completa y seña completa con la frecuencia alineada— a 8 y a 15 cuadros por segundo frente a una cámara, y reportar acá con cuál responde mejor.]]
+Las dos están implementadas y se eligen desde el panel de opciones del cliente (sección 11.5); la (a), sin reentrenar: con la seña completa, el servidor la remuestrea a la frecuencia del entrenamiento, así una seña de un segundo llega al modelo con 31 muestras y no con 9.
 
-Medir esa brecha requiere probar el sistema con personas usuarias de LSA ajenas al conjunto de datos, una prueba que no forma parte de este trabajo (sección 1.5).
+Las tres variantes se midieron con el procedimiento de la sección 14.8.1, sobre cuatro clips de una seña cada uno —Verde, Rojo, Agua y Dónde, entre las que el modelo reconoce mejor— ejecutados por uno de los autores. Como las tres reciben los mismos cuadros, la comparación aísla el efecto de la segmentación: una diferencia no se puede atribuir a que una seña haya salido mejor que otra.
+
+Tabla: Las tres variantes de segmentación sobre los mismos cuatro clips. {#tab:modos-vivo}
+
+| Variante | Cuadros por segundo | Latencia total | Señas acertadas |
+|---|---|---|---|
+| Ventana deslizante | 8 | 30,7 ms | 4 de 4 |
+| Ventana deslizante | 15 | 28,1 ms | 4 de 4 |
+| Seña completa | 8 | 25,5 ms | 1 de 4 |
+| Seña completa | 15 | 24,3 ms | 1 de 4 |
+| Seña completa, frecuencia alineada | 8 | 24,9 ms | 1 de 4 |
+| Seña completa, frecuencia alineada | 15 | 24,4 ms | 1 de 4 |
+
+El resultado de la @tab:modos-vivo es contrario a lo previsto: **la ventana deslizante acertó las ocho veces y la segmentación por seña sólo dos**, las dos de la misma seña. Alinear la frecuencia no cambió ningún acierto. Las dos acciones previstas para reducir la brecha no la redujeron en esta prueba.
+
+Hay dos agravantes. Los errores son **confiados y sistemáticos** —"Aceptar" para Agua con 99 % de confianza, "Fideos" para Rojo con hasta 94 %—, y un error confiado es peor que una negativa, porque el cliente lo acumula en el texto sin señal de duda. Y el remuestreo, lejos de corregirlos, **subió la confianza de la respuesta equivocada**: Rojo pasó de 83 % a 94 %, lo esperable si el problema no es la frecuencia sino qué tramo de video se clasifica.
+
+La causa se identificó con un segundo experimento sobre los mismos clips. Se repitió la medición recortando cada seña a su **núcleo** —quitando el 20 % inicial y el 20 % final del tramo con manos a la vista— y conservando el final del clip, con las manos ya bajas, que es lo que dispara el cierre. Con ese recorte la segmentación por seña pasó de 2 a **13 aciertos sobre 16**: Verde y Dónde con 100 % de confianza, Agua con 95 %, y sólo Rojo siguió fallando. El problema, entonces, no es clasificar la seña completa, sino **dónde la segmentación decide que la seña empieza y termina**: acumular desde que las manos aparecen hasta que bajan incorpora el movimiento de subir y bajar los brazos, que los videos de LSA64, recortados a la seña, no tienen. El recorte usó información que el sistema en vivo no posee —dónde estaba el núcleo—, de modo que no es una solución sino un diagnóstico: señala que la línea a seguir es un criterio de corte que descarte los extremos del tramo con manos, y no reentrenar ni cambiar el modelo.
+
+Una asimetría acota la comparación: la ventana deslizante clasifica en cada cuadro y aplica el voto mayoritario de la sección 11.4.2, de modo que informa una seña recién cuando varias ventanas coinciden, mientras que la segmentación por seña decide una sola vez; parte de su ventaja puede venir de ahí. Y los números no autorizan a generalizar: son cuatro clases de sesenta y cuatro, una ejecución de cada una y una sola persona, ajena al conjunto de datos. Lo que sí sostienen es la decisión de ingeniería: **el modo por omisión sigue siendo la ventana deslizante**. Los reportes, con el detalle cuadro por cuadro, están en `ml/reports/tiempo_real_local_*.json` y `ml/reports/tiempo_real_nucleo_*.json`.
+
+Medir la brecha de manera concluyente requiere probar el sistema con personas usuarias de LSA ajenas al conjunto de datos, una prueba que no forma parte de este trabajo (sección 1.5).
 
 ## 14.9 Discusión
 

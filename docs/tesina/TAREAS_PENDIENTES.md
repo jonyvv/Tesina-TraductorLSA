@@ -125,8 +125,11 @@ porque son sus cuentas.
       leche, Agua y Rojo**: conviene usar una de ésas para que la captura muestre un acierto.
 - [ ] **Prueba en un teléfono real** contra la página de Vercel, con el túnel de Jonatan arriba
       (hace falta HTTPS: sin eso el navegador del teléfono no da acceso a la cámara, así que no
-      sirve probar contra `localhost` desde el celular). Mirar que no desborde a 320, 360 y 400 px de ancho. Si desborda, mandame la
-      captura y **lo arreglo yo** en `styles.css`.
+      sirve probar contra `localhost` desde el celular). Queda sólo la parte de la cámara: **el
+      desborde ya se probó (2/12)** a 320, 360 y 400 px de ancho y no desborda a ninguno. En esa
+      prueba apareció otra cosa: el cartel "Seña detectada" se superponía al texto del marco vacío a
+      320 y 360 px, porque el HUD arrancaba visible con la cámara apagada. Corregido en
+      `index.html`.
 - [ ] **Captura del tablero de Trello** para 7.1.2.
 
 **Puedo hacerlo yo:** insertar las figuras en los capítulos con su epígrafe, referencia cruzada y
@@ -141,10 +144,21 @@ entrada en el índice de figuras, y regenerar el documento.
 La tabla pide tres escenarios por dos frecuencias. Ya hay una medición: **local sin Docker, 8 fps:
 23 ms total, 21 ms servidor, 2 ms red** (17/11).
 
-- [ ] Para cada una de las seis combinaciones: abrir la interfaz, dejar la cámara andando ~30 s con
-      las manos a la vista (el panel promedia las últimas 30 muestras), y anotar los tres valores
-      que muestra: **latencia total**, **cómputo del servidor** y **red** (que el panel calcula como
-      la diferencia).
+**Ya no hace falta anotar números a mano del panel (2/12).** Hay un arnés que reproduce un clip
+grabado contra el WebSocket y mide las seis combinaciones solo:
+
+    python ml/grabar_clip.py --salida clips/verde.zip --sena Verde --segundos 6
+    python ml/medir_tiempo_real.py --clip clips/verde.zip
+
+Imprime las dos tablas (ésta y la de la tarea 8) y deja el detalle cuadro por cuadro en
+`ml/reports/tiempo_real.json`. Mide lo mismo que el panel y calculado igual, más los percentiles.
+El clip se graba **una vez** y sirve para los tres escenarios: lo que cambia entre uno y otro es
+sólo el `--backend`, así que las tres filas comparan de verdad lo mismo.
+
+- [ ] Grabar el clip (una seña, manos abajo al final) y correr el arnés una vez por escenario:
+      sin `--backend` para el local, con la IP de la notebook desde otro dispositivo para la red
+      local, y con la dirección del túnel para el desplegado. Si se prefiere el panel, los tres
+      valores que muestra son los mismos y la tabla se completa igual.
 
       | Escenario | 8 fps | 15 fps |
       |---|---|---|
@@ -304,10 +318,22 @@ acciones:
       cliente. Pedirlo con la ventana deslizante **se rechaza** en vez de ignorarse, para que no
       arruine una medición sin avisar. Reentrenar con un `frame_step` equivalente al del cliente
       sigue siendo decisión de Jonatan, pero ya no hace falta para cerrar (a).
-- [ ] **Medir.** Junto con la tarea 4, con el despliegue arriba: las tres variantes (ventana
-      deslizante, seña completa, seña completa con la frecuencia alineada) a 8 y a 15 fps. Eso es lo
-      único que falta para cerrar 14.8.2. El cliente ayuda: en el modo por seña la línea de estado
-      muestra "Seña reconocida · 16 cuadros → 45", así que se ve qué le llegó al modelo.
+- [ ] **Medir.** Las tres variantes (ventana deslizante, seña completa, seña completa con la
+      frecuencia alineada) a 8 y a 15 fps. Eso es lo único que falta para cerrar 14.8.2, y **ya no
+      necesita el despliegue**: alcanza con el backend local y una cámara.
+
+      El arnés de la tarea 4 las mide juntas sobre **el mismo clip**, que es lo que hace que la
+      comparación valga: frente a la cámara, cada corrida es otra seña a otra velocidad, así que la
+      diferencia entre dos modos no se le puede atribuir al modo. Informa, por variante, la latencia
+      con su p95, los descartes por contrapresión, qué señas reconoció con cuánta confianza y
+      cuántos cuadros le llegaron al modelo contra cuántos se le pasaron (que es donde se ve si el
+      remuestreo hizo algo).
+
+          python ml/medir_tiempo_real.py --clip clips/verde.zip
+
+      Conviene un clip por seña, de las que el modelo reconoce mejor (Verde, Dónde, Dulce de leche,
+      Agua, Rojo), para no sacar conclusiones de una sola. El cliente sigue sirviendo para mirarlo a
+      ojo: en el modo por seña la línea de estado muestra "Seña reconocida · 16 cuadros → 45".
 
 Lo que falta es probarlo frente a una cámara: **nadie midió todavía si el modo por seña, con o sin
 frecuencia alineada, anda mejor que la ventana deslizante**, y la tesina no afirma que lo haga. Es la primera pregunta que va a
@@ -411,6 +437,50 @@ que lo que ya está compartido no se rompe:
 _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe acá antes de marcar
 `[x]` arriba._
 
+- **2/12 · La causa del fallo, encontrada.** Se repitió la medición recortando cada clip al
+  núcleo de la seña (sacando el 20 % de cada punta del tramo con manos) más la cola con las manos
+  abajo, que es lo que dispara el cierre. La segmentación por seña pasó de **2 a 13 aciertos sobre
+  16**: Verde y Dónde al 100 %, Agua al 95 %, sólo Rojo sigue fallando. O sea que el problema no es
+  clasificar la seña entera sino **dónde la segmentación decide que empieza y termina**: incluye el
+  movimiento de subir y bajar los brazos, que LSA64 no tiene porque sus videos están recortados.
+  El recorte usa información que el sistema en vivo no tiene, así que es un diagnóstico, no una
+  solución: lo que queda es un criterio de corte que descarte los extremos. 14.8.2 y el punto 1 de
+  trabajo futuro quedaron escritos con esto. Reportes en `ml/reports/tiempo_real_nucleo_*.json`;
+  `ml/medir_tiempo_real.py --recortar` lo reproduce. 6 pruebas nuevas: **222 en total**.
+- **2/12 · Tareas 4 y 8, medidas y escritas.** Cuatro clips de una seña cada uno (Verde, Rojo,
+  Agua, Dónde), reproducidos en las seis combinaciones. **14.8.1** quedó escrita con la fila del
+  escenario local: 30,7 ms a 8 cuadros por segundo y 28,1 a 15, de los cuales sólo ~2 son red. Y
+  **14.8.2 quedó reescrita con un resultado contrario al previsto**: la ventana deslizante acertó
+  8 de 8 y la segmentación por seña 2 de 8, con errores confiados (Agua → "Aceptar" 99 %, Rojo →
+  "Fideos" 94 %); el remuestreo no corrigió ninguno y subió la confianza de la respuesta
+  equivocada. Las dos acciones que la tesina proponía para cerrar la brecha no la cerraron. El
+  modo por omisión sigue siendo la ventana deslizante, que es lo que el backend ya hacía. El punto
+  1 de trabajo futuro de las conclusiones se reescribió en consecuencia. **Ojo: el documento quedó
+  en 123 páginas**, tres por encima del máximo (ver más abajo). Faltan las filas "red local" y
+  "desplegado" de 14.8.1, que necesitan un segundo dispositivo y el túnel.
+- **2/12 · Primer intento de grabación, perdido (y lo que dejó).** El clip de "Verde" salió con
+  6 cuadros a 0,99 por segundo y **todos negros** (brillo 1 a 4 sobre 255): la interfaz estaba
+  abierta en el navegador con la cámara tomada, y en Windows la segunda aplicación que la pide
+  abre igual, `read()` devuelve True y entrega negro. El backend no detectó manos en ningún
+  cuadro, así que las seis combinaciones informaron lo mismo y la medición no valía. La toma se
+  perdió entera. Ahora el grabador mide cuadros por segundo y brillo **antes** de la cuenta
+  regresiva y se niega a grabar si no sirven (`--revisar` lo chequea sin grabar), y el medidor
+  avisa arriba de las tablas si ningún cuadro tenía manos, si el clip es más lento que la
+  frecuencia de envío o si la medición es toda calentamiento. 10 pruebas nuevas: **216 en
+  total**. Lección para el día de la defensa: **la interfaz y el grabador no pueden usar la
+  cámara al mismo tiempo.**
+- **2/12 · Tareas 4 y 8 (la herramienta).** Arnés de medición en tiempo real:
+  `ml/grabar_clip.py` graba un clip (de la cámara o de un video) con los cuadros ya codificados como
+  los manda el cliente, y `ml/medir_tiempo_real.py` lo reproduce contra el WebSocket en las seis
+  combinaciones de modo y frecuencia, imprime las tablas de 14.8.1 y 14.8.2 y deja el detalle en
+  `ml/reports/tiempo_real.json`. Copia del cliente las tres cosas que cambian lo que el backend ve
+  —frecuencia de envío, salteo de cuadros y contrapresión— y una prueba verifica cada una. 29
+  pruebas nuevas, más 10 de los controles de abajo: **216 en total**, ninguna salteada. **Falta grabar el clip y correrlo**: eso
+  necesita una cámara, pero ya no necesita el despliegue.
+- **2/12 · Tarea 3 (parte).** Probado el ancho de la interfaz a 320, 360 y 400 px: no desborda.
+  Apareció y se corrigió un defecto de estado inicial —el cartel "Seña detectada" tapaba el texto
+  del marco vacío en pantallas angostas, porque el HUD arrancaba visible con la cámara apagada—.
+  Queda la prueba con la cámara en un teléfono real, que sí necesita HTTPS.
 - **2/12 · Tarea 1 (parte).** Commiteados los tres arreglos sueltos (`97b8abc`): el contenedor no
   arrancaba por `libegl1`/`libgles2` y por el OpenCV con interfaz gráfica que mete MediaPipe, y el
   globo de ayuda se cortaba en una sola columna. Queda mergear `docs/tesina` a `test` y que Jonatan
@@ -439,3 +509,15 @@ _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe a
   conclusiones pasan de "repositorio público" a "software libre bajo licencia MIT".
 - **2/12 · Documento regenerado** con 13.1.3 y la tabla de pruebas al día: **120 páginas** y 34.932
   palabras. Sigue justo en el máximo del rango. Tras la tarea 5: 120 páginas y 35.077 palabras.
+  Tras el arnés (216 pruebas en 13.1 y su fila en la tabla): **120 páginas** y 35.263 palabras.
+  Tras escribir 14.8.1 y 14.8.2 con lo medido: **123 páginas** y 35.996 palabras. Son 733
+  palabras nuevas y **tres páginas de más**. **Decidido el 2/12: se deja en 123** y no se recorta
+  texto de otro lado. El motivo es que el problema no es puntual: quedan 13 pendientes y varios
+  suman páginas (las tres capturas, la figura del Anexo A, 13.4 y el punto 5 de las conclusiones),
+  así que el documento no puede cerrar sus huecos y quedarse en 120. **Va a la consulta con el
+  tutor junto con D-4** (el interlineado), que sigue sin respuesta y que con doble lo deja en ~144:
+  son la misma conversación. Hasta que haya respuesta, no recortar por recortar.
+  Esa fila nueva lo había pasado a 121, así que se recortó la frase de cierre de 13.1.1 —que
+  repetía la definición de prueba de regresión del párrafo anterior—. Es la primera vez que se
+  paga el costo que anticipa la decisión 1: con el documento en 120, cualquier agregado obliga a
+  sacar algo.

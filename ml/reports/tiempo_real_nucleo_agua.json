@@ -1,0 +1,1636 @@
+{
+  "generado": "2026-12-02T13:39:15",
+  "escenario": "Servidor local, núcleo de la seña",
+  "backend": "http://localhost:8000",
+  "clip": {
+    "sena_anotada": "Agua",
+    "cuadros": 76,
+    "fps_captura": 30.0,
+    "ancho": 480,
+    "calidad": 70,
+    "espejado": true,
+    "origen": "camara:0",
+    "fecha": "2026-12-02"
+  },
+  "calentamiento_descartado": 8,
+  "max_frames_en_vuelo": 2,
+  "mediciones": [
+    {
+      "modo": "ventana",
+      "nombre": "Ventana deslizante",
+      "fps_pedido": 8,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 38.3,
+        "mediana": 37.9,
+        "p95": 58.6,
+        "minimo": 19.7,
+        "maximo": 58.6
+      },
+      "computo_servidor_ms": {
+        "promedio": 36.0,
+        "mediana": 35.9,
+        "p95": 56.2,
+        "minimo": 17.4,
+        "maximo": 56.2
+      },
+      "red_y_codificacion_ms": 2.3,
+      "fps_real": 8.3,
+      "cuadros_enviados": 20,
+      "cuadros_descartados": 0,
+      "respuestas": 20,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 12,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 15,
+      "senas_informadas": [],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 34.08,
+          "ms_servidor": 32.24,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 29.39,
+          "ms_servidor": 27.61,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 30.21,
+          "ms_servidor": 28.34,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 11,
+          "rtt_ms": 32.1,
+          "ms_servidor": 30.26,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 15,
+          "rtt_ms": 30.92,
+          "ms_servidor": 29.09,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 19,
+          "rtt_ms": 33.11,
+          "ms_servidor": 31.33,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 32.83,
+          "ms_servidor": 30.96,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 37.4,
+          "ms_servidor": 35.42,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 58.59,
+          "ms_servidor": 56.2,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 42.83,
+          "ms_servidor": 40.58,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 37.45,
+          "ms_servidor": 35.27,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 41,
+          "rtt_ms": 47.91,
+          "ms_servidor": 45.94,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 45,
+          "rtt_ms": 48.63,
+          "ms_servidor": 46.5,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 49,
+          "rtt_ms": 38.4,
+          "ms_servidor": 36.43,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 45.32,
+          "ms_servidor": 42.85,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 26.36,
+          "ms_servidor": 23.9,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 32.67,
+          "ms_servidor": 30.29,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 35.11,
+          "ms_servidor": 32.1,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 27.21,
+          "ms_servidor": 24.77,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 71,
+          "rtt_ms": 19.66,
+          "ms_servidor": 17.45,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "ventana",
+      "nombre": "Ventana deslizante",
+      "fps_pedido": 15,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 36.8,
+        "mediana": 41.5,
+        "p95": 55.0,
+        "minimo": 18.0,
+        "maximo": 56.1
+      },
+      "computo_servidor_ms": {
+        "promedio": 34.6,
+        "mediana": 39.4,
+        "p95": 50.5,
+        "minimo": 16.2,
+        "maximo": 52.5
+      },
+      "red_y_codificacion_ms": 2.2,
+      "fps_real": 15.3,
+      "cuadros_enviados": 38,
+      "cuadros_descartados": 0,
+      "respuestas": 38,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 30,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 28,
+      "senas_informadas": [],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 37.76,
+          "ms_servidor": 35.98,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 2,
+          "rtt_ms": 32.81,
+          "ms_servidor": 30.92,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 32.22,
+          "ms_servidor": 30.42,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 6,
+          "rtt_ms": 31.65,
+          "ms_servidor": 29.85,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 30.99,
+          "ms_servidor": 29.24,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 10,
+          "rtt_ms": 30.6,
+          "ms_servidor": 28.73,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 12,
+          "rtt_ms": 30.89,
+          "ms_servidor": 29.12,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 14,
+          "rtt_ms": 33.19,
+          "ms_servidor": 31.21,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 16,
+          "rtt_ms": 39.14,
+          "ms_servidor": 37.1,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 18,
+          "rtt_ms": 44.61,
+          "ms_servidor": 42.55,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 20,
+          "rtt_ms": 45.43,
+          "ms_servidor": 43.11,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 37.06,
+          "ms_servidor": 34.75,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 24,
+          "rtt_ms": 44.02,
+          "ms_servidor": 41.86,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 40.67,
+          "ms_servidor": 38.63,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 28,
+          "rtt_ms": 44.87,
+          "ms_servidor": 42.61,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 42.22,
+          "ms_servidor": 40.08,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 32,
+          "rtt_ms": 55.05,
+          "ms_servidor": 52.55,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 56.06,
+          "ms_servidor": 50.54,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 36,
+          "rtt_ms": 46.01,
+          "ms_servidor": 43.94,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 44.88,
+          "ms_servidor": 42.7,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 40,
+          "rtt_ms": 51.25,
+          "ms_servidor": 49.35,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 42,
+          "rtt_ms": 46.49,
+          "ms_servidor": 44.66,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 44,
+          "rtt_ms": 47.32,
+          "ms_servidor": 45.53,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 46,
+          "rtt_ms": 48.21,
+          "ms_servidor": 45.81,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 48,
+          "rtt_ms": 44.91,
+          "ms_servidor": 42.91,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 50,
+          "rtt_ms": 45.27,
+          "ms_servidor": 43.08,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 40.75,
+          "ms_servidor": 38.48,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 54,
+          "rtt_ms": 38.24,
+          "ms_servidor": 36.33,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 1
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 22.89,
+          "ms_servidor": 20.71,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 58,
+          "rtt_ms": 23.34,
+          "ms_servidor": 21.51,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 21.77,
+          "ms_servidor": 19.62,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 62,
+          "rtt_ms": 18.13,
+          "ms_servidor": 16.2,
+          "estado": null,
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 18.51,
+          "ms_servidor": 16.5,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 66,
+          "rtt_ms": 21.13,
+          "ms_servidor": 18.76,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 18.97,
+          "ms_servidor": 17.08,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 70,
+          "rtt_ms": 18.03,
+          "ms_servidor": 16.25,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 72,
+          "rtt_ms": 19.19,
+          "ms_servidor": 17.28,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 74,
+          "rtt_ms": 18.11,
+          "ms_servidor": 16.22,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas",
+      "nombre": "Seña completa",
+      "fps_pedido": 8,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 31.5,
+        "mediana": 30.6,
+        "p95": 61.2,
+        "minimo": 17.4,
+        "maximo": 61.2
+      },
+      "computo_servidor_ms": {
+        "promedio": 29.4,
+        "mediana": 28.5,
+        "p95": 58.5,
+        "minimo": 15.7,
+        "maximo": 58.5
+      },
+      "red_y_codificacion_ms": 2.1,
+      "fps_real": 8.3,
+      "cuadros_enviados": 20,
+      "cuadros_descartados": 0,
+      "respuestas": 20,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 12,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 15,
+      "senas_informadas": [
+        {
+          "sena": "Agua",
+          "confianza": 0.9624,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 15,
+          "cuadros_clasificados": 15
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 33.53,
+          "ms_servidor": 31.37,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 30.7,
+          "ms_servidor": 28.89,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 30.96,
+          "ms_servidor": 28.93,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 11,
+          "rtt_ms": 30.87,
+          "ms_servidor": 29.16,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 15,
+          "rtt_ms": 31.13,
+          "ms_servidor": 28.95,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 19,
+          "rtt_ms": 31.1,
+          "ms_servidor": 29.4,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 30.01,
+          "ms_servidor": 28.24,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 28.76,
+          "ms_servidor": 27.07,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 37.88,
+          "ms_servidor": 35.75,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 61.23,
+          "ms_servidor": 58.53,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 34.11,
+          "ms_servidor": 31.98,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 41,
+          "rtt_ms": 30.39,
+          "ms_servidor": 28.69,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 45,
+          "rtt_ms": 38.06,
+          "ms_servidor": 36.02,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 49,
+          "rtt_ms": 32.31,
+          "ms_servidor": 30.29,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 29.99,
+          "ms_servidor": 28.18,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 17.36,
+          "ms_servidor": 15.65,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 18.92,
+          "ms_servidor": 17.05,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 30.79,
+          "ms_servidor": 28.29,
+          "estado": "sena_reconocida",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 19.55,
+          "ms_servidor": 17.78,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 71,
+          "rtt_ms": 26.82,
+          "ms_servidor": 24.44,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas",
+      "nombre": "Seña completa",
+      "fps_pedido": 15,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 28.8,
+        "mediana": 31.0,
+        "p95": 36.6,
+        "minimo": 17.7,
+        "maximo": 40.5
+      },
+      "computo_servidor_ms": {
+        "promedio": 26.9,
+        "mediana": 29.1,
+        "p95": 34.7,
+        "minimo": 15.7,
+        "maximo": 38.3
+      },
+      "red_y_codificacion_ms": 1.9,
+      "fps_real": 15.2,
+      "cuadros_enviados": 38,
+      "cuadros_descartados": 0,
+      "respuestas": 38,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 30,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 28,
+      "senas_informadas": [
+        {
+          "sena": "Agua",
+          "confianza": 0.9481,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 28,
+          "cuadros_clasificados": 28
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 32.34,
+          "ms_servidor": 30.66,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 2,
+          "rtt_ms": 33.31,
+          "ms_servidor": 30.83,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 32.84,
+          "ms_servidor": 30.83,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 6,
+          "rtt_ms": 33.04,
+          "ms_servidor": 31.04,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 31.44,
+          "ms_servidor": 29.44,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 10,
+          "rtt_ms": 31.03,
+          "ms_servidor": 29.27,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 12,
+          "rtt_ms": 30.84,
+          "ms_servidor": 28.82,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 14,
+          "rtt_ms": 31.61,
+          "ms_servidor": 29.54,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 16,
+          "rtt_ms": 29.38,
+          "ms_servidor": 27.67,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 18,
+          "rtt_ms": 31.03,
+          "ms_servidor": 29.19,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 20,
+          "rtt_ms": 29.75,
+          "ms_servidor": 27.83,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 32.79,
+          "ms_servidor": 31.02,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 24,
+          "rtt_ms": 35.35,
+          "ms_servidor": 33.55,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 36.33,
+          "ms_servidor": 34.29,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 28,
+          "rtt_ms": 36.6,
+          "ms_servidor": 34.74,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 40.47,
+          "ms_servidor": 38.3,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 32,
+          "rtt_ms": 34.12,
+          "ms_servidor": 32.31,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 32.68,
+          "ms_servidor": 30.81,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 36,
+          "rtt_ms": 30.62,
+          "ms_servidor": 28.75,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 32.83,
+          "ms_servidor": 31.06,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 40,
+          "rtt_ms": 29.29,
+          "ms_servidor": 27.55,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 42,
+          "rtt_ms": 32.36,
+          "ms_servidor": 30.56,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 44,
+          "rtt_ms": 30.55,
+          "ms_servidor": 28.44,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 46,
+          "rtt_ms": 31.82,
+          "ms_servidor": 29.93,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 48,
+          "rtt_ms": 30.97,
+          "ms_servidor": 29.11,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 50,
+          "rtt_ms": 32.83,
+          "ms_servidor": 30.9,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 31.72,
+          "ms_servidor": 29.81,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 54,
+          "rtt_ms": 30.96,
+          "ms_servidor": 29.02,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 19.11,
+          "ms_servidor": 17.22,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 58,
+          "rtt_ms": 19.0,
+          "ms_servidor": 17.21,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 22.69,
+          "ms_servidor": 20.68,
+          "estado": "sena_reconocida",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 62,
+          "rtt_ms": 25.1,
+          "ms_servidor": 22.94,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 31.65,
+          "ms_servidor": 29.37,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 66,
+          "rtt_ms": 22.06,
+          "ms_servidor": 19.69,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 18.37,
+          "ms_servidor": 16.63,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 70,
+          "rtt_ms": 18.02,
+          "ms_servidor": 16.24,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 72,
+          "rtt_ms": 17.74,
+          "ms_servidor": 16.0,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 74,
+          "rtt_ms": 17.71,
+          "ms_servidor": 15.66,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas+remuestreo",
+      "nombre": "Seña completa + frecuencia alineada",
+      "fps_pedido": 8,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 27.0,
+        "mediana": 29.6,
+        "p95": 31.5,
+        "minimo": 18.0,
+        "maximo": 31.5
+      },
+      "computo_servidor_ms": {
+        "promedio": 25.1,
+        "mediana": 27.9,
+        "p95": 29.6,
+        "minimo": 16.2,
+        "maximo": 29.6
+      },
+      "red_y_codificacion_ms": 1.9,
+      "fps_real": 8.4,
+      "cuadros_enviados": 20,
+      "cuadros_descartados": 0,
+      "respuestas": 20,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 12,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 15,
+      "senas_informadas": [
+        {
+          "sena": "Agua",
+          "confianza": 0.9001,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 15,
+          "cuadros_clasificados": 53
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 29.78,
+          "ms_servidor": 27.99,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 31.02,
+          "ms_servidor": 29.16,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 31.43,
+          "ms_servidor": 29.52,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 11,
+          "rtt_ms": 30.26,
+          "ms_servidor": 28.43,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 15,
+          "rtt_ms": 32.3,
+          "ms_servidor": 30.43,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 19,
+          "rtt_ms": 30.66,
+          "ms_servidor": 28.78,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 30.47,
+          "ms_servidor": 28.64,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 36.26,
+          "ms_servidor": 34.11,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 29.93,
+          "ms_servidor": 28.02,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 31.5,
+          "ms_servidor": 29.61,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 30.35,
+          "ms_servidor": 28.57,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 41,
+          "rtt_ms": 29.79,
+          "ms_servidor": 28.1,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 45,
+          "rtt_ms": 29.43,
+          "ms_servidor": 27.72,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 49,
+          "rtt_ms": 30.61,
+          "ms_servidor": 28.72,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 30.75,
+          "ms_servidor": 28.84,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 17.99,
+          "ms_servidor": 16.18,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 25.07,
+          "ms_servidor": 22.94,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 27.71,
+          "ms_servidor": 25.89,
+          "estado": "sena_reconocida",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 21.81,
+          "ms_servidor": 19.58,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 71,
+          "rtt_ms": 19.17,
+          "ms_servidor": 17.34,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas+remuestreo",
+      "nombre": "Seña completa + frecuencia alineada",
+      "fps_pedido": 15,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 31.0,
+        "mediana": 30.6,
+        "p95": 42.9,
+        "minimo": 20.7,
+        "maximo": 45.1
+      },
+      "computo_servidor_ms": {
+        "promedio": 29.0,
+        "mediana": 28.7,
+        "p95": 40.9,
+        "minimo": 18.8,
+        "maximo": 42.6
+      },
+      "red_y_codificacion_ms": 2.0,
+      "fps_real": 15.3,
+      "cuadros_enviados": 38,
+      "cuadros_descartados": 0,
+      "respuestas": 38,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 30,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 28,
+      "senas_informadas": [
+        {
+          "sena": "Agua",
+          "confianza": 0.91,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 28,
+          "cuadros_clasificados": 56
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 30.69,
+          "ms_servidor": 29.02,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 2,
+          "rtt_ms": 31.48,
+          "ms_servidor": 29.51,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 30.25,
+          "ms_servidor": 28.4,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 6,
+          "rtt_ms": 31.11,
+          "ms_servidor": 29.36,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 31.43,
+          "ms_servidor": 29.58,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 10,
+          "rtt_ms": 30.99,
+          "ms_servidor": 28.93,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 12,
+          "rtt_ms": 31.5,
+          "ms_servidor": 29.76,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 14,
+          "rtt_ms": 32.52,
+          "ms_servidor": 30.7,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 16,
+          "rtt_ms": 32.23,
+          "ms_servidor": 30.23,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 18,
+          "rtt_ms": 29.49,
+          "ms_servidor": 27.74,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 20,
+          "rtt_ms": 29.02,
+          "ms_servidor": 27.25,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 30.5,
+          "ms_servidor": 28.61,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 24,
+          "rtt_ms": 30.24,
+          "ms_servidor": 28.41,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 32.69,
+          "ms_servidor": 30.82,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 28,
+          "rtt_ms": 42.61,
+          "ms_servidor": 40.64,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 31.95,
+          "ms_servidor": 30.06,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 32,
+          "rtt_ms": 30.83,
+          "ms_servidor": 29.09,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 30.61,
+          "ms_servidor": 28.7,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 36,
+          "rtt_ms": 30.02,
+          "ms_servidor": 28.31,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 33.26,
+          "ms_servidor": 31.53,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 40,
+          "rtt_ms": 30.48,
+          "ms_servidor": 28.6,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 42,
+          "rtt_ms": 29.34,
+          "ms_servidor": 27.67,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 44,
+          "rtt_ms": 31.26,
+          "ms_servidor": 29.2,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 46,
+          "rtt_ms": 37.99,
+          "ms_servidor": 35.78,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 48,
+          "rtt_ms": 42.93,
+          "ms_servidor": 40.92,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 50,
+          "rtt_ms": 33.77,
+          "ms_servidor": 31.84,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 40.46,
+          "ms_servidor": 38.32,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 54,
+          "rtt_ms": 45.1,
+          "ms_servidor": 42.63,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 25.5,
+          "ms_servidor": 23.11,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 58,
+          "rtt_ms": 21.25,
+          "ms_servidor": 19.31,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 41.13,
+          "ms_servidor": 38.78,
+          "estado": "sena_reconocida",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 62,
+          "rtt_ms": 33.49,
+          "ms_servidor": 30.98,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 21.94,
+          "ms_servidor": 19.62,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 66,
+          "rtt_ms": 23.88,
+          "ms_servidor": 21.85,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 21.11,
+          "ms_servidor": 19.11,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 70,
+          "rtt_ms": 20.73,
+          "ms_servidor": 18.8,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 72,
+          "rtt_ms": 24.56,
+          "ms_servidor": 22.53,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        },
+        {
+          "indice": 74,
+          "rtt_ms": 21.55,
+          "ms_servidor": 19.62,
+          "estado": "esperando",
+          "sena": "Agua",
+          "manos": 0
+        }
+      ]
+    }
+  ],
+  "avisos": []
+}

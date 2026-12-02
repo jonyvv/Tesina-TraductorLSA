@@ -1,0 +1,1516 @@
+{
+  "generado": "2026-12-02T13:38:41",
+  "escenario": "Servidor local, núcleo de la seña",
+  "backend": "http://localhost:8000",
+  "clip": {
+    "sena_anotada": "Rojo",
+    "cuadros": 70,
+    "fps_captura": 30.0,
+    "ancho": 480,
+    "calidad": 70,
+    "espejado": true,
+    "origen": "camara:0",
+    "fecha": "2026-12-02"
+  },
+  "calentamiento_descartado": 8,
+  "max_frames_en_vuelo": 2,
+  "mediciones": [
+    {
+      "modo": "ventana",
+      "nombre": "Ventana deslizante",
+      "fps_pedido": 8,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 39.3,
+        "mediana": 41.4,
+        "p95": 48.3,
+        "minimo": 30.4,
+        "maximo": 48.3
+      },
+      "computo_servidor_ms": {
+        "promedio": 37.2,
+        "mediana": 39.2,
+        "p95": 45.8,
+        "minimo": 28.5,
+        "maximo": 45.8
+      },
+      "red_y_codificacion_ms": 2.1,
+      "fps_real": 8.3,
+      "cuadros_enviados": 18,
+      "cuadros_descartados": 0,
+      "respuestas": 18,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 10,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 14,
+      "senas_informadas": [],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 31.04,
+          "ms_servidor": 29.17,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 31.36,
+          "ms_servidor": 29.5,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 29.61,
+          "ms_servidor": 27.85,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 11,
+          "rtt_ms": 30.62,
+          "ms_servidor": 28.47,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 15,
+          "rtt_ms": 29.63,
+          "ms_servidor": 27.74,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 19,
+          "rtt_ms": 29.62,
+          "ms_servidor": 27.47,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 34.99,
+          "ms_servidor": 31.58,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 31.41,
+          "ms_servidor": 29.61,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 41.42,
+          "ms_servidor": 39.45,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 41.37,
+          "ms_servidor": 39.03,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 41.71,
+          "ms_servidor": 39.8,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 41,
+          "rtt_ms": 34.74,
+          "ms_servidor": 32.79,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 45,
+          "rtt_ms": 45.52,
+          "ms_servidor": 43.37,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 49,
+          "rtt_ms": 41.45,
+          "ms_servidor": 39.68,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 48.27,
+          "ms_servidor": 45.81,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 36.44,
+          "ms_servidor": 34.14,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 31.43,
+          "ms_servidor": 29.64,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 30.43,
+          "ms_servidor": 28.46,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "ventana",
+      "nombre": "Ventana deslizante",
+      "fps_pedido": 15,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 52.4,
+        "mediana": 57.5,
+        "p95": 66.3,
+        "minimo": 31.9,
+        "maximo": 72.7
+      },
+      "computo_servidor_ms": {
+        "promedio": 49.6,
+        "mediana": 55.1,
+        "p95": 63.1,
+        "minimo": 30.0,
+        "maximo": 63.5
+      },
+      "red_y_codificacion_ms": 2.8,
+      "fps_real": 15.1,
+      "cuadros_enviados": 35,
+      "cuadros_descartados": 0,
+      "respuestas": 35,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 27,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 25,
+      "senas_informadas": [],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 30.6,
+          "ms_servidor": 28.91,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 2,
+          "rtt_ms": 32.51,
+          "ms_servidor": 30.7,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 32.16,
+          "ms_servidor": 30.35,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 6,
+          "rtt_ms": 29.84,
+          "ms_servidor": 28.05,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 30.41,
+          "ms_servidor": 28.69,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 10,
+          "rtt_ms": 31.26,
+          "ms_servidor": 29.44,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 12,
+          "rtt_ms": 29.8,
+          "ms_servidor": 28.06,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 14,
+          "rtt_ms": 33.47,
+          "ms_servidor": 31.47,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 16,
+          "rtt_ms": 42.0,
+          "ms_servidor": 40.06,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 18,
+          "rtt_ms": 38.17,
+          "ms_servidor": 36.33,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 20,
+          "rtt_ms": 58.95,
+          "ms_servidor": 56.8,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 55.52,
+          "ms_servidor": 53.03,
+          "estado": null,
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 24,
+          "rtt_ms": 52.27,
+          "ms_servidor": 49.92,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 57.49,
+          "ms_servidor": 55.14,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 28,
+          "rtt_ms": 59.33,
+          "ms_servidor": 56.76,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 64.08,
+          "ms_servidor": 61.43,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 32,
+          "rtt_ms": 72.72,
+          "ms_servidor": 57.89,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 59.11,
+          "ms_servidor": 56.48,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 36,
+          "rtt_ms": 60.26,
+          "ms_servidor": 57.73,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 64.91,
+          "ms_servidor": 62.39,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 40,
+          "rtt_ms": 65.76,
+          "ms_servidor": 63.06,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 42,
+          "rtt_ms": 66.3,
+          "ms_servidor": 63.51,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 44,
+          "rtt_ms": 63.99,
+          "ms_servidor": 61.27,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 46,
+          "rtt_ms": 63.07,
+          "ms_servidor": 60.49,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 48,
+          "rtt_ms": 63.45,
+          "ms_servidor": 60.9,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 1
+        },
+        {
+          "indice": 50,
+          "rtt_ms": 59.2,
+          "ms_servidor": 56.43,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 55.81,
+          "ms_servidor": 53.29,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 54,
+          "rtt_ms": 49.97,
+          "ms_servidor": 47.64,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 33.15,
+          "ms_servidor": 31.35,
+          "estado": null,
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 58,
+          "rtt_ms": 34.55,
+          "ms_servidor": 32.55,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 31.95,
+          "ms_servidor": 29.99,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 62,
+          "rtt_ms": 34.85,
+          "ms_servidor": 32.82,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 39.39,
+          "ms_servidor": 37.1,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 66,
+          "rtt_ms": 36.43,
+          "ms_servidor": 34.63,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 32.85,
+          "ms_servidor": 30.61,
+          "estado": null,
+          "sena": null,
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas",
+      "nombre": "Seña completa",
+      "fps_pedido": 8,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 36.6,
+        "mediana": 33.4,
+        "p95": 55.0,
+        "minimo": 30.3,
+        "maximo": 55.0
+      },
+      "computo_servidor_ms": {
+        "promedio": 34.6,
+        "mediana": 31.4,
+        "p95": 52.3,
+        "minimo": 28.6,
+        "maximo": 52.3
+      },
+      "red_y_codificacion_ms": 2.0,
+      "fps_real": 8.3,
+      "cuadros_enviados": 18,
+      "cuadros_descartados": 0,
+      "respuestas": 18,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 10,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 14,
+      "senas_informadas": [
+        {
+          "sena": "Rojo",
+          "confianza": 0.6969,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 14,
+          "cuadros_clasificados": 14
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 36.35,
+          "ms_servidor": 34.56,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 30.6,
+          "ms_servidor": 28.52,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 29.85,
+          "ms_servidor": 27.89,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 11,
+          "rtt_ms": 29.52,
+          "ms_servidor": 27.81,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 15,
+          "rtt_ms": 29.68,
+          "ms_servidor": 27.97,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 19,
+          "rtt_ms": 31.42,
+          "ms_servidor": 29.75,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 30.02,
+          "ms_servidor": 28.19,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 30.32,
+          "ms_servidor": 28.2,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 30.28,
+          "ms_servidor": 28.57,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 33.52,
+          "ms_servidor": 31.55,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 31.26,
+          "ms_servidor": 29.3,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 41,
+          "rtt_ms": 55.02,
+          "ms_servidor": 52.26,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 45,
+          "rtt_ms": 48.24,
+          "ms_servidor": 45.78,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 49,
+          "rtt_ms": 35.13,
+          "ms_servidor": 33.12,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 30.69,
+          "ms_servidor": 28.79,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 30.5,
+          "ms_servidor": 28.64,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 33.27,
+          "ms_servidor": 31.21,
+          "estado": "sena_reconocida",
+          "sena": "Rojo",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 38.5,
+          "ms_servidor": 36.3,
+          "estado": "esperando",
+          "sena": "Rojo",
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas",
+      "nombre": "Seña completa",
+      "fps_pedido": 15,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 32.3,
+        "mediana": 31.1,
+        "p95": 39.0,
+        "minimo": 27.9,
+        "maximo": 42.8
+      },
+      "computo_servidor_ms": {
+        "promedio": 30.5,
+        "mediana": 29.2,
+        "p95": 37.2,
+        "minimo": 26.2,
+        "maximo": 41.0
+      },
+      "red_y_codificacion_ms": 1.8,
+      "fps_real": 15.2,
+      "cuadros_enviados": 35,
+      "cuadros_descartados": 0,
+      "respuestas": 35,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 27,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 25,
+      "senas_informadas": [
+        {
+          "sena": null,
+          "confianza": 0.0,
+          "estado": "sena_poco_confiable",
+          "cuadros_recibidos": 25,
+          "cuadros_clasificados": 25
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 29.76,
+          "ms_servidor": 27.87,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 2,
+          "rtt_ms": 29.49,
+          "ms_servidor": 27.62,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 31.27,
+          "ms_servidor": 29.1,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 6,
+          "rtt_ms": 30.11,
+          "ms_servidor": 28.29,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 33.96,
+          "ms_servidor": 31.82,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 10,
+          "rtt_ms": 33.7,
+          "ms_servidor": 31.67,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 12,
+          "rtt_ms": 31.67,
+          "ms_servidor": 29.69,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 14,
+          "rtt_ms": 29.82,
+          "ms_servidor": 28.06,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 16,
+          "rtt_ms": 30.26,
+          "ms_servidor": 28.33,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 18,
+          "rtt_ms": 32.03,
+          "ms_servidor": 30.17,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 20,
+          "rtt_ms": 27.88,
+          "ms_servidor": 26.18,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 31.23,
+          "ms_servidor": 29.27,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 24,
+          "rtt_ms": 30.87,
+          "ms_servidor": 29.07,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 29.65,
+          "ms_servidor": 27.94,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 28,
+          "rtt_ms": 30.58,
+          "ms_servidor": 28.73,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 30.45,
+          "ms_servidor": 28.66,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 32,
+          "rtt_ms": 29.43,
+          "ms_servidor": 27.65,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 31.15,
+          "ms_servidor": 29.29,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 36,
+          "rtt_ms": 30.79,
+          "ms_servidor": 28.91,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 31.09,
+          "ms_servidor": 29.23,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 40,
+          "rtt_ms": 37.85,
+          "ms_servidor": 35.8,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 42,
+          "rtt_ms": 35.23,
+          "ms_servidor": 33.24,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 44,
+          "rtt_ms": 31.2,
+          "ms_servidor": 29.35,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 46,
+          "rtt_ms": 29.07,
+          "ms_servidor": 27.31,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 48,
+          "rtt_ms": 31.74,
+          "ms_servidor": 29.94,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 50,
+          "rtt_ms": 30.76,
+          "ms_servidor": 29.02,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 31.3,
+          "ms_servidor": 29.24,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 54,
+          "rtt_ms": 36.81,
+          "ms_servidor": 35.08,
+          "estado": "sena_poco_confiable",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 42.85,
+          "ms_servidor": 41.04,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 58,
+          "rtt_ms": 34.9,
+          "ms_servidor": 33.12,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 39.0,
+          "ms_servidor": 37.22,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 62,
+          "rtt_ms": 30.78,
+          "ms_servidor": 29.16,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 30.56,
+          "ms_servidor": 28.65,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 66,
+          "rtt_ms": 34.46,
+          "ms_servidor": 32.66,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 29.75,
+          "ms_servidor": 28.05,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas+remuestreo",
+      "nombre": "Seña completa + frecuencia alineada",
+      "fps_pedido": 8,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 34.4,
+        "mediana": 34.2,
+        "p95": 42.9,
+        "minimo": 29.9,
+        "maximo": 42.9
+      },
+      "computo_servidor_ms": {
+        "promedio": 32.4,
+        "mediana": 32.4,
+        "p95": 40.7,
+        "minimo": 28.0,
+        "maximo": 40.7
+      },
+      "red_y_codificacion_ms": 2.0,
+      "fps_real": 8.3,
+      "cuadros_enviados": 18,
+      "cuadros_descartados": 0,
+      "respuestas": 18,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 10,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 14,
+      "senas_informadas": [
+        {
+          "sena": "Fideos",
+          "confianza": 0.7279,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 14,
+          "cuadros_clasificados": 50
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 34.91,
+          "ms_servidor": 33.05,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 37.76,
+          "ms_servidor": 35.38,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 32.97,
+          "ms_servidor": 31.23,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 11,
+          "rtt_ms": 44.53,
+          "ms_servidor": 42.26,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 15,
+          "rtt_ms": 33.82,
+          "ms_servidor": 31.77,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 19,
+          "rtt_ms": 33.28,
+          "ms_servidor": 31.34,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 32.67,
+          "ms_servidor": 30.85,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 35.68,
+          "ms_servidor": 33.62,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 35.28,
+          "ms_servidor": 33.37,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 36.0,
+          "ms_servidor": 34.15,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 35.89,
+          "ms_servidor": 33.89,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 41,
+          "rtt_ms": 33.3,
+          "ms_servidor": 31.12,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 45,
+          "rtt_ms": 33.21,
+          "ms_servidor": 31.43,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 49,
+          "rtt_ms": 31.31,
+          "ms_servidor": 29.33,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 30.82,
+          "ms_servidor": 28.94,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 29.86,
+          "ms_servidor": 28.02,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 35.13,
+          "ms_servidor": 33.39,
+          "estado": "sena_reconocida",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 42.94,
+          "ms_servidor": 40.69,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        }
+      ]
+    },
+    {
+      "modo": "senas+remuestreo",
+      "nombre": "Seña completa + frecuencia alineada",
+      "fps_pedido": 15,
+      "repeticiones": 1,
+      "latencia_total_ms": {
+        "promedio": 33.2,
+        "mediana": 31.3,
+        "p95": 43.5,
+        "minimo": 29.6,
+        "maximo": 46.9
+      },
+      "computo_servidor_ms": {
+        "promedio": 31.3,
+        "mediana": 29.3,
+        "p95": 41.6,
+        "minimo": 27.8,
+        "maximo": 45.0
+      },
+      "red_y_codificacion_ms": 1.9,
+      "fps_real": 15.2,
+      "cuadros_enviados": 35,
+      "cuadros_descartados": 0,
+      "respuestas": 35,
+      "sin_respuesta": 0,
+      "muestras_en_promedio": 27,
+      "calentamiento_descartado": 8,
+      "cuadros_con_manos": 25,
+      "senas_informadas": [
+        {
+          "sena": "Fideos",
+          "confianza": 0.7249,
+          "estado": "sena_reconocida",
+          "cuadros_recibidos": 25,
+          "cuadros_clasificados": 49
+        }
+      ],
+      "muestras": [
+        {
+          "indice": 0,
+          "rtt_ms": 29.49,
+          "ms_servidor": 27.81,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 2,
+          "rtt_ms": 29.21,
+          "ms_servidor": 27.53,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 4,
+          "rtt_ms": 31.12,
+          "ms_servidor": 29.24,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 6,
+          "rtt_ms": 31.13,
+          "ms_servidor": 29.37,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 8,
+          "rtt_ms": 31.22,
+          "ms_servidor": 29.4,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 10,
+          "rtt_ms": 31.11,
+          "ms_servidor": 28.85,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 12,
+          "rtt_ms": 32.3,
+          "ms_servidor": 30.47,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 14,
+          "rtt_ms": 31.23,
+          "ms_servidor": 29.54,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 16,
+          "rtt_ms": 33.94,
+          "ms_servidor": 32.04,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 18,
+          "rtt_ms": 36.4,
+          "ms_servidor": 34.16,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 20,
+          "rtt_ms": 30.98,
+          "ms_servidor": 28.85,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 22,
+          "rtt_ms": 30.12,
+          "ms_servidor": 28.33,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 24,
+          "rtt_ms": 33.1,
+          "ms_servidor": 31.31,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 26,
+          "rtt_ms": 29.56,
+          "ms_servidor": 27.78,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 28,
+          "rtt_ms": 31.2,
+          "ms_servidor": 29.21,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 30,
+          "rtt_ms": 30.92,
+          "ms_servidor": 29.05,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 32,
+          "rtt_ms": 30.42,
+          "ms_servidor": 28.54,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 34,
+          "rtt_ms": 30.37,
+          "ms_servidor": 28.41,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 36,
+          "rtt_ms": 32.81,
+          "ms_servidor": 30.97,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 38,
+          "rtt_ms": 31.3,
+          "ms_servidor": 29.19,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 40,
+          "rtt_ms": 31.11,
+          "ms_servidor": 29.31,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 42,
+          "rtt_ms": 31.94,
+          "ms_servidor": 30.06,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 44,
+          "rtt_ms": 32.65,
+          "ms_servidor": 30.92,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 46,
+          "rtt_ms": 30.74,
+          "ms_servidor": 28.83,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 48,
+          "rtt_ms": 32.21,
+          "ms_servidor": 30.38,
+          "estado": "acumulando",
+          "sena": null,
+          "manos": 1
+        },
+        {
+          "indice": 50,
+          "rtt_ms": 37.78,
+          "ms_servidor": 35.61,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 52,
+          "rtt_ms": 30.86,
+          "ms_servidor": 29.24,
+          "estado": "esperando",
+          "sena": null,
+          "manos": 0
+        },
+        {
+          "indice": 54,
+          "rtt_ms": 38.96,
+          "ms_servidor": 37.11,
+          "estado": "sena_reconocida",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 56,
+          "rtt_ms": 33.69,
+          "ms_servidor": 31.55,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 58,
+          "rtt_ms": 46.94,
+          "ms_servidor": 44.98,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 60,
+          "rtt_ms": 43.47,
+          "ms_servidor": 41.57,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 62,
+          "rtt_ms": 30.83,
+          "ms_servidor": 29.13,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 64,
+          "rtt_ms": 30.63,
+          "ms_servidor": 29.0,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 66,
+          "rtt_ms": 31.66,
+          "ms_servidor": 29.58,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        },
+        {
+          "indice": 68,
+          "rtt_ms": 31.29,
+          "ms_servidor": 29.21,
+          "estado": "esperando",
+          "sena": "Fideos",
+          "manos": 0
+        }
+      ]
+    }
+  ],
+  "avisos": []
+}
