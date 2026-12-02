@@ -294,7 +294,7 @@ pregunta va a ser "¿y en vivo cómo anda?".
 
 ## 9. Pruebas automáticas en cada push
 
-**Hecha el 2/12 · cierra 13.1.3 · falta mirar la primera corrida en GitHub**
+**Hecha el 2/12 · cierra 13.1.3 · la primera corrida pasó**
 
 - [x] 1. `.github/workflows/pruebas.yml`: en cada push y en cada pull request, Ubuntu limpio,
       Python 3.12, las bibliotecas de sistema que pide MediaPipe (`libegl1`, `libgles2`), PyTorch
@@ -312,9 +312,9 @@ pregunta va a ser "¿y en vivo cómo anda?".
       glosario en negrita y referencias a secciones existentes. No necesita dependencias, así que
       avisa en segundos.
 - [x] 4. 13.1.3 "Ejecución automática" escrita, y las limitaciones de las pruebas pasaron a 13.1.4.
-- [ ] 5. **Mirar la primera corrida en GitHub** (pestaña Actions del repositorio). Si falla, lo más
-      probable es la instalación de PyTorch: la rueda CPU de la versión fijada tiene que existir en
-      el índice. Si eso pasa, avisame y lo arreglo.
+- [x] 5. **Primera corrida verde**: los dos trabajos en 1 min 39 s, con "145 passed" y "ninguna
+      prueba salteada" en el registro. Queda andando solo; si alguna corrida se pone en rojo, el
+      registro de la pestaña Actions dice en qué paso.
 
 ---
 
@@ -383,7 +383,7 @@ _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe a
   configure su nombre en git.
 - **2/12 · Tarea 9.** Integración continua andando en `.github/workflows/pruebas.yml`, con el
   control de pruebas salteadas y un segundo trabajo que corre los controles del documento. Cierra el
-  hueco de 13.1.3. Falta mirar la primera corrida en la pestaña Actions.
+  hueco de 13.1.3. **Primera corrida verde** en 1 min 39 s: 145 pruebas, ninguna salteada.
 - **2/12 · Tarea 7 (paso 1).** `HandDetector` acepta modo VIDEO y `ml/extract_features.py` tiene
   `--running-mode` y `--min-detection-confidence`; el caché registra las dos cosas y avisa si se
   mezclan extracciones. 13 pruebas nuevas: **145 en total**, ninguna salteada. El experimento (qué
