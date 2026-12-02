@@ -21,6 +21,11 @@
   const BACKEND = resolverBackend();
   const WS_URL = BACKEND.replace(/^http/, "ws") + "/ws/translate";
 
+  // Modos de segmentación que entiende el backend (ver traductor_service.py).
+  // "ventana" es el de siempre y no viaja en la URL: así el backend decide con
+  // lo que tenga configurado.
+  const MODOS_SEGMENTACION = ["ventana", "senas"];
+
   // ngrok gratuito interpone una página de advertencia en los pedidos de
   // navegador: sin este header el fetch recibe HTML en vez del JSON.
   const CABECERAS_API = { "ngrok-skip-browser-warning": "1" };
@@ -111,6 +116,8 @@
   const valorFps = $("valor-fps");
 
   const chkOverlay = $("chk-overlay");
+  const selModo = $("modo-segmentacion");
+  const estadoSegmentacion = $("estado-segmentacion");
   const chkAutoescribir = $("chk-autoescribir");
   const rangoFps = $("rango-fps");
   const salidaFps = $("salida-fps");
@@ -260,6 +267,7 @@
     btnDetener.disabled = true;
 
     setEstado("", "Desconectado");
+    mostrarEstadoSegmentacion(null);
     reiniciarMetricas();
   }
 
@@ -267,10 +275,30 @@
      WebSocket
      ====================================================================== */
 
+  /**
+   * URL del WebSocket, con el modo de segmentación elegido. Va por query y no
+   * como mensaje porque el canal transporta cuadros binarios: el backend tiene
+   * que saber el modo antes del primer cuadro.
+   */
+  function urlWebSocket() {
+    const modo = selModo.value;
+    return modo && modo !== "ventana" ? `${WS_URL}?modo=${encodeURIComponent(modo)}` : WS_URL;
+  }
+
+  /** Corta la conexión actual sin que se dispare la reconexión automática. */
+  function cerrarWebSocketSilencioso() {
+    if (!ws) return;
+    ws.onclose = null;
+    ws.onmessage = null;
+    ws.onerror = null;
+    ws.close();
+    ws = null;
+  }
+
   function conectarWebSocket() {
     setEstado("conectando", intentosReconexion ? "Reconectando…" : "Conectando…");
 
-    ws = new WebSocket(WS_URL);
+    ws = new WebSocket(urlWebSocket());
     ws.binaryType = "arraybuffer";
 
     ws.onopen = () => {
@@ -437,6 +465,7 @@
     }
     ocultarError();
     if (ws && ws.readyState === WebSocket.OPEN) setEstado("conectado", "Conectado");
+    mostrarEstadoSegmentacion(datos);
 
     const seña = datos["seña"];
     const confianza = datos.confianza ?? 0;
@@ -536,6 +565,23 @@
      Texto traducido
      ====================================================================== */
 
+  /**
+   * Muestra en qué está el backend cuando segmenta por seña. En modo ventana no
+   * hay nada que contar: clasifica en cada cuadro.
+   */
+  function mostrarEstadoSegmentacion(datos) {
+    const estados = {
+      acumulando: (d) => `Acumulando la seña… ${d.cuadros_sena} cuadros`,
+      sena_reconocida: () => "Seña reconocida",
+      sena_corta: () => "Seña descartada: demasiado corta",
+      sena_poco_confiable: () => "Seña descartada: poca confianza",
+      esperando: () => "Esperando una seña",
+    };
+    const texto = datos && estados[datos.estado] ? estados[datos.estado](datos) : "";
+    estadoSegmentacion.textContent = texto;
+    estadoSegmentacion.hidden = !texto;
+  }
+
   function agregarAlTexto(seña) {
     textoVacio.hidden = true;
     const nodo = document.createElement("span");
@@ -597,7 +643,23 @@
 
   rangoFps.addEventListener("input", () => {
     salidaFps.textContent = `${rangoFps.value} fps`;
+
+  // `?modo=senas` en la página preselecciona el modo, para poder medir los dos
+  // sin tener que tocar el selector en cada prueba.
+  const modoDesdeUrl = new URLSearchParams(location.search).get("modo");
+  if (MODOS_SEGMENTACION.includes(modoDesdeUrl)) selModo.value = modoDesdeUrl;
     if (ws && ws.readyState === WebSocket.OPEN) reprogramarEnvio();
+  });
+
+  selModo.addEventListener("change", () => {
+    mostrarEstadoSegmentacion(null);
+    // El modo viaja en la URL del WebSocket, así que para cambiarlo hay que
+    // reconectar. Sin cámara prendida no hay conexión: lo toma la próxima.
+    if (!stream) return;
+    clearInterval(temporizadorEnvio);
+    cerrarWebSocketSilencioso();
+    intentosReconexion = 0;
+    conectarWebSocket();
   });
 
   chkOverlay.addEventListener("change", () => {

@@ -626,6 +626,19 @@ dd { margin-inline-start: 0; }
   color: var(--texto);
 }
 
+.opcion__select {
+  width: 100%;
+  padding: var(--e-1) var(--e-2);
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--texto);
+  background: var(--fondo-hundido);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-chico);
+  cursor: pointer;
+}
+.opcion__select:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
 input[type="range"] {
   width: 100%;
   accent-color: var(--acento);

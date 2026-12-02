@@ -178,6 +178,23 @@
       </div>
 
       <div class="opcion">
+        <label class="opcion__etiqueta" for="modo-segmentacion">
+          Modo de reconocimiento
+        </label>
+        <select class="opcion__select" id="modo-segmentacion" aria-describedby="ayuda-modo">
+          <option value="ventana" selected>Ventana deslizante</option>
+          <option value="senas">Seña completa</option>
+        </select>
+        <p class="nota" id="estado-segmentacion" aria-live="polite" hidden></p>
+        <p class="nota nota__tenue" id="ayuda-modo">
+          <strong>Ventana deslizante</strong>: clasifica los últimos cuadros en cada envío, todo el
+          tiempo. <strong>Seña completa</strong>: acumula mientras haya manos a la vista y clasifica
+          la seña entera al bajarlas, que es la unidad con la que se entrenó el modelo. Cambiar de
+          modo reconecta.
+        </p>
+      </div>
+
+      <div class="opcion">
         <label class="opcion__etiqueta" for="rango-fps">
           Frecuencia de envío
           <output class="opcion__salida" id="salida-fps" for="rango-fps">8 fps</output>

@@ -106,6 +106,31 @@ class TestWebSocket:
         if "error" not in data:
             assert set(data) >= {"seña", "confianza", "estabilidad", "valida"}
 
+    def test_el_modo_de_segmentacion_se_pide_por_query(self, cliente):
+        """El cliente elige cómo se segmenta (ventana deslizante o seña
+        completa) al abrir el WebSocket, para poder medir los dos modos sin
+        reiniciar el backend. La respuesta dice en qué modo vino."""
+        for modo, extras in (("ventana", set()), ("senas", {"estado", "cuadros_sena"})):
+            with cliente.websocket_connect(f"/ws/translate?modo={modo}") as ws:
+                ws.send_bytes(FRAME_JPEG)
+                data = ws.receive_json()
+            if "error" in data:  # sin modelo entrenado no se puede verificar más
+                continue
+            assert data["modo"] == modo
+            assert set(data) >= extras
+
+    def test_un_modo_inexistente_se_rechaza_con_un_mensaje(self, cliente):
+        with cliente.websocket_connect("/ws/translate?modo=deslizante") as ws:
+            data = ws.receive_json()
+        assert "error" in data
+        assert "Modo de segmentación" in data["error"]
+
+    def test_model_info_informa_el_modo_de_segmentacion(self, cliente):
+        """El cliente lo muestra, así que tiene que poder preguntarlo."""
+        cuerpo = cliente.get("/model/info").json()
+        assert cuerpo["modo_segmentacion"] in ("ventana", "senas")
+        assert cuerpo["cuadros_sin_manos_para_cerrar"] >= 1
+
     def test_frame_corrupto_no_tumba_la_conexion(self, cliente):
         """Bytes que no son una imagen tienen que devolver un error y dejar la
         conexión viva para el frame siguiente."""

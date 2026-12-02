@@ -313,6 +313,19 @@ Con el backend corriendo, `http://localhost:8000` ya sirve también el
 frontend (FastAPI monta `frontend/` como estático), así que no hace falta un
 segundo servidor para probar de punta a punta.
 
+**Modo de segmentación** — qué tramo de video se clasifica (ver la sección 11.5
+de la tesina):
+
+- `ventana` (por omisión): ventana deslizante de 8 cuadros, se clasifica en cada
+  envío.
+- `senas`: acumula mientras haya manos a la vista y clasifica la seña completa
+  al bajarlas, que es la unidad con la que se entrenó el modelo.
+
+Se elige con `LSA_MODO_SEGMENTACION=senas` al levantar el backend, o por
+conexión con `?modo=senas` en el WebSocket — que es lo que hace el selector del
+panel de opciones del cliente, así los dos modos se pueden comparar sin
+reiniciar nada. `/model/info` informa cuál está activo.
+
 ### 3. Frontend (si se quiere servir aparte, ej. durante desarrollo del UI)
 
 ```bash
@@ -370,7 +383,7 @@ pip install -r requirements-dev.txt
 pytest tests/ ml/tests/ -v
 ```
 
-**145 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
+**164 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
 traslación/escala, slots estables por mano), la carga y validación de modelos, el
 suavizado temporal con aislamiento entre conexiones, el pipeline de LSA64 (splits, caché,
 augmentation, línea base) y los orígenes permitidos. Buena parte son **regresiones** de

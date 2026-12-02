@@ -271,26 +271,30 @@ obliga a reextraer, así que va en el mismo viaje que este experimento o no va.
 
 ## 8. La brecha con el uso en tiempo real
 
-**Los dos · 3–4 h · cierra 14.8.2 · es el riesgo más grande para la demo**
+**(b) hecha el 2/12 · falta medirla · cierra 14.8.2 · es el riesgo más grande para la demo**
 
 El modelo se entrenó con señas **completas** a 30 fps y en vivo recibe **ventanas deslizantes de 8
 cuadros a 8 fps**: ve las señas aceleradas y cortadas en cualquier punto. El 79,8 % del LOSO no dice
 nada sobre cómo anda frente a la cámara. El texto ya lo declara como limitación y promete dos
 acciones:
 
-- [ ] **(a) Alinear la frecuencia.** Dos caminos: subir el cliente a 15 fps y remuestrear del lado
-      del servidor, o reentrenar con un `frame_step` equivalente al del cliente. El primero no
-      obliga a reentrenar; **la parte de código puedo hacerla yo**, la decisión y el reentrenamiento
-      son de Jonatan.
-- [ ] **(b) Segmentar por presencia de manos** en lugar de la ventana fija: acumular mientras haya
-      manos a la vista y clasificar la secuencia completa al bajarlas, que es como se entrenó.
-      **Puedo implementarlo yo** en el backend y el cliente, detrás de una opción para poder
-      comparar los dos modos.
-- [ ] Medir los dos modos con la tarea 4 ya andando y escribir el resultado en 14.8.2.
+- [x] **(b) Segmentar por presencia de manos** — hecho. El backend tiene los dos modos y el cliente
+      los ofrece en el panel de opciones ("Ventana deslizante" / "Seña completa"); cambiar de modo
+      reconecta. En el modo nuevo acumula mientras haya manos, tolera dos cuadros sueltos sin
+      detección antes de dar la seña por terminada, descarta lo más corto que el mínimo del
+      entrenamiento y, si las manos no bajan nunca, clasifica al llegar a un techo de cuadros.
+      Devuelve una predicción por seña y sostiene el resultado 1,5 s para que se alcance a leer.
+      Se puede fijar por entorno (`LSA_MODO_SEGMENTACION=senas`) o por conexión (`?modo=senas`),
+      así que los dos modos se comparan sin reiniciar el backend. 19 pruebas nuevas.
+- [ ] **(a) Alinear la frecuencia.** Lo que no exige reentrenar ya está: el selector del cliente
+      llega hasta 15 fps. Lo otro —reentrenar con un `frame_step` equivalente al del cliente— es
+      decisión de Jonatan.
+- [ ] **Medir.** Junto con la tarea 4: los dos modos a 8 y a 15 fps, con el despliegue arriba.
+      Eso es lo que cierra el hueco de 14.8.2, que ahora pide sólo la medición.
 
-Si el tiempo no alcanza: **(b) sola ya mejora la demo** y es la que mejor se explica en la defensa.
-Lo que no conviene es llegar a la mesa sin haber probado ninguna de las dos, porque la primera
-pregunta va a ser "¿y en vivo cómo anda?".
+Lo que falta es probarlo frente a una cámara: **nadie midió todavía si el modo por seña anda mejor
+que la ventana deslizante**, y la tesina no afirma que lo haga. Es la primera pregunta que va a
+aparecer en la mesa ("¿y en vivo cómo anda?"), así que conviene llegar con los dos modos probados.
 
 ---
 
@@ -407,5 +411,8 @@ _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe a
   exactitud 0,68 → 0,62, y la ventaja de la red sobre el bosque aleatorio de 1,6 a **3,5 puntos**,
   que ahora sí es consistente por persona (Wilcoxon p = 0,02 contra 0,20). La tabla de pares
   confundidos y las 64 filas del Anexo A se regeneraron. Cierra el hueco de 14.2.
+- **2/12 · Tarea 8(b).** Segmentación por seña implementada en el backend y elegible desde el
+  cliente, con 19 pruebas nuevas (164 en total). Documentada en 11.5 y en 14.8.2, donde el pendiente
+  quedó reducido a medir. **Sin medir todavía**: hace falta una cámara.
 - **2/12 · Documento regenerado** con 13.1.3 y la tabla de pruebas al día: **120 páginas** y 34.932
   palabras. Sigue justo en el máximo del rango. Tras la tarea 5: 120 páginas y 35.077 palabras.

@@ -91,6 +91,8 @@ Si un cuadro llega sin manos, la ventana se vacía: la secuencia acumulada dejó
 
 La longitud de la ventana se toma del propio modelo: es la longitud mínima de secuencia con que fue entrenado, 8 cuadros. Esta elección es la principal limitación conocida de la integración en tiempo real y se analiza en la sección 14.8: el modelo fue entrenado con señas completas muestreadas a 30 cuadros por segundo, y en la aplicación recibe ventanas de 8 cuadros a la frecuencia de envío del cliente.
 
+Por eso la sesión admite un segundo criterio, que el cliente ofrece en su panel de opciones: acumular mientras haya manos a la vista y clasificar la **seña completa** al bajarlas, que es la unidad con la que se entrenó el modelo. Tolera dos cuadros sin manos antes de darla por terminada —la detección se pierde en cuadros sueltos (sección 9.10) y cortar ahí partiría la seña en dos—, descarta las secuencias más cortas que el mínimo del entrenamiento y, si las manos no bajan nunca, clasifica al llegar a un techo de cuadros. Da una predicción por seña en vez de una por cuadro, así que no interviene el suavizado. Los dos criterios conviven para poder compararlos con el sistema andando (sección 14.8.2).
+
 ## 11.6 Modelos intercambiables
 
 `ModeloLSE` es la única clase del backend que conoce cómo se carga y se consulta un modelo, y delega los detalles de cada formato en un **adaptador**. Una fábrica elige el adaptador según la extensión del archivo:

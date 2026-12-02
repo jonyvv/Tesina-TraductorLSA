@@ -11,6 +11,7 @@ Correr con:
 """
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sys
@@ -23,7 +24,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .modelo_lse import ModeloLSE
 from .preprocesador import Preprocesador
-from .traductor_service import TraductorService
+from .traductor_service import MODO_VENTANA, TraductorService, modo_valido
 from .websocket_handler import WebSocketHandler
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -46,6 +47,22 @@ RUTA_MODELO = Path(
     or (_MODELO_LSTM if _MODELO_LSTM.exists() else MODELS_DIR / "modelo_lse.joblib")
 )
 UMBRAL_CONFIANZA = 0.6
+
+
+def modo_segmentacion_del_entorno() -> str:
+    """Modo de segmentación por omisión, de `LSA_MODO_SEGMENTACION`.
+
+    Un valor mal escrito no tiene que impedir que el backend arranque: se avisa
+    y se sigue con el modo histórico, que es el que el sistema usó siempre.
+    """
+    try:
+        return modo_valido(os.getenv("LSA_MODO_SEGMENTACION"))
+    except ValueError as exc:
+        logger.warning("%s Se usa '%s'.", exc, MODO_VENTANA)
+        return MODO_VENTANA
+
+
+MODO_SEGMENTACION = modo_segmentacion_del_entorno()
 
 
 def origenes_permitidos(valor: str | None) -> list[str]:
@@ -126,7 +143,8 @@ def inicializar() -> None:
         )
 
     if preprocesador is not None:
-        traductor_service = TraductorService(preprocesador=preprocesador, modelo=modelo)
+        traductor_service = TraductorService(preprocesador=preprocesador, modelo=modelo,
+                                            modo=MODO_SEGMENTACION)
         ws_handler = WebSocketHandler(servicio=traductor_service)
 
 
@@ -177,6 +195,16 @@ def model_info() -> dict:
         # El cliente lo necesita para no interpretar ese arranque como un error.
         "requiere_secuencia": modelo.requiere_secuencia,
         "ventana_inferencia": modelo.ventana_inferencia,
+        # Cómo se decide qué tramo de video se clasifica (ver los modos en
+        # traductor_service.py). El cliente lo muestra y puede pedir el otro con
+        # `?modo=` al abrir el WebSocket.
+        "modo_segmentacion": (traductor_service.modo if traductor_service else MODO_SEGMENTACION),
+        "cuadros_sin_manos_para_cerrar": (
+            traductor_service.cuadros_para_cerrar if traductor_service else None
+        ),
+        "max_cuadros_por_sena": (
+            traductor_service.max_cuadros_sena if traductor_service else None
+        ),
         # El frontend dibuja el esqueleto de la mano con estas conexiones. Se
         # sirven desde acá en vez de hardcodearlas en el JS para que haya una
         # sola definición del esqueleto en todo el proyecto (misma razón por la
@@ -205,7 +233,19 @@ async def ws_translate(ws: WebSocket) -> None:
         await ws.close()
         return
 
-    await ws_handler.conectar(ws)
+    # El modo de segmentación se puede pedir por conexión (`?modo=senas`), que
+    # es lo que permite comparar los dos modos sin reiniciar el backend.
+    try:
+        modo = modo_valido(ws.query_params.get("modo"), por_omision=ws_handler.servicio.modo)
+        cierre = ws.query_params.get("cierre")
+        cuadros_para_cerrar = int(cierre) if cierre else None
+    except ValueError as exc:
+        await ws.accept()
+        await ws.send_text(json.dumps({"error": str(exc)}, ensure_ascii=False))
+        await ws.close(code=1008)
+        return
+
+    await ws_handler.conectar(ws, modo=modo, cuadros_para_cerrar=cuadros_para_cerrar)
     await ws_handler.recibir_frame(ws)
 
 

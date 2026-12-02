@@ -27,10 +27,21 @@ class WebSocketHandler:
         # simultáneos se pisaban las predicciones entre sí.
         self.conexiones: dict[WebSocket, SesionTraduccion] = {}
 
-    async def conectar(self, ws: WebSocket) -> None:
+    async def conectar(self, ws: WebSocket, modo: str | None = None,
+                       cuadros_para_cerrar: int | None = None) -> None:
+        """Acepta la conexión y le crea su sesión.
+
+        `modo` y `cuadros_para_cerrar` vienen de la query del WebSocket, para
+        que una conexión pueda usar otro modo de segmentación que el del
+        servicio sin reiniciar el backend (es lo que permite medir los dos modos
+        uno contra otro). Un modo inválido levanta ValueError y lo maneja el
+        endpoint, antes de aceptar nada.
+        """
+        sesion = self.servicio.nueva_sesion(modo=modo, cuadros_para_cerrar=cuadros_para_cerrar)
         await ws.accept()
-        self.conexiones[ws] = self.servicio.nueva_sesion()
-        logger.info("Cliente conectado (%d activos)", len(self.conexiones))
+        self.conexiones[ws] = sesion
+        logger.info("Cliente conectado en modo '%s' (%d activos)",
+                    sesion.modo, len(self.conexiones))
 
     def desconectar(self, ws: WebSocket) -> None:
         self.conexiones.pop(ws, None)
