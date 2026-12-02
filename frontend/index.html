@@ -50,7 +50,10 @@
         <p class="vacio__texto">Iniciá la cámara para comenzar a traducir.</p>
       </div>
 
-      <output class="hud" id="hud" for="video">
+      <!-- Arranca oculto: la cámara está apagada hasta que se la inicia, y el
+           cartel se superponía al texto del marco vacío en pantallas angostas.
+           app.js lo muestra al iniciar y lo vuelve a ocultar al detener. -->
+      <output class="hud" id="hud" for="video" hidden>
         <span class="hud__etiqueta">Seña detectada</span>
         <strong class="hud__valor" id="hud-seña">—</strong>
       </output>
