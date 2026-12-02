@@ -34,6 +34,9 @@ lsa-traductor/
 │   ├── baseline_rf.py              # línea base Random Forest (mismo protocolo)
 │   ├── comparar_modelos.py         # comparación pareada entre dos reportes LOSO
 │   ├── analizar_movimiento.py      # movimiento por clase vs. ventaja de la red
+│   ├── clip.py                     # formato de clip (cuadros tal como van por el cable)
+│   ├── grabar_clip.py              # graba un clip de la cámara o de un video
+│   ├── medir_tiempo_real.py        # latencia y modos de segmentación, sobre un clip
 │   ├── lsa64/                      # implementación de LSA64 (cache, folds, fit)
 │   ├── tests/                      # tests de splits, cache y entrenamiento
 │   ├── reports/                    # matrices de confusión y reportes .json
@@ -335,7 +338,59 @@ segundo, repitiendo el cuadro más cercano (nunca interpolando: el promedio de
 dos cuadros ensuciaría el flag de presencia). Pedirlo con `modo=ventana` se
 rechaza en vez de ignorarse, para que no arruine una medición sin avisar.
 
-### 3. Frontend (si se quiere servir aparte, ej. durante desarrollo del UI)
+### 3. Medir el sistema en tiempo real
+
+Las dos preguntas que el capítulo 14 hace sobre el uso en vivo —cuánta latencia
+tiene y si el modo de seña completa anda mejor que la ventana deslizante— se
+responden con un clip grabado una vez y reproducido muchas:
+
+```bash
+python ml/grabar_clip.py --revisar          # ¿la cámara sirve? no graba nada
+python ml/grabar_clip.py --salida clips/verde.zip --sena Verde --segundos 6
+```
+
+El `--revisar` no es ceremonia. Una cámara tomada por otra aplicación —el navegador
+con la interfaz abierta es el caso típico— **abre igual** y entrega cuadros negros a
+un cuadro por segundo, sin error: la grabación sale "bien" y recién se descubre al
+medir, cuando MediaPipe no encuentra manos en ninguno. Por eso el grabador también
+mira los cuadros por segundo y el brillo antes de la cuenta regresiva, y se niega a
+grabar si no sirven (`--igualmente` lo fuerza).
+
+```bash
+python ml/medir_tiempo_real.py --clip clips/verde.zip
+```
+
+El segundo comando reproduce el clip contra el WebSocket en las seis
+combinaciones (tres modos × 8 y 15 fps), imprime las dos tablas que piden las
+secciones 14.8.1 y 14.8.2 y deja el detalle cuadro por cuadro en
+`ml/reports/tiempo_real.json`. Conviene darle un nombre por escenario y seña
+(`--output ml/reports/tiempo_real_local_verde.json`), porque si no cada corrida
+pisa a la anterior y las tres filas de la tabla de 14.8.1 son tres corridas.
+
+**Por qué un clip y no la cámara en vivo.** Medir frente a la cámara no es
+reproducible —cada corrida es otra seña, a otra velocidad— así que la diferencia
+entre dos modos no se puede atribuir al modo. Con un clip, los tres modos ven
+exactamente los mismos bytes. Y queda un archivo que se puede citar y volver a
+correr, que es lo que el panel de rendimiento del cliente no deja.
+
+El clip guarda los cuadros **ya codificados como los manda el cliente**:
+espejados (el contrato `ESPEJADO_CANONICO` de `common/features.py`), escalados a
+480 px de ancho y en JPEG. El reproductor copia del cliente las otras tres cosas
+que cambian lo que el backend ve: la frecuencia de envío, el salteo de cuadros
+(un clip de 30 fps enviado a 8 manda uno de cada ~3,75, que es lo que hace la
+cámara) y la contrapresión de dos cuadros en vuelo.
+
+Contra el backend desplegado es el mismo comando con la dirección del túnel; el
+esquema `https://` se traduce solo a `wss://`:
+
+```bash
+python ml/medir_tiempo_real.py --clip clips/verde.zip --backend https://xxxx.ngrok-free.app --escenario "desplegado"
+```
+
+Los clips van en `clips/` y **no se versionan**: son imágenes de una persona,
+el mismo criterio que el dataset capturado.
+
+### 4. Frontend (si se quiere servir aparte, ej. durante desarrollo del UI)
 
 ```bash
 cd frontend
@@ -344,7 +399,7 @@ python -m http.server 5500
 
 y ajustar `WS_URL` en `index.html` si el backend no corre en `localhost:8000`.
 
-### 4. Docker (opcional, y lo que se usa para deployar)
+### 5. Docker (opcional, y lo que se usa para deployar)
 
 Un solo contenedor sirve la API, el WebSocket y el frontend:
 
@@ -392,10 +447,12 @@ pip install -r requirements-dev.txt
 pytest tests/ ml/tests/ -v
 ```
 
-**177 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
+**222 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
 traslación/escala, slots estables por mano), la carga y validación de modelos, el
 suavizado temporal con aislamiento entre conexiones, el pipeline de LSA64 (splits, caché,
-augmentation, línea base) y los orígenes permitidos. Buena parte son **regresiones** de
+augmentation, línea base), los orígenes permitidos y el arnés de medición en tiempo real
+(que le manda al backend lo mismo que el cliente: espejado, salteo de cuadros y
+contrapresión). Buena parte son **regresiones** de
 bugs reales encontrados en el proyecto — cada test de ese tipo está marcado con
 `REGRESIÓN` en su docstring y explica qué fallaba antes.
 

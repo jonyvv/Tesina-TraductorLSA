@@ -4,7 +4,7 @@ Este capítulo describe las pruebas automatizadas del sistema, las consideracion
 
 ## 13.1 Pruebas automatizadas
 
-El proyecto cuenta con **177 pruebas automatizadas** escritas con pytest, organizadas en dos carpetas: `tests/`, para el backend y el módulo compartido, y `ml/tests/`, para el pipeline de datos y entrenamiento de LSA64. Todas se ejecutan sin cámara, sin un modelo entrenado y, salvo las de integración, sin MediaPipe: utilizan **dobles de prueba** —objetos que imitan la interfaz de un componente real con un comportamiento controlado— y datos sintéticos. Esto permite ejecutarlas en cualquier máquina en menos de un minuto. La @tab:pruebas resume su distribución.
+El proyecto cuenta con **222 pruebas automatizadas** escritas con pytest, organizadas en dos carpetas: `tests/`, para el backend y el módulo compartido, y `ml/tests/`, para el pipeline de datos y entrenamiento de LSA64. Todas se ejecutan sin cámara, sin un modelo entrenado y, salvo las de integración, sin MediaPipe: utilizan **dobles de prueba** —objetos que imitan la interfaz de un componente real con un comportamiento controlado— y datos sintéticos. Esto permite ejecutarlas en cualquier máquina en menos de un minuto. La @tab:pruebas resume su distribución.
 
 Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 
@@ -25,7 +25,8 @@ Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 | `ml/tests/test_features_posicion.py` | 12 | Variante v2 del vector: índices derivados del ancho real, compatibilidad con v1 |
 | `ml/tests/test_baseline_rf.py` | 7 | Resumen de secuencias de la línea base: largo y orden de los agregados, secuencias de un cuadro, que el resumen descarte el orden temporal |
 | `ml/tests/test_lsa64_cache_detector.py` | 4 | Que un caché extraído con otro modo o umbral de detección se declare incompatible, y que los extraídos antes de que eso fuera configurable sigan sirviendo |
-| **Total** | **177** | |
+| `ml/tests/test_medir_tiempo_real.py` | 45 | Arnés de medición en tiempo real: formato del clip, salteo de cuadros, contrapresión y apareo de respuestas (sección 14.8) |
+| **Total** | **222** | |
 
 ### 13.1.1 Pruebas de regresión
 
@@ -37,15 +38,13 @@ Varias de las pruebas son **pruebas de regresión**: reproducen un error real en
 - Que la etiqueta de un video de LSA64 sea la seña y no la persona (sección 9.11).
 - Que aplicar las glosas no cambie el índice de ninguna clase (sección 10.7.1).
 
-El valor de estas pruebas no está sólo en verificar el código actual, sino en impedir que un cambio futuro reintroduzca un error que ya costó encontrar.
-
 ### 13.1.2 Pruebas de integración
 
 Las pruebas de `test_backend_e2e.py` levantan la aplicación completa con el cliente de pruebas de FastAPI y ejercitan los servicios reales: consultan `/health` y `/model/info`, verifican que se sirvan los archivos del cliente, envían un cuadro JPEG por WebSocket y validan la estructura de la respuesta, comprueban que un cuadro corrupto produzca un mensaje de error sin cerrar la conexión y que dos conexiones simultáneas no se interfieran. Requieren el archivo de pesos de MediaPipe; si no está, se omiten automáticamente en lugar de fallar.
 
 ### 13.1.3 Ejecución automática
 
-Las pruebas no dependen de que alguien se acuerde de correrlas: un flujo de trabajo de **integración continua** (GitHub Actions) las ejecuta en cada envío al repositorio y en cada solicitud de incorporación de cambios. Cada ejecución parte de un entorno de Linux limpio, instala las dependencias en las mismas versiones exactas que el entorno de desarrollo, descarga el archivo de pesos de MediaPipe —que no se versiona— y corre las 177 pruebas. La instalación replica dos decisiones del contenedor (sección 13.3), la distribución de PyTorch para CPU y la versión de OpenCV sin interfaz gráfica, para que el entorno donde se prueba no se aparte del que se despliega.
+Las pruebas no dependen de que alguien se acuerde de correrlas: un flujo de trabajo de **integración continua** (GitHub Actions) las ejecuta en cada envío al repositorio y en cada solicitud de incorporación de cambios. Cada ejecución parte de un entorno de Linux limpio, instala las dependencias en las mismas versiones exactas que el entorno de desarrollo, descarga el archivo de pesos de MediaPipe —que no se versiona— y corre las 222 pruebas. La instalación replica dos decisiones del contenedor (sección 13.3), la distribución de PyTorch para CPU y la versión de OpenCV sin interfaz gráfica, para que el entorno donde se prueba no se aparte del que se despliega.
 
 Una prueba omitida se considera un error: las de integración se omiten solas si falta una dependencia o el archivo de pesos (sección 13.1.2), lo que dejaría la ejecución en verde habiendo probado doce pruebas menos, así que el flujo verifica que ninguna se haya omitido y falla si alguna lo fue. Un segundo trabajo ejecuta los controles del propio documento: que toda referencia de la bibliografía esté citada, que toda cita tenga su entrada, que los términos del glosario aparezcan en negrita y que las referencias cruzadas apunten a secciones existentes.
 
