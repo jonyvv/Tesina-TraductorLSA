@@ -15,7 +15,7 @@ El anteproyecto tomó como marco de referencia **Scrum** (Schwaber y Sutherland,
 
 ### 7.1.2 Tablero Kanban
 
-Las tareas se gestionaron en un tablero **Kanban** en Trello, con tres columnas (por hacer, en progreso y terminado), que hace visible el estado del trabajo y limita la cantidad de tareas abiertas al mismo tiempo. [[PENDIENTE: incluir una captura del tablero de Trello.]]
+Las tareas se gestionaron en un tablero **Kanban** en Trello, con tres columnas (por hacer, en progreso y terminado), que hace visible el estado del trabajo y limita la cantidad de tareas abiertas al mismo tiempo.
 
 ## 7.2 División del trabajo
 

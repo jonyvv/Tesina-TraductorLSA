@@ -16,8 +16,6 @@ La @fig:interfaz muestra la interfaz en su tema claro. A la izquierda se ubica e
 
 ![Interfaz del cliente web en su tema claro, antes de iniciar la cámara.](figuras/cap_interfaz_claro.png){ancho=15 #fig:interfaz}
 
-[[PENDIENTE: agregar una captura con la cámara activa, el esqueleto de la mano dibujado y una seña reconocida.]]
-
 ## 12.2 Captura y envío de cuadros
 
 Al presionar "Iniciar cámara", el cliente solicita acceso a la cámara con `getUserMedia`, pidiendo una resolución ideal de 960 × 720 píxeles, y muestra el video en pantalla. En paralelo, consulta `/model/info` para conocer las clases y las conexiones del esqueleto, y abre el canal WebSocket.
@@ -86,13 +84,13 @@ Tabla: Decisiones de accesibilidad del cliente web. {#tab:accesibilidad}
 | Respeto de `prefers-reduced-motion` | Desactiva las animaciones para quienes lo configuraron en su sistema |
 | Tema claro y oscuro | Sigue la preferencia del sistema operativo y puede cambiarse manualmente; la elección se recuerda |
 
-La @fig:interfaz-oscuro muestra el tema oscuro.
+La @fig:interfaz-oscuro muestra el tema oscuro, con la cámara activa: el esqueleto de la mano dibujado sobre el video y la seña reconocida en la esquina.
 
-![Interfaz del cliente web en su tema oscuro.](figuras/cap_interfaz_oscuro.png){ancho=15 #fig:interfaz-oscuro}
+![Interfaz del cliente web en su tema oscuro durante el uso: la seña Dulce de leche reconocida, con el esqueleto de la mano y las métricas de rendimiento.](figuras/cap_interfaz_en_uso.png){ancho=15 #fig:interfaz-oscuro}
 
 ## 12.7 Diseño adaptable
 
-La interfaz se adapta al ancho de la pantalla: por debajo de 940 píxeles, los paneles laterales pasan a ubicarse debajo del video, en una sola columna, y por debajo de 560 píxeles los botones ocupan todo el ancho para facilitar su uso táctil. Se verificó con la emulación de dispositivos móviles del navegador a 320, 360 y 400 píxeles de ancho: ningún elemento sobresale del ancho de la pantalla ni aparece una barra de desplazamiento horizontal. La @fig:interfaz-movil muestra la interfaz abierta en un teléfono real, servida por HTTPS a través del túnel de la sección 13.4. [[PENDIENTE: probar en el teléfono la traducción con la cámara activa.]]
+La interfaz se adapta al ancho de la pantalla: por debajo de 940 píxeles, los paneles laterales pasan a ubicarse debajo del video, en una sola columna, y por debajo de 560 píxeles los botones ocupan todo el ancho para facilitar su uso táctil. Se verificó con la emulación de dispositivos móviles del navegador a 320, 360 y 400 píxeles de ancho: ningún elemento sobresale del ancho de la pantalla ni aparece una barra de desplazamiento horizontal. La @fig:interfaz-movil muestra la interfaz abierta en un teléfono real, servida por HTTPS a través del túnel de la sección 13.4.
 
 ![Interfaz del cliente web en un teléfono, servida a través del túnel, antes de iniciar la cámara.](figuras/cap_interfaz_movil.png){ancho=5 #fig:interfaz-movil}
 
