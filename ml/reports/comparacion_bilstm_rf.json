@@ -1,11 +1,11 @@
 {
   "modelo_a": "BiLSTM",
   "modelo_b": "RandomForest",
-  "media_a": 0.7981172769721461,
+  "media_a": 0.816801014851568,
   "media_b": 0.782005524203788,
-  "desvio_a": 0.08900661797258351,
+  "desvio_a": 0.07917537682454408,
   "desvio_b": 0.07450251544624487,
-  "diferencia_media": 0.01611175276835808,
+  "diferencia_media": 0.03479549064777998,
   "por_sujeto": {
     "sujeto_01": {
       "BiLSTM": 0.8636,
@@ -13,93 +13,93 @@
       "diferencia": 0.007
     },
     "sujeto_02": {
-      "BiLSTM": 0.7549,
+      "BiLSTM": 0.8399,
       "RandomForest": 0.7778,
-      "diferencia": -0.0229
+      "diferencia": 0.0621
     },
     "sujeto_03": {
-      "BiLSTM": 0.6312,
+      "BiLSTM": 0.6667,
       "RandomForest": 0.6312,
-      "diferencia": 0.0
+      "diferencia": 0.0355
     },
     "sujeto_04": {
-      "BiLSTM": 0.8215,
+      "BiLSTM": 0.8721,
       "RandomForest": 0.8114,
-      "diferencia": 0.0101
+      "diferencia": 0.0606
     },
     "sujeto_05": {
-      "BiLSTM": 0.8711,
+      "BiLSTM": 0.8828,
       "RandomForest": 0.8281,
-      "diferencia": 0.043
+      "diferencia": 0.0547
     },
     "sujeto_06": {
-      "BiLSTM": 0.8074,
+      "BiLSTM": 0.7872,
       "RandomForest": 0.7399,
-      "diferencia": 0.0676
+      "diferencia": 0.0473
     },
     "sujeto_07": {
-      "BiLSTM": 0.8947,
+      "BiLSTM": 0.9178,
       "RandomForest": 0.8684,
-      "diferencia": 0.0263
+      "diferencia": 0.0493
     },
     "sujeto_08": {
-      "BiLSTM": 0.6628,
+      "BiLSTM": 0.705,
       "RandomForest": 0.7241,
-      "diferencia": -0.0613
+      "diferencia": -0.0192
     },
     "sujeto_09": {
-      "BiLSTM": 0.8553,
+      "BiLSTM": 0.8257,
       "RandomForest": 0.8454,
-      "diferencia": 0.0099
+      "diferencia": -0.0197
     },
     "sujeto_10": {
-      "BiLSTM": 0.8185,
+      "BiLSTM": 0.8074,
       "RandomForest": 0.737,
-      "diferencia": 0.0815
+      "diferencia": 0.0704
     }
   },
-  "sujetos_gana_a": 7,
+  "sujetos_gana_a": 8,
   "sujetos_gana_b": 2,
-  "diferencia_media_pareada": 0.016111752768358068,
-  "diferencia_desvio_pareada": 0.041736204107096136,
+  "diferencia_media_pareada": 0.03479549064777998,
+  "diferencia_desvio_pareada": 0.0334970946638066,
   "wilcoxon": {
-    "estadistico": 11.0,
-    "p_valor": 0.203125,
+    "estadistico": 5.0,
+    "p_valor": 0.01953125,
     "n": 10
   },
   "mcnemar": {
-    "aciertan_ambos": 2021,
-    "falla_ambos": 353,
-    "acierta_solo_BiLSTM": 267,
-    "acierta_solo_RandomForest": 221,
-    "n_discordantes": 488,
-    "p_valor": 0.041534674651802064,
-    "predicciones_identicas": 2160,
-    "proporcion_predicciones_identicas": 0.7547
+    "aciertan_ambos": 2044,
+    "falla_ambos": 322,
+    "acierta_solo_BiLSTM": 298,
+    "acierta_solo_RandomForest": 198,
+    "n_discordantes": 496,
+    "p_valor": 8.217103855882996e-06,
+    "predicciones_identicas": 2180,
+    "proporcion_predicciones_identicas": 0.7617
   },
   "clases_donde_gana_a": {
-    "clase_52": 0.4,
-    "clase_50": 0.3125,
-    "clase_55": 0.24,
-    "clase_30": 0.1875,
-    "clase_53": 0.1795,
-    "clase_14": 0.1786,
-    "clase_60": 0.175,
-    "clase_47": 0.14
+    "clase_52": 0.42,
+    "clase_50": 0.3959,
+    "clase_53": 0.359,
+    "clase_60": 0.325,
+    "clase_55": 0.18,
+    "clase_12": 0.1739,
+    "clase_29": 0.1482,
+    "clase_30": 0.1459
   },
   "clases_donde_gana_b": {
-    "clase_23": -0.3659,
-    "clase_18": -0.22,
-    "clase_48": -0.18,
-    "clase_51": -0.1428,
-    "clase_45": -0.14,
-    "clase_05": -0.12,
-    "clase_46": -0.1087,
-    "clase_04": -0.1
+    "clase_01": -0.2,
+    "clase_23": -0.1952,
+    "clase_45": -0.16,
+    "clase_48": -0.14,
+    "clase_36": -0.12,
+    "clase_38": -0.12,
+    "clase_04": -0.1,
+    "clase_42": -0.1
   },
   "n_clases_gana_a": 33,
-  "n_clases_gana_b": 23,
-  "n_clases_empate": 8,
-  "reporte_a": "C:\\Users\\joniv\\Documents\\facultad\\Quinto\\tesis\\lsa-traductor\\lsa-traductor\\ml\\reports\\loso_lsa64.json",
-  "reporte_b": "C:\\Users\\joniv\\Documents\\facultad\\Quinto\\tesis\\lsa-traductor\\lsa-traductor\\ml\\reports\\baseline_rf_loso.json"
+  "n_clases_gana_b": 24,
+  "n_clases_empate": 7,
+  "reporte_a": "ml\\reports\\loso_do40_fd30.json",
+  "reporte_b": "ml\\reports\\baseline_rf_loso.json"
 }

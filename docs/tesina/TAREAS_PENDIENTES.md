@@ -32,7 +32,7 @@ o una decisión de ustedes.
 | # | Decisión | Quién | Por qué bloquea |
 |---|---|---|---|
 | **D-1** | **Título**: ¿se unifica con el del anteproyecto o se cambia el del anteproyecto? | Con el tutor | Cambia la carátula (`build/build.js`), el resumen y las citas internas. |
-| **D-2** | **¿Cuál es la ejecución "definitiva"?** Hoy conviven `loso_do40_fd30.json` (81,7 % ± 7,9 %, la regularizada) y `loso_ref_gpu.json` (81,0 % ± 6,1 %, el mismo modelo en la máquina con GPU). El capítulo 14 informa 79,8 % ± 8,9 % (`loso_lsa64.json`) como referencia. | Jonatan | De esto depende **toda la tarea 5**: no se puede "repetir el análisis sobre la ejecución regularizada" sin saber cuál es. |
+| **D-2** | ~~¿Cuál es la ejecución "definitiva"?~~ **Resuelta (2/12), estaba contestada en el propio documento**: el resultado principal de 14.2 son los 81,7 % ± 7,9 % de `loso_do40_fd30.json`, y la tabla de particiones de esa sección coincide persona por persona con ese reporte. `loso_ref_gpu.json` (81,0 % ± 6,1 %) es del segundo equipo, con GPU, y por la regla de 10.4 sólo se compara con las otras corridas de ese equipo. La tarea 5 se hizo sobre `loso_do40_fd30.json`. | — | — |
 | **D-3** | **¿v2 (features con posición) pasa a ser el resultado principal?** 83,4 % ± 7,2 % contra 81,0 % de v1 en el mismo equipo. | Jonatan + tutor | Si es sí, las tareas 5, 6 y 7 se hacen sobre v2 y hay que reentrenar el `.pt` del backend y reescribir 14.2, 14.10, el resumen y las conclusiones. **Mi recomendación: no.** A esta altura el costo de reescritura es alto y v2 depende del encuadre de la cámara; conviene dejarlo como está hoy, medido y explicado en 14.6.4, y mencionarlo en trabajo futuro. |
 | **D-4** | **Interlineado** (1,5 como está, o doble como pide el formato escaneado). | Con el tutor | Con doble el documento da ~144 páginas y se pasa del máximo de 120. |
 | **D-5** | **Licencia del repositorio.** Hoy no hay `LICENSE`. | Los dos | Si se agrega (MIT, por ejemplo) se puede decir "código abierto" en vez de "repositorio público". Es un `LICENSE` y una línea en el Anexo C: **puedo hacerlo yo** cuando elijan. |
@@ -168,7 +168,7 @@ estén.
 
 ## 5. Que todo el capítulo 14 informe la misma ejecución
 
-**Jonatan decide, pero el trabajo puedo hacerlo yo · cierra 14.2 (y arregla 14.4, 14.5 y 14.7.1)**
+**Hecha el 2/12 · cerró 14.2 y rehizo 14.4, 14.5, 14.7 y el Anexo A**
 
 **Buena noticia: no hay que reentrenar nada.** Los reportes guardan `accuracy_por_clase`,
 `labels` y `predicciones` completas, así que el análisis por clase, la matriz de confusión, la
@@ -177,24 +177,24 @@ ya está en `ml/reports/`. Hoy `docs/tesina/figuras/generar_figuras.py` lee `los
 ejecución de referencia, 79,8 %) en las figuras de accuracy por clase, matriz de confusión y
 retención; la regularizada (`loso_do40_fd30.json`, 81,7 %) sólo se usa en una.
 
-Pasos, una vez resuelta la decisión D-2:
+Pasos:
 
-- [ ] 1. Jonatan confirma cuál es la ejecución definitiva (ver D-2).
-- [ ] 2. Apuntar `fig_accuracy_por_clase`, `fig_matriz_confusion` y `fig_retencion_vs_accuracy` a
-      ese reporte y regenerar las figuras. La retención por sujeto no depende de la ejecución, así
-      que la correlación se recalcula sola con la exactitud nueva.
-- [ ] 3. Recalcular la comparación con la línea base:
+- [x] 1. La ejecución definitiva es `loso_do40_fd30.json` (ver D-2).
+- [x] 2. `fig_accuracy_por_clase`, `fig_matriz_confusion` y `fig_retencion_vs_accuracy` apuntan a
+      ese reporte y las figuras están regeneradas. `fig_loso_por_sujeto` ya apuntaba ahí.
+- [x] 3. Comparación con la línea base recalculada:
 
       python ml/comparar_modelos.py --a ml/reports/loso_do40_fd30.json --b ml/reports/baseline_rf_loso.json --nombre-a BiLSTM --nombre-b RandomForest --output ml/reports/comparacion_bilstm_rf.json
 
-      (hoy ese archivo compara el RF contra la ejecución de 79,8 %).
-- [ ] 4. Actualizar en el texto los números de 14.4, 14.5 y 14.7.1, **la tabla de pares confundidos**
-      (cambia con la ejecución) y el párrafo "A qué ejecución corresponde cada análisis" de 14.2,
-      que hoy explica justamente que los análisis son de otra ejecución: si todo pasa a la
-      definitiva, ese párrafo se simplifica.
-- [ ] 5. Regenerar el documento y mirar el número de páginas.
-
-**Puedo hacerlo yo:** los pasos 2 a 5 enteros. Sólo necesito el paso 1.
+      Y, como 14.7.2 correlaciona esa misma ventaja con el movimiento de cada seña, también se
+      rehízo con `ml/analizar_movimiento.py --movimiento-de <reporte>`, una opción nueva que reusa
+      el movimiento ya medido en vez de pedir el caché v2 de 33 MB, que no se versiona.
+- [x] 4. Texto actualizado: 14.2 (párrafo de a qué ejecución corresponde cada análisis, que era el
+      hueco), 14.4, 14.4.1, 14.4.2 con su tabla de pares, 14.5, 14.6.1 y 14.6.4 con una aclaración
+      cada una, 14.7.1 entero con su tabla y sus dos pruebas, 14.7.2 y el cierre del capítulo.
+- [x] 5. **Y el Anexo A**, que informaba la exactitud por clase de la corrida vieja en sus 64 filas.
+      Es la parte que no estaba en el pendiente y la que más fácil se pasaba por alto.
+- [x] 6. Documento regenerado: 120 páginas, 35.077 palabras.
 
 ---
 
@@ -207,9 +207,11 @@ configuración y difieren en ubicación" **quedó descartada** por la medición 
 los videos sigue sirviendo, pero para **describir** en qué se parecen las señas que el sistema
 confunde, no para confirmar esa hipótesis.
 
-Los pares de hoy (cambian si se rehace la tarea 5 primero, así que conviene hacer la 5 antes):
-Aprender↔Caramelo (12 y 9 casos), Ayudar→Agradecer (11), Espumadera→Brillante (10), Hijo→Mujer (8),
-Hombre→Aprender (7).
+Los pares, ya sobre la ejecución definitiva (tarea 5 hecha): **Aprender↔Caramelo** (11 y 6 casos),
+**Amarillo→Bañarse** (8), **Uruguay→Leche** (7), **Ninguno→Chicle** (7), **Ayudar→Agradecer** (7) y
+**Opaco**, que se reparte entre Brillante y Apagar (6 y 6). Ojo con una cosa al mirarlos: los 520
+errores se reparten entre 240 pares distintos y los doce de la tabla explican sólo el 16 %, así que
+estos pares son los más frecuentes, no "donde está el error".
 
 - [ ] 1. Tener los videos de LSA64 en el disco (en `data/` no están; se pasan con `--dataset-dir`,
       `--dataset-archive` o `--download-url`).
@@ -388,5 +390,11 @@ _Una línea por tarea terminada, con la fecha y el dato que salió. Se escribe a
   `--running-mode` y `--min-detection-confidence`; el caché registra las dos cosas y avisa si se
   mezclan extracciones. 13 pruebas nuevas: **145 en total**, ninguna salteada. El experimento (qué
   tanto sube la retención) sigue siendo de Jonatan.
+- **2/12 · Tarea 5.** Todo el capítulo 14 informa ahora la ejecución definitiva (81,7 % ± 7,9 %).
+  No hubo que reentrenar nada: salió de las predicciones guardadas en `ml/reports/`. Lo que cambió:
+  mediana por clase 81,4 → 84,0 %, clases por debajo de 60 % de 8 a 5, correlación retención-
+  exactitud 0,68 → 0,62, y la ventaja de la red sobre el bosque aleatorio de 1,6 a **3,5 puntos**,
+  que ahora sí es consistente por persona (Wilcoxon p = 0,02 contra 0,20). La tabla de pares
+  confundidos y las 64 filas del Anexo A se regeneraron. Cierra el hueco de 14.2.
 - **2/12 · Documento regenerado** con 13.1.3 y la tabla de pruebas al día: **120 páginas** y 34.932
-  palabras. Sigue justo en el máximo del rango.
+  palabras. Sigue justo en el máximo del rango. Tras la tarea 5: 120 páginas y 35.077 palabras.

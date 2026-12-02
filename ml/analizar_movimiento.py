@@ -110,12 +110,33 @@ def cambio_de_configuracion(secuencia: np.ndarray) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Movimiento por clase contra ventaja de la BiLSTM")
     parser.add_argument("--cache-v2", type=str, default=".lsa64_cache/features_v2.npz")
+    parser.add_argument(
+        "--movimiento-de",
+        type=str,
+        default=None,
+        help="reporte de una corrida anterior del que tomar el movimiento por clase, "
+             "en vez de volver a medirlo sobre el cache v2 (33 MB que no se versionan). "
+             "El movimiento no depende del modelo, asi que rehacer el analisis contra "
+             "otra comparacion no obliga a tener el cache a mano",
+    )
     parser.add_argument("--comparacion", type=str, default=str(REPORTS_DIR / "comparacion_bilstm_rf.json"))
     parser.add_argument("--labels-map", type=str, default="ml/lsa64_labels.json")
     parser.add_argument("--output", type=str, default=str(REPORTS_DIR / "movimiento_por_clase.json"))
     args = parser.parse_args()
 
     from scipy import stats
+
+    if args.movimiento_de:
+        with open(args.movimiento_de, encoding="utf-8") as handle:
+            previo = json.load(handle)
+        movimiento = {c: d["recorrido_medio"] for c, d in previo["por_clase"].items()}
+        configuracion = {c: d["cambio_configuracion_medio"] for c, d in previo["por_clase"].items()}
+        # El cache que se informa sigue siendo el que midio el movimiento: es de
+        # donde salen los numeros, y el reporte intermedio solo los transporta.
+        origen_movimiento = previo["cache_movimiento"]
+        print(f"Movimiento por clase reusado de {args.movimiento_de}"
+              f" (medido sobre {origen_movimiento})")
+        return analizar(args, movimiento, configuracion, origen_movimiento, stats)
 
     cache = load_cache(Path(args.cache_v2))
     ancho = cache.sequences[0].shape[1]
@@ -134,7 +155,11 @@ def main() -> None:
         cambios.setdefault(label, []).append(cambio_de_configuracion(secuencia))
     movimiento = {c: float(np.mean(v)) for c, v in recorridos.items()}
     configuracion = {c: float(np.mean(v)) for c, v in cambios.items()}
+    return analizar(args, movimiento, configuracion, str(args.cache_v2), stats)
 
+
+def analizar(args, movimiento: dict, configuracion: dict, origen_movimiento: str, stats) -> None:
+    """Correlaciona el movimiento por clase con la ventaja de un modelo sobre otro."""
     with open(args.comparacion, encoding="utf-8") as handle:
         comp = json.load(handle)
     nombre_a, nombre_b = comp["modelo_a"], comp["modelo_b"]
@@ -208,7 +233,7 @@ def main() -> None:
         "hipotesis": "la ventaja de la BiLSTM sobre el bosque se concentra en las senas con mas movimiento",
         "modelo_a": nombre_a,
         "modelo_b": nombre_b,
-        "cache_movimiento": str(args.cache_v2),
+        "cache_movimiento": origen_movimiento,
         "n_clases": len(clases),
         "recorrido_muneca": {
             "pearson": {"r": float(pearson.statistic), "p": float(pearson.pvalue)},

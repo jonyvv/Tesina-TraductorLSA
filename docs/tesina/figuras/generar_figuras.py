@@ -82,9 +82,10 @@ def acc_por_sujeto(reporte: dict) -> dict[str, float]:
 
 def fig_loso_por_sujeto() -> None:
     # Configuracion definitiva (dropout 0,4 + descarte de cuadros 0,30): es la
-    # que informa el resultado principal en 14.2. La de referencia
-    # (loso_lsa64.json) se grafica en fig_filtrado_vs_grilla y fig_baseline_rf,
-    # que son comparaciones hechas sobre esa ejecucion.
+    # que informa el resultado principal en 14.2 y, desde el 2/12, la unica que
+    # informa el capitulo 14 entero. La de referencia (loso_lsa64.json) queda
+    # solo en fig_filtrado_vs_grilla y fig_screening, que son los experimentos
+    # hechos sobre esa ejecucion para llegar a la definitiva (seccion 14.6).
     rep = cargar("loso_do40_fd30.json")
     acc = acc_por_sujeto(rep)
     sujetos = sorted(acc)
@@ -108,7 +109,7 @@ def fig_loso_por_sujeto() -> None:
 
 
 def fig_retencion_vs_accuracy() -> None:
-    acc = acc_por_sujeto(cargar("loso_lsa64.json"))
+    acc = acc_por_sujeto(cargar("loso_do40_fd30.json"))
     sujetos = sorted(acc)
     x = np.array([RETENCION_POR_SUJETO[s] for s in sujetos])
     y = np.array([acc[s] for s in sujetos])
@@ -205,7 +206,7 @@ def fig_curva_entrenamiento() -> None:
 
 
 def fig_accuracy_por_clase() -> None:
-    rep = cargar("loso_lsa64.json")
+    rep = cargar("loso_do40_fd30.json")
     nombres = glosas()
     items = sorted(rep["accuracy_por_clase"].items(), key=lambda kv: kv[1])
     etiquetas = [nombres.get(k, k) for k, _ in items]
@@ -230,7 +231,7 @@ def matriz_confusion(rep: dict) -> np.ndarray:
 
 
 def fig_matriz_confusion() -> list[tuple[str, str, int]]:
-    rep = cargar("loso_lsa64.json")
+    rep = cargar("loso_do40_fd30.json")
     m = matriz_confusion(rep)
     filas = m.sum(axis=1, keepdims=True)
     norm = m / np.maximum(filas, 1)
