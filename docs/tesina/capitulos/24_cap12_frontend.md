@@ -92,5 +92,7 @@ La @fig:interfaz-oscuro muestra el tema oscuro.
 
 ## 12.7 Diseño adaptable
 
-La interfaz se adapta al ancho de la pantalla: por debajo de 940 píxeles, los paneles laterales pasan a ubicarse debajo del video, en una sola columna, y por debajo de 560 píxeles los botones ocupan todo el ancho para facilitar su uso táctil. Se verificó con la emulación de dispositivos móviles del navegador a 320, 360 y 400 píxeles de ancho: ningún elemento sobresale del ancho de la pantalla ni aparece una barra de desplazamiento horizontal. [[PENDIENTE: probar en un teléfono real con la cámara, una vez publicado el sistema con HTTPS (sección 13.4).]]
+La interfaz se adapta al ancho de la pantalla: por debajo de 940 píxeles, los paneles laterales pasan a ubicarse debajo del video, en una sola columna, y por debajo de 560 píxeles los botones ocupan todo el ancho para facilitar su uso táctil. Se verificó con la emulación de dispositivos móviles del navegador a 320, 360 y 400 píxeles de ancho: ningún elemento sobresale del ancho de la pantalla ni aparece una barra de desplazamiento horizontal. La @fig:interfaz-movil muestra la interfaz abierta en un teléfono real, servida por HTTPS a través del túnel de la sección 13.4. [[PENDIENTE: probar en el teléfono la traducción con la cámara activa.]]
+
+![Interfaz del cliente web en un teléfono, servida a través del túnel, antes de iniciar la cámara.](figuras/cap_interfaz_movil.png){ancho=5 #fig:interfaz-movil}
 
