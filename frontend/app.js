@@ -58,7 +58,10 @@
 
   const ANCHO_ENVIO = 480;         // ancho del frame que se manda (px)
   const CALIDAD_JPEG = 0.7;
-  const FPS_POR_DEFECTO = 8;
+  // 15 y no 8: la ventana del backend son 15 cuadros, asi que a 15 cps
+  // representa un segundo, que es el optimo medido (68,4% punta a punta
+  // contra 28,8% a 7,5-8 cps con ventana 8). Ver ml/reports/tiempo_real_video04_*.json.
+  const FPS_POR_DEFECTO = 15;
 
   // Cuántos frames pueden estar "en vuelo" (enviados, sin respuesta) a la vez.
   // Sin este tope, si el backend tarda más que el intervalo de envío, la cola

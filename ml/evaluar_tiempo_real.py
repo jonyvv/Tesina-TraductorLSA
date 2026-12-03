@@ -4,10 +4,13 @@ Mide un modelo ya entrenado en la condicion de TIEMPO REAL, no en la de
 entrenamiento.
 
 El LOSO y el split unico miden la sena COMPLETA a ~30 fps efectivos (LSA64 es
-60 fps y el pipeline usa frame_step 2). La app no: el frontend manda frames a
-8 fps y el backend decide sobre una ventana deslizante de 8 frames. Ningun
-numero del LOSO dice como anda en esa condicion, y la diferencia resulto ser
-enorme.
+60 fps y el pipeline usa frame_step 2). La app no: decide sobre una ventana
+deslizante, a la tasa a la que el cliente manda frames. Ningun numero del LOSO
+dice como anda en esa condicion, y la diferencia resulto ser enorme.
+
+Las cifras historicas de este script son con 8 fps y ventana de 8 frames, que
+era la configuracion del backend hasta el 28/11/2026. Desde entonces es 15 fps
+con ventana de 15, que es el optimo que midio este mismo script.
 
 Este script toma las secuencias del cache y las reproduce como si fueran un
 stream: submuestrea a la tasa de la app, arma la ventana igual que

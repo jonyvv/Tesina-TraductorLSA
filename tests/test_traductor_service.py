@@ -237,8 +237,28 @@ class TestModeloDinamico:
     @pytest.fixture
     def entorno_secuencia(self):
         pre, mod = PreprocesadorFalso(), ModeloSecuenciaFalso(ventana=4)
-        servicio = TraductorService(preprocesador=pre, modelo=mod, tam_buffer_suavizado=10)
+        # `ventana_inferencia` explicito: el default del servicio es la ventana
+        # medida (15) y aca se quiere probar el mecanismo con una ventana corta.
+        servicio = TraductorService(preprocesador=pre, modelo=mod,
+                                    tam_buffer_suavizado=10, ventana_inferencia=4)
         return servicio, pre, mod
+
+    def test_la_ventana_configurada_manda_sobre_la_del_checkpoint(self):
+        pre, mod = PreprocesadorFalso(), ModeloSecuenciaFalso(ventana=8)
+        servicio = TraductorService(preprocesador=pre, modelo=mod, ventana_inferencia=15)
+        assert servicio.ventana_inferencia == 15
+
+    def test_la_ventana_del_checkpoint_es_un_piso(self):
+        """El min_seq_len del checkpoint es el largo minimo con que se entreno:
+        configurar menos que eso le daria al modelo secuencias que nunca vio."""
+        pre, mod = PreprocesadorFalso(), ModeloSecuenciaFalso(ventana=8)
+        servicio = TraductorService(preprocesador=pre, modelo=mod, ventana_inferencia=4)
+        assert servicio.ventana_inferencia == 8
+
+    def test_un_modelo_estatico_ignora_la_ventana_configurada(self):
+        pre, mod = PreprocesadorFalso(), ModeloFalso()
+        servicio = TraductorService(preprocesador=pre, modelo=mod, ventana_inferencia=15)
+        assert servicio.ventana_inferencia == 1
 
     def test_no_predice_hasta_llenar_la_ventana(self, entorno_secuencia):
         servicio, _, mod = entorno_secuencia
