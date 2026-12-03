@@ -44,20 +44,27 @@ Tabla: Resultados publicados sobre LSA64 según el protocolo de evaluación. {#t
 | Trabajo | Entrada | Modelo | Protocolo | Exactitud |
 |---|---|---|---|---|
 | Mindlin (2021) | Video RGB, 128 × 128, 16 cuadros | Red convolucional 3D | Dependiente del sujeto (5 particiones aleatorias) | 99,4 % |
-| Marais et al. (2022) | Video RGB | InceptionV3 + GRU | Dependiente del sujeto | 97,03 % |
-| Marais et al. (2022) | Video RGB | InceptionV3 + GRU | Independiente del sujeto | 74,22 % |
+| Marais et al. (2022b) | Video RGB | InceptionV3 + GRU | Dependiente del sujeto | 97,03 % |
+| Marais et al. (2022b) | Video RGB | InceptionV3 + GRU | Independiente del sujeto | 74,22 % |
+| Marais et al. (2022a) | Landmarks de MediaPipe Holistic | LSTM | Independiente del sujeto | 80,22 % |
 | Akdag y Baykan (2024) | Video RGB y fusión de características | Red R3(2+1)D | Independiente del sujeto | 98,53 % |
-| Esta tesina | Landmarks de MediaPipe (138 valores por cuadro) | BiLSTM | Independiente del sujeto (LOSO, 10 particiones) | 81,7 % ± 7,9 % |
+| Esta tesina | Landmarks de MediaPipe (138 valores por cuadro) | BiLSTM | Independiente del sujeto (LOSO, 10 particiones) | 81,7 % ± 7,9 % (73,2 % sobre los 3200 videos) |
+
+Las cifras de la @tab:antecedentes se tomaron de los trabajos publicados y no son estrictamente homogéneas. Ninguno de ellos informa cuántos videos descarta su extracción de características, mientras que el 81,7 % de esta tesina se mide sobre las 2862 secuencias de LSA64 que superan el filtrado por detección de manos (sección 9.10); contando como error los 338 videos descartados, la exactitud sobre los 3200 videos del conjunto es de 73,2 % (sección 14.2). Las dos cifras se informan juntas cada vez que el resultado propio se compara con la literatura.
 
 ### 5.3.1 Mindlin (2021)
 
-La tesina de licenciatura de Mindlin (2021), dirigida por Franco Ronchetti en la Universidad Nacional de La Plata, entrenó modelos convolucionales 3D, convolucionales recurrentes y recurrentes sobre LSA64, con distintos preprocesamientos del video, y alcanzó un 99,4 % de exactitud con el mejor de ellos. Es el antecedente que se citó en el anteproyecto de este trabajo.
+La tesina de licenciatura de Mindlin (2021), dirigida por Franco Ronchetti en la Universidad Nacional de La Plata, entrenó modelos convolucionales 3D, convolucionales recurrentes y recurrentes sobre LSA64, con distintos preprocesamientos del video, y alcanzó un 99,4 % de exactitud con el mejor de ellos. Es el antecedente que se citó en el anteproyecto de este trabajo. Una parte de esos experimentos se publicó también como artículo (Mindlin et al., 2021).
 
 Al revisar su metodología se constató un dato que el anteproyecto omitía: la evaluación se realizó con validación cruzada de 5 particiones armadas tomando videos al azar de cada clase, y el propio autor aclara que esa separación no es independiente del sujeto. Es decir, las personas de la prueba también estaban en el entrenamiento. El 99,4 % mide, por lo tanto, la capacidad de reconocer señas de personas conocidas, y no es comparable con el resultado de esta tesina, que mide el desempeño sobre personas nuevas. El mismo trabajo concluye que, bajo ese protocolo, LSA64 ya no plantea un desafío para los modelos actuales, y propone como trabajo futuro el uso de datos con condiciones de grabación más cercanas al mundo real.
 
-### 5.3.2 Marais et al. (2022)
+### 5.3.2 Marais et al. (2022a, 2022b)
 
-El trabajo de Marais et al. (2022) es el antecedente más directamente relacionado con el problema de evaluación. Con una misma arquitectura —una red convolucional InceptionV3 para extraer características de cada cuadro seguida de una red recurrente GRU—, compararon ambos protocolos sobre LSA64: 97,03 % dependiente del sujeto frente a 74,22 % independiente del sujeto. La caída de más de 20 puntos mide el optimismo que introduce mezclar personas entre entrenamiento y prueba.
+El grupo de Marais, en la Universidad de Rhodes, publicó en 2022 dos trabajos sobre LSA64 que, tomados juntos, constituyen el antecedente más cercano a esta tesina.
+
+El primero (Marais et al., 2022b) es el más directamente relacionado con el problema de evaluación. Con una misma arquitectura —una red convolucional InceptionV3 para extraer características de cada cuadro seguida de una red recurrente GRU—, compararon ambos protocolos sobre LSA64: 97,03 % dependiente del sujeto frente a 74,22 % independiente del sujeto. La caída de más de 20 puntos mide el optimismo que introduce mezclar personas entre entrenamiento y prueba.
+
+El segundo (Marais et al., 2022a) cambia la representación de entrada y es, de todos los antecedentes revisados, **el que comparte el enfoque de esta tesina**: estimar la pose con MediaPipe Holistic y clasificar la secuencia de landmarks con una LSTM, en lugar de procesar la imagen. Bajo evaluación independiente del sujeto sobre LSA64 obtuvieron 80,22 %. El salto respecto de su propio trabajo anterior —de 74,22 % a 80,22 %— no vino, por lo tanto, de un clasificador mejor, sino de dejar de mirar los píxeles para mirar la geometría de las manos, que es la misma decisión de diseño que la sección 4.2.2 justifica para este trabajo.
 
 ### 5.3.3 Akdag y Baykan (2024)
 
@@ -65,7 +72,11 @@ Akdag y Baykan (2024) reportaron 98,53 % de exactitud independiente del sujeto s
 
 ### 5.3.4 Posicionamiento del resultado propio
 
-El resultado de esta tesina, 81,7 % ± 7,9 %, se ubica por encima del resultado independiente del sujeto de Marais et al. (2022) y claramente por debajo del de Akdag y Baykan (2024). La diferencia con este último se explica principalmente por la representación de entrada: el modelo propio no ve la imagen, sino sólo la geometría de las manos que entrega MediaPipe, y pierde la información de los cuadros donde el detector falla (sección 14.5). A cambio, el modelo tiene 290 880 parámetros, se entrena en pocos minutos sobre CPU y permite la inferencia en tiempo real en un servidor modesto. Se priorizó el equilibrio entre exactitud y viabilidad para una aplicación web accesible.
+El resultado de esta tesina, 81,7 % ± 7,9 %, queda **a la par** del antecedente que comparte su enfoque: el 80,22 % de Marais et al. (2022a), también con landmarks de MediaPipe, también con una red recurrente y también con evaluación independiente del sujeto. La lectura correcta no es, entonces, que este trabajo mejore ese resultado, sino que lo **reproduce de forma independiente**: la diferencia de 1,5 puntos queda muy dentro del desvío entre personas de la propia medición (± 7,9), y los dos trabajos no comparten ni el filtrado de los videos ni las particiones, de modo que no son directamente comparables. Respecto del otro trabajo del mismo grupo, el que parte de la imagen (Marais et al., 2022b), el resultado propio está 7,5 puntos por encima, consistente con la ventaja que esos autores midieron al pasar a la representación basada en landmarks.
+
+La distancia con Akdag y Baykan (2024) se explica principalmente por la representación de entrada: el modelo propio no ve la imagen, sino sólo la geometría de las manos que entrega MediaPipe, y pierde la información de los cuadros donde el detector falla (sección 14.5). A cambio, el modelo tiene 290 880 parámetros, se entrena en pocos minutos sobre CPU y permite la inferencia en tiempo real en un servidor modesto. Se priorizó el equilibrio entre exactitud y viabilidad para una aplicación web accesible.
+
+Lo que distingue a este trabajo de los tres antecedentes no es, por lo tanto, la exactitud, sino la integración del modelo en una aplicación web publicada que funciona con la cámara del dispositivo (sección 5.5) y el detalle con que se informa la evaluación: el protocolo, el desvío entre personas, la proporción de videos que el detector descarta y los errores metodológicos corregidos en el camino.
 
 ## 5.4 Aplicaciones existentes
 

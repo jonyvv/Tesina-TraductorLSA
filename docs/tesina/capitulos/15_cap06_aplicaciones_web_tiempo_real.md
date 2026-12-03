@@ -43,9 +43,9 @@ Para enviar un cuadro al servidor, el cliente lo dibuja sobre un elemento `<canv
 
 ### 6.5.1 FastAPI
 
-Python es el lenguaje dominante en aprendizaje automático: PyTorch, scikit-learn (Pedregosa et al., 2011), OpenCV y MediaPipe ofrecen sus interfaces principales en Python. Escribir el backend en el mismo lenguaje permite que el servidor reutilice exactamente el mismo código de preprocesamiento que se usa para entrenar, que es un requisito central del diseño (sección 8.5).
+Python es el lenguaje dominante en aprendizaje automático: PyTorch, scikit-learn (Pedregosa et al., 2011), OpenCV (Bradski, 2000) y MediaPipe ofrecen sus interfaces principales en Python. Escribir el backend en el mismo lenguaje permite que el servidor reutilice exactamente el mismo código de preprocesamiento que se usa para entrenar, que es un requisito central del diseño (sección 8.5).
 
-**FastAPI** es un marco de trabajo web para Python orientado a la construcción de API (Ramírez, s.f.). Se basa en el estándar **ASGI**, que a diferencia de su antecesor WSGI soporta programación asincrónica y conexiones de larga duración como WebSocket. Además, valida los datos a partir de las anotaciones de tipos y genera la documentación de la API en formato OpenAPI. El servidor ASGI utilizado para ejecutarlo es **Uvicorn**.
+**FastAPI** es un marco de trabajo web para Python orientado a la construcción de API (Ramírez, s.f.). Se basa en el estándar **ASGI**, que a diferencia de su antecesor WSGI soporta programación asincrónica y conexiones de larga duración como WebSocket. Además, valida los datos a partir de las anotaciones de tipos y genera la documentación de la API en formato OpenAPI. El servidor ASGI utilizado para ejecutarlo es **Uvicorn** (Encode, s.f.).
 
 ### 6.5.2 Concurrencia y trabajo bloqueante
 
@@ -61,7 +61,7 @@ Una aplicación de aprendizaje automático depende de muchas bibliotecas con ver
 
 ### 6.6.2 Plataformas como servicio y capa gratuita
 
-Las **plataformas como servicio** (PaaS), como Render, Railway o Google Cloud Run, ejecutan contenedores sin que el desarrollador administre servidores. Varias ofrecen una **capa gratuita** con restricciones típicas: poca memoria y CPU compartida, suspensión del servicio tras un período de inactividad —con un arranque lento en la siguiente solicitud— y un número limitado de servicios. La sección 13.4 explica por qué esas restricciones descartaron esta opción.
+Las **plataformas como servicio** (PaaS), como Render, Railway o Google Cloud Run (Render, s.f.; Railway, s.f.; Google Cloud, s.f.), ejecutan contenedores sin que el desarrollador administre servidores. Varias ofrecen una **capa gratuita** con restricciones típicas: poca memoria y CPU compartida, suspensión del servicio tras un período de inactividad —con un arranque lento en la siguiente solicitud— y un número limitado de servicios. La sección 13.4 explica por qué esas restricciones descartaron esta opción.
 
 ### 6.6.3 Alojamiento estático y túneles
 

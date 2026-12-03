@@ -24,7 +24,7 @@ El trabajo se organizó en dos frentes, cada uno con un responsable principal:
 - **Modelo de reconocimiento** (Jonatan Videla): preparación de los datos de LSA64, extracción de características, entrenamiento de la red, validación leave-one-subject-out y experimentos de mejora.
 - **Aplicación** (Leandro Provenzano): arquitectura del sistema, backend de inferencia, cliente web, accesibilidad, pruebas automatizadas, contenedor de despliegue y documentación.
 
-Esta división se definió al comenzar el desarrollo, es la que figura en la sección de recursos humanos del anteproyecto y se mantuvo sin cambios durante todo el proyecto.
+Esta división es la que figura en la sección de recursos humanos del anteproyecto aprobado —Videla como responsable principal de la red neuronal, Provenzano del desarrollo de la aplicación web, de la captura de video y del despliegue— y se mantuvo sin cambios durante todo el proyecto. Más allá del reparto, las decisiones de alcance se tomaron en conjunto y cada iteración se cerró con una integración de los dos frentes (sección 7.1.1), de modo que los dos autores siguieron el trabajo del otro.
 
 Ambos frentes compartían un punto de contacto crítico: el módulo de extracción de características, que debe producir exactamente los mismos vectores durante el entrenamiento y durante el uso. Ese módulo se diseñó desde el comienzo como código compartido entre los dos frentes (sección 8.5), y su contrato se documentó en el propio código.
 
@@ -71,7 +71,9 @@ Tabla: Herramientas utilizadas en el desarrollo. {#tab:herramientas}
 | Documentación | Markdown, matplotlib | Documentación técnica y figuras de resultados |
 | Edición | Visual Studio Code | Editor principal |
 
-Durante el desarrollo y la redacción de este documento se utilizaron asistentes de programación basados en inteligencia artificial (Claude, de Anthropic) como apoyo en la escritura y la revisión de código, en la búsqueda de errores y en la redacción y corrección de textos. Todo resultado obtenido con su ayuda fue revisado y probado por los autores, que son responsables del contenido del trabajo. Las contribuciones de estos asistentes quedan registradas en el historial del repositorio.
+Las dos bibliotecas que sostienen el cálculo numérico del pipeline de datos y las figuras de resultados son NumPy (Harris et al., 2020) y matplotlib (Hunter, 2007).
+
+Durante el desarrollo y la redacción de este documento se utilizaron asistentes basados en inteligencia artificial: Claude, de Anthropic (Anthropic, 2026), como apoyo en la escritura y la revisión de código, en la búsqueda de errores y en la redacción y corrección de textos, y ChatGPT, de OpenAI (OpenAI, 2026), en la elaboración del cronograma. Todo resultado obtenido con su ayuda fue revisado y probado por los autores, que son responsables del contenido del trabajo. Las contribuciones de estos asistentes quedan registradas en el historial del repositorio.
 
 ## 7.7 Cronograma
 

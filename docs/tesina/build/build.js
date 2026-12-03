@@ -529,12 +529,8 @@ function portadilla(titulo, subtitulo) {
 
 function indices() {
   const titulo = (t) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(t)] });
-  const nota = new Paragraph({
-    style: "Cuerpo",
-    children: [new TextRun({ text: "(Si este índice aparece vacío, abrir el documento en Word y presionar F9 sobre él, o correr build/postproceso.ps1.)", italics: true, size: 18, color: "808080" })],
-  });
   return [
-    seccion([titulo("Índice general"), new TableOfContents("Índice general", { hyperlink: true, headingStyleRange: "1-2" }), nota], "Índice general", false),
+    seccion([titulo("Índice general"), new TableOfContents("Índice general", { hyperlink: true, headingStyleRange: "1-2" })], "Índice general", false),
     seccion([titulo("Índice de figuras"), new TableOfContents("Índice de figuras", { hyperlink: true, captionLabelIncludingNumbers: "Figura" })], "Índice de figuras", false),
     seccion([titulo("Índice de tablas"), new TableOfContents("Índice de tablas", { hyperlink: true, captionLabelIncludingNumbers: "Tabla" })], "Índice de tablas", false),
   ];

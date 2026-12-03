@@ -54,12 +54,31 @@ Tabla: Casos de uso principales. {#tab:casos}
 
 ## 8.4 Señas estáticas y dinámicas
 
-Una decisión temprana del diseño fue tratar como problemas distintos el reconocimiento de configuraciones estáticas y el de señas con movimiento. El prototipo de escritorio que sirvió de punto de partida intentaba representar ambos con un mismo esquema, lo que en la práctica impedía entrenar correctamente cualquiera de los dos. [[PENDIENTE: citar el origen del prototipo (autor y repositorio) y agregarlo a la bibliografía.]]
+Una decisión temprana del diseño fue tratar como problemas distintos el reconocimiento de configuraciones estáticas y el de señas con movimiento. El prototipo de escritorio que sirvió de punto de partida —un programa de terceros publicado en GitHub (Shadow026, 2025)— intentaba representar ambos con un mismo esquema, lo que en la práctica impedía entrenar correctamente cualquiera de los dos.
 
 - **Configuraciones estáticas** (como la mayoría de las letras del alfabeto manual): un único cuadro contiene toda la información. Cada muestra es un vector de 138 valores y el problema es una clasificación tabular. Se resuelve con un bosque aleatorio o un perceptrón multicapa, que se entrenan y comparan con el script `ml/train.py`.
 - **Señas dinámicas** (como las de LSA64): la información está en la evolución temporal. Cada muestra es una secuencia de vectores de longitud variable y se resuelve con una BiLSTM (Capítulo 10).
 
 El backend sirve uno u otro tipo de modelo según el archivo cargado, sin cambios en el resto del sistema (sección 11.6). El reconocimiento dinámico sobre LSA64 es el que está completo y evaluado. Para el estático existe el pipeline completo de captura y entrenamiento, y una prueba de concepto con dos letras capturadas por uno de los autores, pero no un conjunto de datos suficiente para reportar resultados (sección 9.8).
+
+### 8.4.1 Qué se heredó del prototipo y qué es aporte propio
+
+Como el proyecto partió de código ajeno, conviene delimitar el límite entre lo heredado y lo propio antes de describir la implementación. La @tab:herencia lo hace componente por componente.
+
+Tabla: Límite entre lo heredado del prototipo de escritorio (Shadow026, 2025) y el aporte propio. {#tab:herencia}
+
+| Componente | Estado | Detalle |
+|---|---|---|
+| Enfoque general: cámara, landmarks de MediaPipe y un clasificador de secuencias | Heredado | Es la idea de la que partió el proyecto, junto con un diagrama de arquitectura |
+| Extracción de características | Reescrita | En el prototipo estaba duplicada en dos scripts y tomaba "la primera mano detectada"; se reescribió en el módulo compartido, con posiciones fijas por mano, normalización y versión de esquema (secciones 8.5.1, 9.4 y 9.5) |
+| Uso de MediaPipe | Reescrito | El prototipo usaba la API *Solutions*, discontinuada; el sistema usa la API Tasks (sección 4.3.2) |
+| Tratamiento de señas estáticas y dinámicas | Reescrito | Un esquema único en el prototipo, dos problemas separados acá (esta sección) |
+| Pipeline de LSA64, validación LOSO, línea base y experimentos | Nuevo | Capítulos 9, 10 y 14 |
+| Backend de inferencia: API, canal WebSocket, sesión y suavizado | Nuevo | Capítulo 11 |
+| Cliente web, accesibilidad y métricas | Nuevo | Capítulo 12 |
+| Pruebas automatizadas, contenedor y despliegue | Nuevo | Capítulo 13 |
+
+Del prototipo se tomaron, entonces, el enfoque y el diagnóstico de sus limitaciones; el sistema que describe esta Parte II se construyó sobre una arquitectura distinta —cliente web, backend y módulo compartido— que el prototipo no tenía. [[PENDIENTE: confirmar en una frase si se reutilizó alguna porción del código del prototipo tal cual, o si todo el código del repositorio es propio, y decirlo acá con esas palabras.]]
 
 ## 8.5 Arquitectura del sistema
 

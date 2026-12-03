@@ -527,8 +527,8 @@ def fig_gantt() -> None:
         ("Glosas, integración y modelo servido", "2026-08-25", "2026-09-05", NARANJA),
         ("Línea base y regularización", "2026-10-11", "2026-10-18", NARANJA),
         ("Entrenamiento en GPU y variante v2", "2026-11-05", "2026-11-12", NARANJA),
-        ("Evaluación en tiempo real", "2026-11-24", "2026-12-10", ROJO),
-        ("Despliegue (estático + túnel)", "2026-11-24", "2026-12-05", ROJO),
+        ("Evaluación en tiempo real", "2026-11-24", "2026-12-02", AZUL),
+        ("Despliegue (estático + túnel)", "2026-11-24", "2026-12-03", AZUL),
         ("Redacción y revisión del documento", "2026-09-28", "2026-12-10", ROJO),
     ]
     import datetime as dt
@@ -542,9 +542,9 @@ def fig_gantt() -> None:
     meses = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
     ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(
         lambda v, _: meses[matplotlib.dates.num2date(v).month - 1]))
-    hoy = matplotlib.dates.date2num(dt.date(2026, 11, 24))
+    hoy = matplotlib.dates.date2num(dt.date(2026, 12, 3))
     ax.axvline(hoy, color=GRIS, ls="--", lw=1)
-    ax.text(hoy + 2, len(tareas) - 0.6, "24/11", fontsize=7, color=GRIS)
+    ax.text(hoy + 2, len(tareas) - 0.6, "3/12", fontsize=7, color=GRIS)
     guardar(fig, "fig_gantt.png")
 
 

@@ -57,6 +57,26 @@ Desde el punto de vista disciplinar, el trabajo integra áreas centrales de la L
 
 El desarrollo se organizó con una adaptación de Scrum para un equipo de dos personas, con iteraciones de dos semanas y un tablero Kanban (ver el Capítulo 7). Las tareas se dividieron en dos frentes de trabajo paralelos: el modelo de reconocimiento (datos, entrenamiento y evaluación) y la aplicación (backend, cliente web, pruebas y despliegue), con integraciones frecuentes a través de ramas de Git.
 
+## Desvíos respecto del anteproyecto
+
+El anteproyecto aprobado fijó un plan que el desarrollo siguió en lo esencial —una red neuronal para reconocer señas de la LSA y una aplicación web que la use en tiempo real desde la cámara del dispositivo— pero no en todos sus detalles. Como el plan aprobado es parte del expediente del trabajo, la @tab:desvios enumera las diferencias y remite al lugar donde cada una se justifica. Ninguna de ellas cambia el objetivo general.
+
+Tabla: Correspondencia entre el anteproyecto aprobado y lo que se hizo. {#tab:desvios}
+
+| Qué preveía el anteproyecto | Qué se hizo | Dónde se justifica |
+|---|---|---|
+| Tres objetivos específicos: diseñar la arquitectura de la red, entrenarla y desarrollar la aplicación web | Cinco: se separó el diseño del sistema del de la red, se incorporó la evaluación con un protocolo independiente del sujeto y se explicitó el despliegue como objetivo | Más arriba en esta introducción, y sección 14.1 |
+| Reconocer el abecedario de la LSA y un conjunto de palabras clave | Las 64 señas de LSA64. El abecedario quedó fuera del alcance: el conjunto de datos público no lo contiene y capturarlo completo no era viable en el tiempo del trabajo. El pipeline de captura y entrenamiento queda implementado y probado con dos letras | Sección 9.8 |
+| Frontend desarrollado con React | Cliente con HTML, CSS y JavaScript sin marco de trabajo | Sección 8.8.2 |
+| Bibliotecas: TensorFlow o PyTorch | PyTorch | Sección 10.3 |
+| Entrenamiento en Jupyter Notebook o Google Colab | Scripts de Python versionados en el repositorio, con un reporte por ejecución, para que cada resultado sea reproducible | Secciones 7.5 y 10.7 |
+| Medir la exactitud sobre datos no utilizados en el entrenamiento, sin precisar cómo repartirlos | Validación leave-one-subject-out de 10 particiones, más una línea base no neuronal y pruebas estadísticas pareadas | Secciones 10.6, 14.1 y 14.7.1 |
+| Despliegue en una plataforma en la nube de capa gratuita (Render, Hugging Face Spaces o Google Cloud) | Interfaz como sitio estático y servicio de inferencia en un equipo propio expuesto mediante un túnel con certificado TLS, también sin costo de infraestructura | Secciones 6.6.2 y 13.4 |
+| Tablero Kanban en Trello o GitHub Projects | Trello | Sección 7.1.2 |
+| Tema enunciado como "sistema de traducción de lenguaje de señas LSA con inteligencia artificial" | El título de la tesina precisa el alcance efectivo: señas aisladas de la LSA, a texto y en tiempo real | Sección 5.1 |
+
+Los roles de los dos autores, el marco de gestión y el conjunto de datos de partida son los del anteproyecto y no cambiaron (secciones 7.1 y 7.2).
+
 ## Estructura del documento
 
 El documento se divide en dos partes. La **Parte I** presenta el marco teórico: la comunidad sorda y la LSA (Capítulo 1), los fundamentos del aprendizaje automático y de su evaluación (Capítulo 2), las redes neuronales y en particular las recurrentes (Capítulo 3), la visión por computadora y la estimación de la pose de la mano (Capítulo 4), el estado del arte en reconocimiento de lengua de señas (Capítulo 5), las tecnologías para aplicaciones web en tiempo real (Capítulo 6) y la metodología de desarrollo (Capítulo 7).
