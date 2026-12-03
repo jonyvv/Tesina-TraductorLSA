@@ -62,13 +62,49 @@ El sistema se empaqueta en una única imagen de Docker, definida en el `Dockerfi
 
 ### 13.3.1 Tamaño de la imagen
 
-PyTorch es necesario para servir la BiLSTM, pero la distribución por defecto incluye las bibliotecas de CUDA para GPU, que ocupan varios gigabytes y no se usan: la inferencia de una ventana de cuadros por vez se resuelve en CPU en pocos milisegundos. La distribución sólo para CPU ocupa una fracción de ese tamaño. Usarla es importante para la capa gratuita, que limita el espacio y penaliza los tiempos de arranque de imágenes grandes. [[PENDIENTE: incorporar la instalación de PyTorch para CPU en el Dockerfile (propuesta en la rama `mejoras/despliegue`) y registrar aquí el tamaño final de la imagen.]]
+PyTorch es necesario para servir la BiLSTM, pero la distribución por defecto incluye las bibliotecas de CUDA para GPU, que ocupan varios gigabytes y no se usan: la inferencia de una ventana de cuadros por vez se resuelve en CPU en pocos milisegundos. El `Dockerfile` instala la distribución sólo para CPU, desde el índice de paquetes correspondiente, antes que el resto de las dependencias.
+
+El efecto es grande y está medido sobre esta misma imagen. Con la distribución que PyPI entrega por defecto, la imagen pesa **10,2 GB** y la capa de dependencias de Python concentra 6,64 GB, de los que la mayor parte son trece paquetes `nvidia-*` y `triton` que el contenedor nunca ejecuta. Con la rueda sólo para CPU queda en **2,77 GB**, con esa capa en 1,75 GB. Los tamaños son los que informa `docker images`, es decir descomprimidos: es lo que ocupa en disco y lo que hay que desempaquetar en un arranque en frío. Comprimidos, que es lo que viaja al publicar o descargar la imagen, son 3,41 GB y 638 MB respectivamente.
+
+El contenedor responde al servicio de estado unos 15 segundos después de arrancar, el tiempo que tardan en cargarse el detector de manos y el modelo.
 
 ## 13.4 Despliegue
 
-El anteproyecto establece que el despliegue debe mantenerse dentro de la capa gratuita de una plataforma en la nube. El diseño del sistema contempla esa restricción en varios puntos: un único servicio para la API y el cliente, que ocupa un solo lugar de los que permite la capa gratuita; una imagen autocontenida; un servicio de estado para los controles de salud de la plataforma; y un cliente que se reconecta solo cuando el servicio se reinicia.
+El requisito de costo (RNF-05) es publicar el sistema sin costo de infraestructura. La primera opción fue desplegar la imagen completa en la capa gratuita de una plataforma como servicio (sección 6.6.2), y se descartó por dos razones: el entorno de inferencia, aun con PyTorch para CPU, deja una imagen cercana a los límites de espacio de esas capas; y la suspensión por inactividad obliga a recargar el modelo y el detector al volver, de modo que la primera seña de cada sesión paga un arranque en frío, justamente cuando se la necesita.
 
-La principal limitación esperable es la capacidad de cómputo. Cada cuadro de cada usuario requiere ejecutar MediaPipe en el servidor, y la CPU compartida de una capa gratuita puede atender a pocos usuarios simultáneos con latencias aceptables. La alternativa de trasladar la detección al cliente (sección 8.8.1) es la vía para escalar si fuera necesario.
+El esquema adoptado separa las dos mitades (sección 6.6.3): la interfaz web se publica como sitio estático servido por HTTPS, y el servicio de inferencia —el contenedor de la sección 13.3— se ejecuta en una computadora de los autores, expuesto mediante un túnel con certificado TLS. El cliente puede apuntar a ese dominio porque la dirección del servicio se toma, en ese orden, del parámetro `backend` de la página, de la que el usuario haya guardado en el navegador o del archivo `config.js` que acompaña a la interfaz publicada; sin ninguna de las tres se usa el mismo origen que sirvió la página, que es el caso del desarrollo local.
 
-[[PENDIENTE: desplegar efectivamente el sistema (tarea D1 del plan) y documentar aquí la plataforma elegida, la dirección pública, los pasos seguidos, el tiempo de arranque en frío y la latencia medida desde el navegador contra el servidor publicado.]]
+### 13.4.1 El despliegue realizado
 
+El sistema está publicado. La interfaz se sirve desde Vercel y el servicio de inferencia se expone con ngrok, en los dos casos dentro de la capa gratuita:
+
+| Componente | Dirección pública |
+|---|---|
+| Interfaz web (sitio estático) | `https://frontend-theta-ten-45.vercel.app` |
+| Servicio de inferencia (túnel TLS) | `https://freeing-harmless-senator.ngrok-free.dev` |
+
+El procedimiento tiene cuatro pasos, y el orden importa porque cada uno necesita un dato del anterior:
+
+1. **Publicar la interfaz** como sitio estático en Vercel, apuntando el proyecto a la carpeta del cliente. Son archivos estáticos sin compilación.
+2. **Levantar el contenedor** con el dominio de la interfaz en la variable `LSA_CORS_ORIGINS` y el puerto 8001 del equipo: `docker run --rm -p 8001:8000 -e LSA_CORS_ORIGINS=<dominio de Vercel> traductor-lsa`. La variable no es opcional: sin el dominio exacto, el canal WebSocket se cierra con el código 1008 antes de aceptarse (sección 11.2), que es la protección descripta en esa sección y no una falla.
+3. **Abrir el túnel** sobre ese puerto: `ngrok http 8001`. La capa gratuita asigna a cada cuenta un dominio fijo, que no cambia al reiniciar el túnel, de modo que la dirección se configura una sola vez.
+4. **Abrir la interfaz apuntada al túnel**, con el parámetro `backend`. El cliente guarda esa dirección en el navegador, así que a partir de entonces se entra sin el parámetro.
+
+### 13.4.2 Latencia medida contra el servicio publicado
+
+La latencia se midió enviando 40 cuadros de un video de LSA64 por el canal WebSocket, a 15 cuadros por segundo y con la misma compresión que usa el cliente (480 píxeles de ancho, JPEG de calidad 0,7). El backend informa en cada respuesta su propio tiempo de cómputo, lo que permite separar las dos mitades del retardo.
+
+Tabla: Latencia por cuadro contra el mismo contenedor, con y sin el túnel. El cómputo del servidor es el que informa el backend; la red es el resto del viaje de ida y vuelta. {#tab:latencia-despliegue}
+
+| Escenario | Latencia total | Cómputo del servidor | Red |
+|---|---|---|---|
+| Servidor local, sin túnel | 24,3 ms (p95 30,0) | 21,7 ms (p95 27,6) | 2,6 ms |
+| Desplegado, por el túnel TLS | 117,3 ms (p95 123,8) | 21,1 ms (p95 27,9) | 96,2 ms |
+
+El cómputo del servidor es el mismo en los dos escenarios, como corresponde: es el mismo contenedor y el mismo modelo. Lo que agrega el despliegue son unos 94 milisegundos de red, que es el desvío de cada cuadro por los servidores del túnel. A 15 cuadros por segundo el intervalo de envío es de 67 milisegundos, de modo que la latencia desplegada es mayor que ese intervalo y el cliente mantiene el tope de cuadros en vuelo (sección 12.2) trabajando: el sistema sigue respondiendo, pero con un retardo perceptible de algo más de una décima de segundo.
+
+Conviene no leer esos 96 milisegundos como la red del sistema. Esta partición —interfaz en un proveedor, inferencia en otra máquina a través de un túnel— no es la topología del despliegue de un solo servicio que describe la sección 13.3, donde el navegador habla directamente con el servicio que le sirvió la página. Es la topología que permite publicar sin costo, y su retardo es el precio de esa decisión.
+
+### 13.4.3 Limitaciones del esquema
+
+La disponibilidad queda atada a esa computadora y al túnel; la capa gratuita del túnel limita el tráfico mensual; y los usuarios simultáneos están limitados porque cada cuadro de cada conexión ejecuta MediaPipe en el servidor, con el techo de cómputo medido en la sección 14.8.1. Trasladar la detección al cliente (sección 8.8.1) es la vía para escalar.

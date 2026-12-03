@@ -225,20 +225,35 @@ Vale aclarar una limitación de la medición: el recorrido está en coordenadas 
 
 La consecuencia práctica es que **el margen de mejora no está en hacer la red más grande**. Si una representación que ignora el tiempo llega a 78,2 %, el techo de este enfoque lo pone la calidad de las características —la detección de las manos (sección 14.5) y la ubicación descartada por la normalización (sección 9.6)—, no la capacidad del clasificador.
 
-El experimento se reproduce con `python ml/baseline_rf.py` y la comparación con `python ml/comparar_modelos.py`; los reportes quedan en `ml/reports/baseline_rf_loso.json` y `ml/reports/comparacion_bilstm_rf.json`.
+El experimento se reproduce con `python ml/baseline_rf.py` y la comparación con `python ml/comparar_modelos.py`; los reportes quedan en `ml/reports/baseline_rf_loso.json` y `ml/reports/comparacion_definitiva_rf.json`.
 
 ## 14.8 Desempeño en tiempo real
 
 ### 14.8.1 Latencia
 
-[[PENDIENTE (tarea F3 del plan): medir la latencia con el panel de rendimiento del cliente, en tres escenarios — servidor local, servidor en la red local y servidor desplegado — y registrar latencia total, cómputo del servidor y red, a 8 y 15 cuadros por segundo. Presentar los resultados en una tabla.]]
+La latencia se midió contra el mismo contenedor en dos escenarios, enviando 40 cuadros de un video de LSA64 por el canal WebSocket a 15 cuadros por segundo, con la misma compresión que usa el cliente. El backend informa en cada respuesta su propio tiempo de cómputo, lo que permite separar el retardo en sus dos mitades.
+
+Tabla: Latencia por cuadro, con y sin el túnel del despliegue (sección 13.4.2). {#tab:latencia}
+
+| Escenario | Latencia total | Cómputo del servidor | Red |
+|---|---|---|---|
+| Servidor local, sin túnel | 24,3 ms (p95 30,0) | 21,7 ms (p95 27,6) | 2,6 ms |
+| Desplegado, por el túnel TLS | 117,3 ms (p95 123,8) | 21,1 ms (p95 27,9) | 96,2 ms |
+
+El cómputo del servidor es idéntico en los dos escenarios, como corresponde a un mismo contenedor, y coincide con el costo por cuadro desglosado más abajo: casi todo es MediaPipe. Lo que agrega el despliegue son unos 94 milisegundos de red, el desvío de cada cuadro por los servidores del túnel.
+
+A 15 cuadros por segundo el intervalo de envío es de 67 milisegundos. En el escenario local la latencia es menor que ese intervalo, de modo que el servidor termina un cuadro antes de que llegue el siguiente; en el desplegado es mayor, y el tope de cuadros en vuelo del cliente (sección 12.2) es lo que evita que la cola crezca sin límite.
+
+El experimento se reproduce con `python ml/medir_latencia_despliegue.py` y el reporte queda en `ml/reports/latencia_despliegue.json`.
+
+[[PENDIENTE: falta el tercer escenario previsto, el servidor en la red local, que requiere un segundo dispositivo conectado a la misma red. Se mide con el mismo comando, cambiando la dirección del backend.]]
 
 ### 14.8.2 Brecha entre el entrenamiento y el uso en tiempo real
 
 La exactitud del LOSO mide la capacidad del modelo para clasificar una seña completa, recortada de antemano, grabada en condiciones de laboratorio. El uso en la aplicación difiere de esa situación en tres aspectos, que constituyen la principal limitación conocida del sistema:
 
-1. **Frecuencia de muestreo.** El modelo se entrenó con secuencias a 30 cuadros por segundo (sección 9.2). El cliente envía, por defecto, 8 cuadros por segundo. Una seña de un segundo ocupa 30 cuadros en el entrenamiento y 8 en la aplicación: el modelo la ve "acelerada" casi cuatro veces.
-2. **Segmentación.** En el entrenamiento, cada secuencia es exactamente una seña, de principio a fin. En la aplicación no se sabe dónde empieza y termina una seña: la sesión clasifica una ventana deslizante de los últimos 8 cuadros con manos detectadas (sección 11.5), que puede contener el final de una seña, el comienzo de otra o una transición.
+1. **Frecuencia de muestreo.** El modelo se entrenó con secuencias a 30 cuadros por segundo (sección 9.2). El cliente envía, por defecto, 15 cuadros por segundo. Una seña de un segundo ocupa 30 cuadros en el entrenamiento y 15 en la aplicación: el modelo la ve "acelerada" al doble.
+2. **Segmentación.** En el entrenamiento, cada secuencia es exactamente una seña, de principio a fin. En la aplicación no se sabe dónde empieza y termina una seña: la sesión clasifica una ventana deslizante de los últimos 15 cuadros con manos detectadas (sección 11.5), que puede contener el final de una seña, el comienzo de otra o una transición.
 3. **Condiciones de captura.** LSA64 se grabó con fondo blanco, ropa negra, guantes de color e iluminación controlada. Una cámara web doméstica captura escenas más variadas.
 
 Ninguno de estos aspectos se refleja en la cifra del LOSO, y es esperable que el desempeño percibido en la aplicación sea menor. [[PENDIENTE (tareas M5 y F3 del plan): (a) alinear la frecuencia — enviar a 15 cuadros por segundo o volver a entrenar con un muestreo equivalente al del cliente —; (b) reemplazar la ventana fija por una segmentación según la presencia de las manos, que acumule la seña completa y clasifique al bajar las manos; (c) medir el desempeño real con un protocolo simple: un conjunto de señas realizadas frente a la cámara por personas que no estén en LSA64, registrando aciertos, errores y señas no detectadas.]]

@@ -89,7 +89,7 @@ Con un modelo de secuencias, una predicción requiere varios cuadros. La sesión
 
 Si un cuadro llega sin manos, la ventana se vacía: la secuencia acumulada dejó de ser continua y se considera que la seña terminó. La ventana, como el búfer de suavizado, es estado de una conversación y vive en la sesión; si estuviera en el servicio compartido, las señas de dos usuarios se mezclarían en la misma secuencia.
 
-La longitud de la ventana se toma del propio modelo: es la longitud mínima de secuencia con que fue entrenado, 8 cuadros. Esta elección es la principal limitación conocida de la integración en tiempo real y se analiza en la sección 14.8: el modelo fue entrenado con señas completas muestreadas a 30 cuadros por segundo, y en la aplicación recibe ventanas de 8 cuadros a la frecuencia de envío del cliente.
+La longitud de la ventana es de **15 cuadros**, un segundo a la frecuencia de envío del cliente. La longitud mínima de secuencia con que se entrenó el modelo, 8 cuadros, funciona como piso y no como valor: es el largo más corto que el modelo vio, no una recomendación. Las dos longitudes se midieron sobre la condición real de la aplicación (sección 14.8.2), y la de 15 reconoce más del doble de las señas; ambas, junto con el tamaño del búfer de suavizado, se configuran por entorno con `LSA_VENTANA_INFERENCIA` y `LSA_BUFFER_SUAVIZADO`.
 
 ## 11.6 Modelos intercambiables
 

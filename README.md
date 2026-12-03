@@ -427,9 +427,11 @@ La pantalla de ngrok muestra una línea `Forwarding` con la URL pública. Tambi�
 https://<proyecto>.vercel.app/?backend=https://<algo>.ngrok-free.dev
 ```
 
-La URL del túnel cambia en cada arranque de ngrok, por eso el frontend acepta
-`?backend=` y lo guarda en `localStorage` (`resolverBackend()` en `frontend/app.js`):
-una vez abierto así, se puede entrar sin el parámetro hasta que se reinicie el túnel.
+La cuenta tiene reservado un dominio estático de ngrok, así que la URL del túnel **no**
+cambia al reiniciarlo y vive cableada en `frontend/config.js`. El frontend acepta igual
+`?backend=` y lo guarda en `localStorage` (`resolverBackend()` en `frontend/app.js`),
+que es lo que permite apuntar la interfaz publicada a otro backend —otro túnel, o uno
+local— sin volver a desplegarla.
 El frontend manda además el header `ngrok-skip-browser-warning`, porque sin él la
 pantalla de advertencia de ngrok devuelve HTML donde el `fetch` espera JSON. Ese header
 no se puede mandar al abrir un WebSocket —la API del navegador no lo permite—, pero en
