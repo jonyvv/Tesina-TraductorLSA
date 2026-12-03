@@ -136,8 +136,8 @@ La @fig:gantt presenta las actividades del proyecto distribuidas por mes y por s
 
 **Investigadores:**
 
-- **Leandro Provenzano**, responsable principal del diseño, el entrenamiento y la evaluación de la red neuronal, de la integración del modelo con el backend y de la documentación técnica.
-- **Jonatan Videla**, responsable del desarrollo de la aplicación web, de la captura de video en tiempo real, de la integración con el frontend y del despliegue.
+- **Jonatan Videla**, responsable principal del diseño, el entrenamiento y la evaluación de la red neuronal, de la integración del modelo con el backend y de la documentación técnica.
+- **Leandro Provenzano**, responsable del desarrollo de la aplicación web, de la captura de video en tiempo real, de la integración con el frontend y del despliegue.
 
 **Asesores:**
 
