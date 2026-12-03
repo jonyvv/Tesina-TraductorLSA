@@ -364,21 +364,26 @@ para CPU queda en 2,76 GB y esa capa en 1,75 GB. Los tamaños son los que inform
 desempaquetar en el arranque en frío. Comprimidos, que es lo que viaja en el
 push/pull del deploy, son 3,41 GB y 638 MB.
 
-## Demo pública (ngrok + Vercel)
+## Despliegue público (Vercel + ngrok)
 
-Para mostrar el sistema funcionando desde internet sin pagar hosting del backend:
-Vercel sirve el frontend estático (gratis) y un túnel de ngrok expone el contenedor
-que corre en la máquina de desarrollo.
+Es la arquitectura del despliegue, elegida para cumplir el requisito de costo sin pagar
+hosting del backend: Vercel sirve el frontend estático (gratis) y un túnel de ngrok expone
+el contenedor, que corre en una máquina propia.
 
 ```
 navegador  ->  https://<proyecto>.vercel.app          (frontend estático)
      WSS   ->  https://<algo>.ngrok-free.dev  ->  localhost:8001  (contenedor)
 ```
 
-No es la topología del deploy real: el Dockerfile sirve API, WebSocket y frontend en
-un solo servicio, y ahí el navegador nunca hace pedidos cross-origin. Esta partición
-sirve para demostrar, no para medir: cada frame hace el desvío por los servidores de
-ngrok, así que las cifras del panel de rendimiento salen infladas.
+Esta es la topología del despliegue, no un apaño para la demo: el requisito de costo se
+cumple separando las dos mitades, interfaz estática en Vercel e inferencia por el túnel.
+El Dockerfile igual sirve API, WebSocket y frontend en un solo servicio, y ese modo es el
+del desarrollo local, donde el navegador nunca hace pedidos cross-origin.
+
+Lo que sí hay que tener en cuenta al medir: cada frame hace el desvío por los servidores
+de ngrok, unos 96 ms de ida y vuelta, así que las cifras del panel son las del sistema
+publicado y no las del cómputo. Para separar las dos cosas está
+`ml/medir_latencia_despliegue.py`, que usa el `ms_servidor` que devuelve el backend.
 
 ### 1. Frontend en Vercel
 

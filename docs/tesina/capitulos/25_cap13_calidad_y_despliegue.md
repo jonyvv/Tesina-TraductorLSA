@@ -58,7 +58,9 @@ El sistema se empaqueta en una única imagen de Docker, definida en el `Dockerfi
 - **Dependencias en una capa propia.** El archivo de dependencias se copia e instala antes que el código. Docker reutiliza esa capa mientras las dependencias no cambien, de modo que modificar el código no obliga a reinstalar MediaPipe y PyTorch en cada construcción.
 - **Modelo de MediaPipe descargado durante la construcción.** Si se descargara al arrancar, cada despliegue —y cada reinicio del contenedor, que en las capas gratuitas ocurre con frecuencia por inactividad— dependería de que el servidor de Google sea accesible desde la plataforma. Descargándolo en la construcción, la imagen queda autocontenida.
 - **Modelo entrenado incluido en la imagen.** El modelo se versiona junto con el código y se copia a la imagen; nunca se entrena en producción.
-- **Puerto configurable.** Las plataformas como Render y Railway indican el puerto en la variable de entorno `PORT`; el contenedor la respeta y usa el 8000 en forma local.
+- **Versiones fijas.** MediaPipe, OpenCV, NumPy y PyTorch se instalan en las mismas versiones exactas que el entorno de entrenamiento. La primera construcción de la imagen, con versiones mínimas en lugar de exactas, instaló una versión mayor de MediaPipe distinta de la usada para extraer las características: el contenedor no llegó a arrancar, pero si lo hubiera hecho habría roto en silencio el requisito de preprocesamiento idéntico (RNF-08).
+- **Bibliotecas gráficas que MediaPipe enlaza.** Su biblioteca nativa pide EGL y OpenGL ES aunque la inferencia se haga en CPU, de modo que la imagen las incluye. Como MediaPipe declara como dependencia la versión de OpenCV con interfaz gráfica, el `Dockerfile` fuerza la variante sin interfaz después de instalar: las dos proveen el mismo módulo y la que quedaba en disco necesitaba bibliotecas de ventanas que la imagen no tiene.
+- **Puerto configurable.** El contenedor respeta la variable de entorno `PORT` y usa el 8000 en forma local, que es el que se expone a través del túnel (sección 13.4).
 
 ### 13.3.1 Tamaño de la imagen
 
@@ -103,7 +105,7 @@ Tabla: Latencia por cuadro contra el mismo contenedor, con y sin el túnel. El c
 
 El cómputo del servidor es el mismo en los dos escenarios, como corresponde: es el mismo contenedor y el mismo modelo. Lo que agrega el despliegue son unos 94 milisegundos de red, que es el desvío de cada cuadro por los servidores del túnel. A 15 cuadros por segundo el intervalo de envío es de 67 milisegundos, de modo que la latencia desplegada es mayor que ese intervalo y el cliente mantiene el tope de cuadros en vuelo (sección 12.2) trabajando: el sistema sigue respondiendo, pero con un retardo perceptible de algo más de una décima de segundo.
 
-Conviene no leer esos 96 milisegundos como la red del sistema. Esta partición —interfaz en un proveedor, inferencia en otra máquina a través de un túnel— no es la topología del despliegue de un solo servicio que describe la sección 13.3, donde el navegador habla directamente con el servicio que le sirvió la página. Es la topología que permite publicar sin costo, y su retardo es el precio de esa decisión.
+Esos 117 milisegundos son, entonces, la latencia del sistema tal como está publicado: la partición en dos mitades no es un arreglo provisorio para mostrarlo, sino la arquitectura adoptada (sección 6.6.3), la que permite cumplir el requisito de costo. El escenario local no es una alternativa de despliegue sino el piso de la medición: sirve para aislar qué parte del retardo pone el cómputo y qué parte el túnel. La conclusión es que el retardo del esquema elegido está casi todo en la red, no en el reconocimiento, y que el margen para bajarlo está en acortar ese camino —no en hacer más rápido al modelo, que ya resuelve cada cuadro en unos 21 milisegundos.
 
 ### 13.4.3 Limitaciones del esquema
 
