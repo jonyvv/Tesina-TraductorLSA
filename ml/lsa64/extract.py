@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-from common.features import DEFAULT_DETECTION_CONFIDENCE, DEFAULT_RUNNING_MODE
+from common.features import DEFAULT_DETECTION_CONFIDENCE, EXTRACTION_RUNNING_MODE
 
 from .data import VideoSample, sequence_from_video
 
@@ -66,7 +66,7 @@ def _init_worker(options: dict) -> None:
     # En modo VIDEO el detector es estado de UN stream, asi que se crea uno por
     # video en _extract_one: reusarlo arrastraria el tracker del video anterior
     # y los timestamps dejarian de ser monotonos.
-    if options.get("running_mode", DEFAULT_RUNNING_MODE) == "VIDEO":
+    if options.get("running_mode", EXTRACTION_RUNNING_MODE) == "VIDEO":
         _detector = None
         return
 
@@ -81,7 +81,7 @@ def _init_worker(options: dict) -> None:
 
 def _extract_one(job: tuple[int, str]) -> ExtractionResult:
     index, video_path = job
-    modo = _options.get("running_mode", DEFAULT_RUNNING_MODE)
+    modo = _options.get("running_mode", EXTRACTION_RUNNING_MODE)
     if _detector is None and modo != "VIDEO":
         raise RuntimeError("El worker no fue inicializado con _init_worker.")
 
@@ -152,7 +152,7 @@ def extract_sequences(
     keep_empty_frames: bool,
     incluir_posicion: bool = False,
     detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE,
-    running_mode: str = DEFAULT_RUNNING_MODE,
+    running_mode: str = EXTRACTION_RUNNING_MODE,
     workers: int | None = None,
     progress_every: int = 25,
 ) -> tuple[dict[int, np.ndarray], list[tuple[str, str]]]:

@@ -18,7 +18,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from common.features import (
     DEFAULT_DETECTION_CONFIDENCE,
-    DEFAULT_RUNNING_MODE,
+    EXTRACTION_RUNNING_MODE,
     RUNNING_MODES,
     feature_vector_length_de,
     feature_version_de,
@@ -70,7 +70,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--running-mode",
         choices=RUNNING_MODES,
-        default=DEFAULT_RUNNING_MODE,
+        default=EXTRACTION_RUNNING_MODE,
         help="IMAGE detecta cada frame aislado; VIDEO mantiene un tracker entre "
              "frames y recupera manos que la deteccion pura pierde",
     )

@@ -20,6 +20,11 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
+from common.features import (  # noqa: E402
+    DEFAULT_DETECTION_CONFIDENCE,
+    EXTRACTION_RUNNING_MODE,
+    RUNNING_MODES,
+)
 from lsa64.config import LSA64TrainingConfig, REPORTS_DIR, default_cache_path
 from lsa64.evaluation import evaluar_loso, imprimir_resumen
 from lsa64.training import load_features
@@ -47,6 +52,22 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--hidden-size", type=int, default=128)
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--min-seq-len", type=int, default=8)
+    # Tienen que coincidir con los del cache: son claves invalidantes. Sin
+    # estos flags, un cache extraido en VIDEO se rechaza y se RE-EXTRAE encima.
+    parser.add_argument(
+        "--detection-confidence",
+        type=float,
+        default=DEFAULT_DETECTION_CONFIDENCE,
+        help=f"min_hand_detection_confidence con que se extrajo el cache "
+             f"(default {DEFAULT_DETECTION_CONFIDENCE})",
+    )
+    parser.add_argument(
+        "--running-mode",
+        choices=RUNNING_MODES,
+        default=EXTRACTION_RUNNING_MODE,
+        help="modo con que se extrajo el cache: IMAGE (cada frame aislado) o "
+             "VIDEO (tracker entre frames)",
+    )
     parser.add_argument(
         "--keep-empty-frames",
         action="store_true",
@@ -108,6 +129,8 @@ def main() -> None:
         aug_frame_drop=args.aug_frame_drop,
         aug_time_scale=args.aug_time_scale,
         seed=args.seed,
+        detection_confidence=args.detection_confidence,
+        running_mode=args.running_mode,
     )
 
     cache = load_features(config)

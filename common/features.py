@@ -83,11 +83,28 @@ NUM_HANDS = 2  # slots fijos: [izquierda, derecha]
 # Configuracion del detector. Se centraliza porque tiene que ser IDENTICA en
 # extraccion y en servido: cambiarla en un solo lado desalinea las features sin
 # que FEATURE_VERSION se entere (versiona el esquema, no al detector).
-# IMAGE detecta cada frame aislado; VIDEO mantiene un tracker entre frames y
-# recupera bastantes manos que la deteccion pura pierde, a cambio de ser estado
-# por stream. En IMAGE, min_tracking_confidence no tiene ningun efecto.
-DEFAULT_DETECTION_CONFIDENCE = 0.6
+# Nota: en IMAGE, min_tracking_confidence no tiene ningun efecto.
+# Umbral de deteccion. 0,4 y no 0,6: medido sobre los 3200 videos de LSA64,
+# bajarlo sube la retencion de cuadros con mano y recupera 241 de las 338
+# secuencias que se descartaban (ml/reports/deteccion_barrido.json). Vale para
+# la extraccion Y para el backend: el modelo servido se entreno con 0,4, asi
+# que detectar en vivo con 0,6 seria alimentarlo con otra distribucion.
+DEFAULT_DETECTION_CONFIDENCE = 0.4
+
+# Modo del detector. Hay DOS defaults porque los dos usos son distintos:
+#
+#   DEFAULT_RUNNING_MODE      = IMAGE, para uso en vivo (backend, captura).
+#   EXTRACTION_RUNNING_MODE   = VIDEO, para extraer features de un dataset.
+#
+# VIDEO rinde bastante mas —el tracker entre cuadros sube la retencion del
+# 69,9 % al 89,5 %— pero un detector en modo VIDEO es ESTADO DE UN STREAM:
+# necesita un timestamp estrictamente creciente y no se puede compartir entre
+# conexiones (ver HandDetector.process). El backend comparte UN HandLandmarker
+# entre todos los clientes detras de un lock, asi que ahi VIDEO no es una
+# opcion sin darle un detector propio a cada conexion. Por eso el default de
+# la libreria sigue siendo IMAGE y el de la extraccion es explicito.
 DEFAULT_RUNNING_MODE = "IMAGE"
+EXTRACTION_RUNNING_MODE = "VIDEO"
 RUNNING_MODES = ("IMAGE", "VIDEO")
 FEATURE_VECTOR_LENGTH = FEATURES_PER_HAND * NUM_HANDS  # 138
 

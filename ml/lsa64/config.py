@@ -5,7 +5,7 @@ from pathlib import Path
 
 from common.features import (
     DEFAULT_DETECTION_CONFIDENCE,
-    DEFAULT_RUNNING_MODE,
+    EXTRACTION_RUNNING_MODE,
     FEATURE_VECTOR_LENGTH,
     FEATURE_VERSION,
     feature_vector_length_de,
@@ -24,7 +24,13 @@ REPORTS_DIR = Path(__file__).resolve().parents[2] / "ml" / "reports"
 
 # El cache de features vive en .lsa64_cache/ (ya ignorado por git): son ~100 MB
 # de landmarks derivados del dataset, no tiene sentido versionarlos.
-DEFAULT_CACHE_NAME = "features_lsa64.npz"
+# El cache de la extraccion definitiva (VIDEO, 0,4). Antes era
+# features_lsa64.npz, que es el de la extraccion vieja: con los defaults
+# nuevos, un comando sin --cache lo habria encontrado incompatible y lo
+# habria RE-EXTRAIDO ENCIMA, perdiendo 53 minutos y la linea base del
+# documento. Apuntando al cache nuevo, un comando sin flags reproduce los
+# numeros publicados y el viejo queda intacto bajo su propio nombre.
+DEFAULT_CACHE_NAME = "features_video_conf04.npz"
 
 
 def default_cache_path(work_dir: Path | None = None) -> Path:
@@ -72,7 +78,7 @@ class LSA64TrainingConfig:
     # features. Entran al meta del cache y son claves invalidantes: un cache
     # extraido en modo VIDEO no sirve para entrenar declarando IMAGE.
     detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE
-    running_mode: str = DEFAULT_RUNNING_MODE
+    running_mode: str = EXTRACTION_RUNNING_MODE
 
     def __post_init__(self) -> None:
         # feature_version y feature_vector_length son DERIVADOS: no se pueden

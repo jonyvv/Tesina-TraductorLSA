@@ -23,6 +23,10 @@ sys.path.insert(0, str(REPO_ROOT / "ml"))
 
 import numpy as np
 
+from common.features import (  # noqa: E402
+    DEFAULT_DETECTION_CONFIDENCE,
+    EXTRACTION_RUNNING_MODE,
+)
 from lsa64.cache import FeatureCache, build_meta, save_cache
 from lsa64.config import LSA64TrainingConfig
 from lsa64.training import load_features, nombres_de_clases
@@ -84,6 +88,8 @@ def test_el_cache_nunca_se_traduce():
                 max_frames=120,
                 keep_empty_frames=True,
                 espejado=True,
+                min_hand_detection_confidence=DEFAULT_DETECTION_CONFIDENCE,
+                running_mode=EXTRACTION_RUNNING_MODE,
             ),
         )
         ruta_cache = carpeta / "features.npz"
