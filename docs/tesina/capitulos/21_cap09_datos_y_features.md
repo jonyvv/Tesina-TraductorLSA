@@ -97,11 +97,25 @@ Un caché es válido sólo para la configuración con que fue generado. Si se ca
 
 ## 9.10 Calidad de la detección
 
-No todos los cuadros tienen manos detectadas. La extracción guarda siempre la secuencia completa, incluidos los cuadros sin manos, y el filtrado se decide al entrenar. En la configuración oficial se descartan los cuadros donde no se detectó ninguna mano y, después, las secuencias que quedan con menos de 8 cuadros. Con ese criterio, de los 3200 videos se conservan **2862 secuencias**: 338 videos (10,6 %) se descartan por no tener suficientes cuadros con manos detectadas.
+No todos los cuadros tienen manos detectadas. La extracción guarda siempre la secuencia completa, incluidos los cuadros sin manos, y el filtrado se decide al entrenar. En la configuración inicial se descartan los cuadros donde no se detectó ninguna mano y, después, las secuencias que quedan con menos de 8 cuadros. Con ese criterio, de los 3200 videos se conservan **2862 secuencias**: 338 videos (10,6 %) se descartan por no tener suficientes cuadros con manos detectadas.
 
 La pérdida no es uniforme. Por persona, la proporción de cuadros con manos detectadas —que se denomina **retención**— varía entre 58,5 % y 75,7 %. Por seña, la diferencia es aún mayor: algunas clases conservan casi todas sus muestras y otras pierden más de la mitad, como "Paciencia", que conserva 22 de sus 50 videos, u "Hombre", que conserva 23. Son señas en las que MediaPipe no logra detectar las manos con regularidad, posiblemente por oclusiones, movimientos rápidos o los guantes de color usados en la grabación (sección 4.5). La sección 14.5 muestra que la retención está asociada con la exactitud del modelo.
 
-[[PENDIENTE (tarea M3 del plan): probar umbrales de detección más bajos y el modo VIDEO de MediaPipe, que usa seguimiento entre cuadros, para medir cuántas secuencias se recuperan.]]
+Para separar la pérdida atribuible a los videos de la atribuible a la configuración del detector se midieron los dos parámetros que la gobiernan: el **umbral de confianza mínima de detección**, que la extracción inicial fija en 0,6, y el **modo de ejecución**, que en modo de imagen procesa cada cuadro de forma aislada y en modo de video mantiene un seguimiento entre cuadros. La comparación se hizo sobre un subconjunto estratificado —una repetición de cada seña, 64 videos y 4098 cuadros—, midiendo la retención y la racha máxima de cuadros consecutivos con detección, que es lo que determina si una ventana llega a llenarse alguna vez (sección 14.8.2). La @tab:deteccion resume el barrido: las dos variables actúan en el mismo sentido y el modo pesa más que el umbral, ya que bajar el umbral de 0,6 a 0,4 agrega 7,2 puntos de cuadros con detección, mientras que mantener el umbral y pasar al modo de video agrega 13,9.
+
+Tabla: Efecto del umbral de detección y del modo de ejecución de MediaPipe sobre un subconjunto de 64 videos (una repetición de cada seña, un solo sujeto). La racha es la cantidad máxima de cuadros consecutivos con detección. {#tab:deteccion}
+
+| Modo | Umbral | Cuadros con manos | Videos con racha ≥ 8 | Videos con racha ≥ 22 |
+|---|---|---|---|---|
+| Imagen | 0,6 | 66,1 % | 84,4 % | 71,9 % |
+| Imagen | 0,4 | 73,3 % | 89,1 % | 78,1 % |
+| Imagen | 0,2 | 75,5 % | 90,6 % | 82,8 % |
+| Video | 0,6 | 80,0 % | 93,8 % | 85,9 % |
+| Video | 0,4 | 83,8 % | 95,3 % | 89,1 % |
+
+Con la mejor configuración —modo de video y umbral 0,4— se volvió a extraer el conjunto completo. La retención global pasa de 69,9 % a **89,5 %** y el rango entre personas se angosta de 58,5 %–75,7 % a 85,9 %–92,3 %. Los videos descartados bajan de 338 (10,6 %) a 98 (3,1 %): se recuperan 241 secuencias y se pierde una, con lo que el conjunto utilizable pasa de 2862 a **3102 secuencias**, con un costo de extracción comparable (53 minutos frente a 47). La recuperación es mayor donde la pérdida era mayor: "Burlarse" pasa de 27 a 46 videos conservados, "Hombre" de 23 a 42 y "Paciencia" de 22 a 35.
+
+La mayor parte de la pérdida documentada en esta sección no estaba, entonces, en los videos, sino en la configuración del detector: tratar cada cuadro como una imagen aislada descarta manos que el seguimiento temporal conserva. Queda por determinar si los cuadros recuperados son además útiles, ya que un umbral más bajo admite detecciones más débiles y el seguimiento puede continuar informando una mano cuya geometría ya se degradó; el efecto sobre la exactitud se mide en la sección 14.6.4.
 
 ## 9.11 Errores detectados en el pipeline de datos
 

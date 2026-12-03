@@ -12,25 +12,25 @@ El problema no es de medición, sino de muestra. Con dos personas en la prueba, 
 
 Con la validación LOSO de 10 particiones (sección 10.6), sobre las 2862 secuencias de LSA64 que superan el filtrado y las 64 clases, el modelo obtuvo:
 
-> Exactitud independiente del sujeto: **79,8 % ± 8,9 %** (media ± desvío entre las 10 particiones).
+> Exactitud independiente del sujeto: **81,7 % ± 7,9 %** (media ± desvío entre las 10 particiones).
 
-La exactitud calculada sobre las 2862 predicciones agrupadas —cada secuencia predicha una vez por un modelo que nunca vio a esa persona— es de 79,9 %, prácticamente igual a la media de las particiones. La ejecución completa tardó 55 minutos. La @tab:loso detalla cada partición y la @fig:loso-sujeto la representa gráficamente.
+La exactitud calculada sobre las 2862 predicciones agrupadas —cada secuencia predicha una vez por un modelo que nunca vio a esa persona— es de 81,8 %, prácticamente igual a la media de las particiones. La ejecución completa tardó 53 minutos. La @tab:loso detalla cada partición y la @fig:loso-sujeto la representa gráficamente.
 
 Tabla: Resultados por partición de la validación leave-one-subject-out. {#tab:loso}
 
 | Persona de prueba | Persona de validación | Secuencias de entrenamiento | Secuencias de prueba | Mejor época | Exactitud |
 |---|---|---|---|---|---|
 | S01 | S02 | 2270 | 286 | 34 | 86,4 % |
-| S02 | S03 | 2274 | 306 | 7 | 75,5 % |
-| S03 | S04 | 2283 | 282 | 12 | 63,1 % |
-| S04 | S05 | 2309 | 297 | 15 | 82,2 % |
-| S05 | S06 | 2310 | 256 | 16 | 87,1 % |
-| S06 | S07 | 2262 | 296 | 20 | 80,7 % |
-| S07 | S08 | 2297 | 304 | 14 | 89,5 % |
-| S08 | S09 | 2297 | 261 | 9 | 66,3 % |
-| S09 | S10 | 2288 | 304 | 24 | 85,5 % |
-| S10 | S01 | 2306 | 270 | 26 | 81,9 % |
-| **Media ± desvío** | | | | | **79,8 % ± 8,9 %** |
+| S02 | S03 | 2274 | 306 | 18 | 84,0 % |
+| S03 | S04 | 2283 | 282 | 23 | 66,7 % |
+| S04 | S05 | 2309 | 297 | 29 | 87,2 % |
+| S05 | S06 | 2310 | 256 | 31 | 88,3 % |
+| S06 | S07 | 2262 | 296 | 22 | 78,7 % |
+| S07 | S08 | 2297 | 304 | 27 | 91,8 % |
+| S08 | S09 | 2297 | 261 | 20 | 70,5 % |
+| S09 | S10 | 2288 | 304 | 26 | 82,6 % |
+| S10 | S01 | 2306 | 270 | 30 | 80,7 % |
+| **Media ± desvío** | | | | | **81,7 % ± 7,9 %** |
 
 ![Exactitud por persona en la validación leave-one-subject-out. La línea indica la media y la banda, un desvío. En rojo, las personas por debajo de la media menos un desvío.](figuras/fig_loso_por_sujeto.png){ancho=14.5 #fig:loso-sujeto}
 
@@ -38,17 +38,17 @@ Tabla: Resultados por partición de la validación leave-one-subject-out. {#tab:
 
 ## 14.3 Curva de entrenamiento y sobreajuste
 
-La @fig:curva muestra la evolución del entrenamiento del modelo servido (reparto único, semilla 42). La pérdida de entrenamiento desciende de forma sostenida, de 2,55 en la primera época a 0,16 en la última, mientras que la exactitud de validación deja de mejorar a partir de la época 11 (81,6 %) y oscila alrededor del 78 % hasta que la detención temprana corta el entrenamiento en la época 19.
+La @fig:curva muestra la evolución del entrenamiento del modelo servido (reparto único, semilla 42). La pérdida de entrenamiento desciende de forma sostenida, de 2,73 en la primera época a 0,12 en la última, mientras que la exactitud de validación alcanza su mejor valor en la época 19 (84,0 %) y después oscila alrededor del 80 %, sin volver a superarlo, hasta que la detención temprana corta el entrenamiento en la época 27.
 
 ![Pérdida de entrenamiento y exactitud de validación por época del modelo servido. La línea punteada marca la mejor época, cuyos pesos se conservan.](figuras/fig_curva_entrenamiento.png){ancho=14 #fig:curva}
 
 Es el patrón típico del sobreajuste (sección 2.3): a partir de cierto punto, el modelo sigue aprendiendo particularidades del conjunto de entrenamiento que no generalizan a la persona de validación. La detención temprana evita que el modelo empeore, pero no resuelve la causa. Las técnicas de regularización evaluadas para atacarla se presentan en la sección 14.6.
 
-El modelo servido obtuvo una exactitud de prueba de **81,25 %** sobre las personas S01 y S02, coherente con el resultado LOSO de esas dos personas (86,4 % y 75,5 %).
+El modelo servido obtuvo una exactitud de prueba de **83,95 %** sobre las personas S01 y S02, coherente con el resultado LOSO de esas dos personas (86,4 % y 84,0 %). El modelo anterior, sin regularización, obtenía 81,25 % sobre el mismo reparto.
 
 ## 14.4 Análisis por clase
 
-La exactitud no es pareja entre las 64 señas. La @fig:por-clase ordena las clases según su exactitud en las predicciones agrupadas del LOSO. La mediana es 81,4 %; 34 clases superan el 80 % y 18 superan el 90 %, con cuatro reconocidas sin errores (Rojo, Cajón, Agua y Dónde). En el otro extremo, 8 clases quedan por debajo del 60 %.
+La exactitud no es pareja entre las 64 señas. La @fig:por-clase ordena las clases según su exactitud en las predicciones agrupadas del LOSO. La mediana es 84,0 %; 40 clases superan el 80 % y 20 superan el 90 %, con tres reconocidas sin errores (Verde, Dulce de leche y Dónde). En el otro extremo, 5 clases quedan por debajo del 60 %.
 
 ![Exactitud por clase en las predicciones agrupadas del LOSO, ordenada de menor a mayor. En rojo, las clases por debajo de 60 %; en naranja, entre 60 % y 80 %. La línea punteada indica la exactitud global.](figuras/fig_accuracy_por_clase.png){ancho=13.5 #fig:por-clase}
 
@@ -56,7 +56,7 @@ Las clases con peor desempeño son Burlarse (14,8 %), Hombre (47,8 %), Aparecer 
 
 ### 14.4.1 Señas de una y dos manos
 
-Las 42 señas de una mano alcanzan una exactitud de 81,9 % y las 22 señas bimanuales, de 76,4 %. La diferencia es esperable: en una seña bimanual hay dos manos que detectar en cada cuadro, y la probabilidad de perder alguna es mayor. De los 574 errores del LOSO, 170 confunden una seña de una mano con una de dos o viceversa.
+Las 42 señas de una mano alcanzan una exactitud de 83,2 % y las 22 señas bimanuales, de 79,4 %. La diferencia es esperable: en una seña bimanual hay dos manos que detectar en cada cuadro, y la probabilidad de perder alguna es mayor. De los 520 errores del LOSO, 160 confunden una seña de una mano con una de dos o viceversa.
 
 ### 14.4.2 Matriz de confusión
 
@@ -91,7 +91,7 @@ La sección 9.10 mostró que la proporción de cuadros con manos detectadas var�
 
 ![Relación entre la retención de cuadros con manos detectadas y la exactitud LOSO por persona.](figuras/fig_retencion_vs_accuracy.png){ancho=12.5 #fig:retencion}
 
-La correlación es de **0,68**: las personas con peor detección tienden a obtener peor exactitud, y las dos personas con peor resultado, S03 y S08, son también las dos con peor retención (63,5 % y 58,5 %). Con 10 personas, la correlación es sugestiva pero no concluyente. La interpretación es consistente con el diseño del sistema: el clasificador sólo ve lo que MediaPipe detecta, y una persona cuyas manos se pierden en un tercio de los cuadros le entrega al modelo secuencias incompletas.
+La correlación es de **0,62**: las personas con peor detección tienden a obtener peor exactitud, y las dos personas con peor resultado, S03 y S08, son también las dos con peor retención (63,5 % y 58,5 %). Con 10 personas, la correlación es sugestiva pero no concluyente. La interpretación es consistente con el diseño del sistema: el clasificador sólo ve lo que MediaPipe detecta, y una persona cuyas manos se pierden en un tercio de los cuadros le entrega al modelo secuencias incompletas.
 
 ## 14.6 Experimentos de mejora
 
@@ -161,23 +161,21 @@ Tabla: Efecto de la regularización (dropout 0,4 y descarte de cuadros 0,30) por
 
 La mejora es de 1,9 puntos y, a diferencia del experimento de la grilla temporal (sección 14.6.1), **no se consigue nivelando hacia abajo**: el mínimo sube de 63,1 % a 66,7 %, el máximo de 89,5 % a 91,8 % y el desvío baja de 8,9 a 7,9. Las dos personas más difíciles, S03 y S08, mejoran 3,5 y 4,2 puntos, que era el objetivo declarado al elegir estas técnicas.
 
-Con el mismo par de pruebas pareadas que en la sección 14.7.1: Wilcoxon sobre las diez personas da p = 0,13 —con diez observaciones y seis mejoras contra tres empeoramientos, no alcanza—, y McNemar sobre las 2862 predicciones da **p = 0,004**: de las 346 secuencias en que las dos configuraciones difieren, la regularizada acierta 200 y la de referencia 146. La evidencia a nivel de muestra es más fuerte que la de la línea base no neuronal (p = 0,04), y en la dirección esperada.
+Con el mismo par de pruebas pareadas que en la sección 14.7.1: Wilcoxon sobre las diez personas da p = 0,13 —con diez observaciones y seis mejoras contra tres empeoramientos, no alcanza—, y McNemar sobre las 2862 predicciones da **p = 0,004**: de las 346 secuencias en que las dos configuraciones difieren, la regularizada acierta 200 y la de referencia 146. La evidencia a nivel de muestra es sólida y está en la dirección esperada, aunque es menos contundente que la de la comparación con la línea base no neuronal (p < 0,001, sección 14.7.1).
 
 La interpretación es coherente con el diagnóstico de la sección 14.3: el modelo sobreajustaba, y las dos técnicas atacan eso. El descarte aleatorio de cuadros, además, simula durante el entrenamiento exactamente la situación que el sistema sufre en la práctica —una persona cuyas manos se detectan mal (sección 14.5)—, lo que explica que las mayores ganancias caigan en las personas con peor retención.
 
 **El modelo servido se reentrenó con esta configuración.** Sobre el reparto único de referencia obtiene 83,95 % de exactitud de prueba, frente al 81,25 % anterior; ese número arrastra la variabilidad del reparto único (sección 14.1) y se informa sólo por continuidad con el modelo anterior: el resultado defendible es el LOSO.
 
-[[PENDIENTE (decisión de los autores): si esta configuración queda como la definitiva, el resultado principal de la tesina pasa a ser 81,7 % ± 7,9 % y hay que actualizarlo en la sección 14.2, en el resumen, en las conclusiones y en el anteproyecto, además de regenerar las figuras desde `ml/reports/loso_do40_fd30.json`. Mientras tanto el documento informa 79,8 % como resultado principal y esta sección como una mejora medida, que es la situación que corresponde hasta tomar esa decisión.]]
-
 El resultado de la representación v2 merece un comentario. Que agregar la ubicación no mejore, cuando el análisis de confusiones sugiere que la ubicación es la información faltante, tiene al menos dos explicaciones posibles: que la posición de la muñeca en el encuadre no sea una buena medida de la ubicación respecto del cuerpo, o que las dos personas evaluadas fallen por la detección y no por la ubicación. Distinguir ambas requiere evaluar v2 con el LOSO completo y, eventualmente, una representación de la ubicación relativa al cuerpo.
 
 ## 14.7 Comparación con los antecedentes
 
-La @tab:antecedentes del Capítulo 5 ubica el resultado propio respecto de la literatura. En el mismo protocolo —independiente del sujeto—, el 79,8 % supera el 74,22 % de Marais et al. (2022) y queda por debajo del 98,53 % de Akdag y Baykan (2024), obtenido con un modelo convolucional 3D sobre el video completo. El 99,4 % de Mindlin (2021) corresponde a un protocolo dependiente del sujeto y no es comparable.
+La @tab:antecedentes del Capítulo 5 ubica el resultado propio respecto de la literatura. En el mismo protocolo —independiente del sujeto—, el 81,7 % supera el 74,22 % de Marais et al. (2022) y queda por debajo del 98,53 % de Akdag y Baykan (2024), obtenido con un modelo convolucional 3D sobre el video completo. El 99,4 % de Mindlin (2021) corresponde a un protocolo dependiente del sujeto y no es comparable.
 
 ### 14.7.1 Línea base no neuronal
 
-Para justificar el uso de una red recurrente es necesario compararla con un modelo más simple. La línea base es un bosque aleatorio (sección 2.6) de 500 árboles entrenado sobre un resumen de cada secuencia —media, desvío, mínimo y máximo de cada característica, lo que convierte una secuencia de largo variable en un vector fijo de 552 valores—, evaluado con el mismo protocolo LOSO, sobre el mismo caché y con las mismas diez particiones. El bosque se entrena con las mismas ocho personas que la red: la persona de validación queda afuera aunque el bosque no la necesite, porque entrenarlo con nueve mediría el tamaño del conjunto y no el modelo.
+Para justificar el uso de una red recurrente es necesario compararla con un modelo más simple. La comparación es contra la configuración definitiva de la red (sección 14.2), la del modelo servido. La línea base es un bosque aleatorio (sección 2.6) de 500 árboles entrenado sobre un resumen de cada secuencia —media, desvío, mínimo y máximo de cada característica, lo que convierte una secuencia de largo variable en un vector fijo de 552 valores—, evaluado con el mismo protocolo LOSO, sobre el mismo caché y con las mismas diez particiones. El bosque se entrena con las mismas ocho personas que la red: la persona de validación queda afuera aunque el bosque no la necesite, porque entrenarlo con nueve mediría el tamaño del conjunto y no el modelo.
 
 El resumen estadístico descarta el orden temporal por construcción: dos secuencias con los mismos cuadros en distinto orden producen el mismo vector. Esa es exactamente la propiedad que la comparación busca medir.
 
@@ -186,27 +184,27 @@ Tabla: Comparación pareada entre la BiLSTM y la línea base de bosque aleatorio
 | Persona de prueba | BiLSTM | Bosque aleatorio | Diferencia |
 |---|---|---|---|
 | S01 | 86,4 % | 85,7 % | +0,7 |
-| S02 | 75,5 % | 77,8 % | −2,3 |
-| S03 | 63,1 % | 63,1 % | 0,0 |
-| S04 | 82,2 % | 81,1 % | +1,0 |
-| S05 | 87,1 % | 82,8 % | +4,3 |
-| S06 | 80,7 % | 74,0 % | +6,8 |
-| S07 | 89,5 % | 86,8 % | +2,6 |
-| S08 | 66,3 % | 72,4 % | −6,1 |
-| S09 | 85,5 % | 84,5 % | +1,0 |
-| S10 | 81,8 % | 73,7 % | +8,2 |
-| **Media ± desvío** | **79,8 % ± 8,9 %** | **78,2 % ± 7,5 %** | **+1,6** |
+| S02 | 84,0 % | 77,8 % | +6,2 |
+| S03 | 66,7 % | 63,1 % | +3,5 |
+| S04 | 87,2 % | 81,1 % | +6,1 |
+| S05 | 88,3 % | 82,8 % | +5,5 |
+| S06 | 78,7 % | 74,0 % | +4,7 |
+| S07 | 91,8 % | 86,8 % | +4,9 |
+| S08 | 70,5 % | 72,4 % | −1,9 |
+| S09 | 82,6 % | 84,5 % | −2,0 |
+| S10 | 80,7 % | 73,7 % | +7,0 |
+| **Media ± desvío** | **81,7 % ± 7,9 %** | **78,2 % ± 7,5 %** | **+3,5** |
 
 ![Exactitud por persona de la BiLSTM y de la línea base de bosque aleatorio (izquierda) y diferencia entre ambas (derecha). En naranja, las dos personas en que el bosque supera a la red.](figuras/fig_baseline_rf.png){ancho=15 #fig:baseline}
 
-**La diferencia es de 1,6 puntos** (@fig:baseline). La BiLSTM gana en siete de las diez personas, el bosque en dos y empatan en una. Como ambos modelos se evaluaron sobre las mismas particiones y las mismas 2862 secuencias, la comparación correcta es pareada, y se informan dos pruebas que responden preguntas distintas:
+**La diferencia es de 3,5 puntos** (@fig:baseline). La BiLSTM gana en ocho de las diez personas y el bosque en dos. Como ambos modelos se evaluaron sobre las mismas particiones y las mismas 2862 secuencias, la comparación correcta es pareada, y se informan dos pruebas que responden preguntas distintas:
 
-- **Wilcoxon pareado sobre las diez personas**: p = 0,20. A nivel de persona, la diferencia no es consistente: con diez observaciones y una dispersión de ±4,2 puntos entre ellas, no puede descartarse el azar.
-- **McNemar sobre las 2862 predicciones agrupadas**: p = 0,04. Los dos modelos aciertan juntos en 2021 secuencias y fallan juntos en 353; de las 488 en que difieren, la BiLSTM acierta 267 y el bosque 221. A nivel de muestra, con mucho más poder estadístico, la ventaja de la red es detectable, pero pequeña.
+- **Wilcoxon pareado sobre las diez personas**: p = 0,02. A nivel de persona la diferencia es consistente: la red gana en ocho de las diez, con una dispersión de ±3,3 puntos entre ellas.
+- **McNemar sobre las 2862 predicciones agrupadas**: p < 0,001. Los dos modelos aciertan juntos en 2044 secuencias y fallan juntos en 322; de las 496 en que difieren, la BiLSTM acierta 298 y el bosque 198. A nivel de muestra, con mucho más poder estadístico, la ventaja de la red es claramente detectable.
 
-Los dos modelos producen **la misma predicción en el 75,5 % de las secuencias**. Por clase, la BiLSTM es mejor en 33, el bosque en 23 y empatan en 8.
+Los dos modelos producen **la misma predicción en el 76,2 % de las secuencias**. Por clase, la BiLSTM es mejor en 33, el bosque en 24 y empatan en 7.
 
-**Interpretación.** Con esta representación, el orden temporal aporta poco. Un modelo tabular que sólo conoce la distribución de cada característica a lo largo de la seña —sin saber en qué orden ocurrieron los cuadros— alcanza el 97,9 % del desempeño de la red recurrente. Esto no invalida la elección de la BiLSTM, pero obliga a matizarla: la mayor parte de la información discriminante de LSA64, tal como la representa este sistema, está en *qué configuraciones de mano aparecen y en qué rango se mueven*, no en *en qué orden*.
+**Interpretación.** Con esta representación, el orden temporal aporta poco. Un modelo tabular que sólo conoce la distribución de cada característica a lo largo de la seña —sin saber en qué orden ocurrieron los cuadros— alcanza el 95,7 % del desempeño de la red recurrente. Esto no invalida la elección de la BiLSTM, pero obliga a matizarla: la mayor parte de la información discriminante de LSA64, tal como la representa este sistema, está en *qué configuraciones de mano aparecen y en qué rango se mueven*, no en *en qué orden*.
 
 ### 14.7.2 Una explicación intuitiva que la medición no sostiene
 
@@ -214,14 +212,14 @@ Mirando las clases donde cada modelo gana aparece un patrón aparente. La BiLSTM
 
 Esa lectura es falsa, o al menos no se puede sostener con los datos. Para comprobarla se midió, sobre las mismas 2862 secuencias, cuánto se mueve cada seña, y se correlacionó con la ventaja de la red clase por clase. Se usaron dos definiciones de movimiento, porque el desplazamiento no lo es todo:
 
-- **Recorrido de la muñeca**: la suma de los desplazamientos entre cuadros consecutivos, tomada de la representación v2, que es la única que conserva dónde está la mano (sección 9.6). Correlación con la ventaja de la BiLSTM: r = -0,21 (p = 0,10).
-- **Cambio de configuración**: el cambio medio entre cuadros consecutivos del bloque de landmarks normalizados, es decir cuánto se deforma la mano aunque no se traslade. Correlación: r = -0,14 (p = 0,27).
+- **Recorrido de la muñeca**: la suma de los desplazamientos entre cuadros consecutivos, tomada de la representación v2, que es la única que conserva dónde está la mano (sección 9.6). Correlación con la ventaja de la BiLSTM: r = -0,21 (p = 0,09).
+- **Cambio de configuración**: el cambio medio entre cuadros consecutivos del bloque de landmarks normalizados, es decir cuánto se deforma la mano aunque no se traslade. Correlación: r = -0,08 (p = 0,54).
 
-Ninguna de las dos es significativa, y las dos apuntan en la dirección **contraria** a la esperada. Separando las clases en tercios por recorrido, el tercio que más se mueve muestra una ventaja media de −1,6 puntos para la red y el que menos se mueve, de +3,2 (Mann-Whitney en la dirección de la hipótesis: p = 0,94).
+Ninguna de las dos es significativa, y las dos apuntan en la dirección **contraria** a la esperada. Separando las clases en tercios por recorrido, el tercio que más se mueve muestra una ventaja media de +1,2 puntos para la red y el que menos se mueve, de +3,9 (Mann-Whitney en la dirección de la hipótesis: p = 0,87).
 
 La conclusión es que las diez señas citadas más arriba son los extremos de una distribución ruidosa, y que la narrativa de "trayectoria contra configuración" se construyó sobre ellas después de verlas. La pequeña ventaja de la BiLSTM existe, pero **no se explica por cuánto se mueve la seña**: queda sin explicar, que es un estado más honesto que una explicación plausible sin respaldo.
 
-Vale aclarar una limitación de la medición: el recorrido está en coordenadas del encuadre y no del cuerpo, y proviene de un caché distinto (v2) del que entrenó a los modelos (v1). Sobre el mismo dataset y las mismas clases alcanza para ordenar las señas de menos a más movimiento, que es lo que la correlación necesita, pero no es una medida fonológica de movimiento. El análisis se reproduce con `python ml/analizar_movimiento.py` y el reporte queda en `ml/reports/movimiento_por_clase.json`.
+Vale aclarar una limitación de la medición: el recorrido está en coordenadas del encuadre y no del cuerpo, y proviene de un caché distinto (v2) del que entrenó a los modelos (v1). Sobre el mismo dataset y las mismas clases alcanza para ordenar las señas de menos a más movimiento, que es lo que la correlación necesita, pero no es una medida fonológica de movimiento. El análisis se reproduce con `python ml/analizar_movimiento.py --comparacion ml/reports/comparacion_definitiva_rf.json` y el reporte queda en `ml/reports/movimiento_definitiva_rf.json`.
 
 [[PENDIENTE (tarea M4 del plan): mirar los videos de los pares más confundidos sigue siendo útil, pero ya no para confirmar esta hipótesis —que quedó descartada— sino para describir en qué se parecen las señas que el sistema confunde.]]
 
@@ -249,13 +247,13 @@ Ninguno de estos aspectos se refleja en la cifra del LOSO, y es esperable que el
 
 Los resultados permiten extraer algunas conclusiones sobre el modelo y sobre el proceso.
 
-**El protocolo de evaluación determina la cifra.** La misma familia de modelos obtiene valores cercanos al 99 % o en torno al 75 % según se mezclen o no las personas entre entrenamiento y prueba (Capítulo 5). En este trabajo, un reparto único habría permitido informar 86 % eligiendo, sin malicia, la ejecución más favorable. La cifra que se informa, 79,8 % ± 8,9 %, es menor, pero es la que corresponde al uso real del sistema: reconocer a personas que el modelo nunca vio.
+**El protocolo de evaluación determina la cifra.** La misma familia de modelos obtiene valores cercanos al 99 % o en torno al 75 % según se mezclen o no las personas entre entrenamiento y prueba (Capítulo 5). En este trabajo, un reparto único habría permitido informar 86 % eligiendo, sin malicia, la ejecución más favorable. La cifra que se informa, 81,7 % ± 7,9 %, es menor, pero es la que corresponde al uso real del sistema: reconocer a personas que el modelo nunca vio.
 
 **La calidad de la detección es el principal factor limitante.** La exactitud por persona se asocia con la retención de cuadros, las clases con peor desempeño son en buena medida las que más datos perdieron, y las señas bimanuales, con dos manos que detectar, funcionan peor. Mejorar la detección —con otros umbrales, con el modo de seguimiento de MediaPipe o con la recuperación de los videos descartados— tiene, probablemente, más potencial que modificar la red.
 
 **La ubicación es la información faltante más plausible.** Las confusiones apuntan a señas que difieren en la ubicación, y la representación v1 descarta ese parámetro por diseño. La primera prueba de agregarlo no dio resultado, pero la prueba fue parcial y la representación de la ubicación, mejorable.
 
-**El orden temporal aporta menos de lo esperado.** La línea base de bosque aleatorio, que descarta el tiempo por construcción, queda a 1,6 puntos de la BiLSTM (sección 14.7.1). La ventaja de la red es estadísticamente detectable a nivel de muestra pero no a nivel de persona, y ambos modelos coinciden en tres de cada cuatro predicciones. El resultado reorienta dónde buscar mejoras: en las características, no en el clasificador. Tampoco se encontró en qué tipo de seña se concentra esa ventaja: ni el desplazamiento de la mano ni el cambio de configuración la explican.
+**El orden temporal aporta menos de lo esperado.** La línea base de bosque aleatorio, que descarta el tiempo por construcción, queda a 3,5 puntos de la BiLSTM (sección 14.7.1). La ventaja de la red es estadísticamente detectable tanto a nivel de muestra como a nivel de persona, pero ambos modelos coinciden en tres de cada cuatro predicciones. El resultado reorienta dónde buscar mejoras: en las características, no en el clasificador. Tampoco se encontró en qué tipo de seña se concentra esa ventaja: ni el desplazamiento de la mano ni el cambio de configuración la explican.
 
 **Conviene medir las explicaciones, no sólo los resultados.** La lectura intuitiva de por qué la red le gana al bosque —las señas de trayectoria— encajaba con los ejemplos y resultó no tener respaldo al medirla sobre las 64 clases. Es la misma clase de error que la hipótesis de la grilla temporal, y en los dos casos lo que lo evitó fue convertir la intuición en un número.
 
@@ -263,4 +261,4 @@ Los resultados permiten extraer algunas conclusiones sobre el modelo y sobre el 
 
 ## 14.10 Síntesis
 
-El modelo alcanza una exactitud independiente del sujeto de 79,8 % ± 8,9 % sobre las 64 señas de LSA64, con una variación entre personas que está asociada con la calidad de la detección de las manos. Las confusiones se concentran en señas que comparten configuración. Una línea base de bosque aleatorio que ignora el orden temporal alcanza 78,2 % ± 7,5 %, a 1,6 puntos de la red: con esta representación el tiempo aporta poco, y el margen de mejora está en las características antes que en el clasificador. Preservar la grilla temporal con ceros empeora el modelo. En cambio, la regularización —dropout 0,4 y descarte aleatorio de cuadros— sí mejora: 81,7 % ± 7,9 % con el protocolo completo, subiendo el piso y bajando la dispersión, y es la configuración con la que se reentrenó el modelo servido. La principal limitación del sistema es la diferencia entre las condiciones del entrenamiento y las del uso en tiempo real, que deberá medirse y reducirse en la etapa final del proyecto.
+El modelo alcanza una exactitud independiente del sujeto de 81,7 % ± 7,9 % sobre las 64 señas de LSA64, con una variación entre personas que está asociada con la calidad de la detección de las manos. Las confusiones se concentran en señas que comparten configuración. Una línea base de bosque aleatorio que ignora el orden temporal alcanza 78,2 % ± 7,5 %, a 3,5 puntos de la red: con esta representación el tiempo aporta poco, y el margen de mejora está en las características antes que en el clasificador. Preservar la grilla temporal con ceros empeora el modelo. En cambio, la regularización —dropout 0,4 y descarte aleatorio de cuadros— sí mejora: 81,7 % ± 7,9 % con el protocolo completo, subiendo el piso y bajando la dispersión, y es la configuración con la que se reentrenó el modelo servido. La principal limitación del sistema es la diferencia entre las condiciones del entrenamiento y las del uso en tiempo real, que deberá medirse y reducirse en la etapa final del proyecto.

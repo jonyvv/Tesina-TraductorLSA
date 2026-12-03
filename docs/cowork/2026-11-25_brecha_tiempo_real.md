@@ -16,6 +16,8 @@ Todo lo que sigue sale de `ml/reports/tiempo_real_*.json`, `ml/reports/deteccion
 
 El 84,0 % se midió sobre los sujetos 01 y 02 (los de prueba del modelo servido) y reproduce exactamente el `test_accuracy` de 83,95 % que registra `backend/models/modelo_lsa64_lstm.json`. Eso valida el banco de pruebas antes de degradarlo.
 
+> **Nota posterior (28/11/2026).** Las tres cifras de esta tabla son del modelo entrenado sobre la extracción original, que ya no es el que sirve el backend. Con la extracción en modo video y umbral 0,4 (ver `2026-11-27_umbrales_deteccion.md`, secciones 5 y 6) pasan a **86,9 % / 28,8 % / 68,7 %**, medidas con el mismo script sobre las dos extracciones para que cada celda tenga su par. El diagnóstico de esta nota —la pérdida es de cobertura, no de clasificación— queda confirmado por intervención: la exactitud por ventana incluso baja de 65,1 % a 62,5 %, y lo que mejora es que las señas que nunca completan una ventana caen de 35,9 % a 11,3 %. Lo que cambió de fondo es el óptimo: ya no hace falta la ventana corta, y la de un segundo pasa a ser la mejor. El resto del análisis de esta nota sigue en pie.
+
 **La pérdida no es de clasificación, es de cobertura.** Cada ventana individual se clasifica bien el 65,1 % de las veces, pero solo el 13,1 % de las señas llega a producir alguna salida. Cuando el sistema se anima a emitir una etiqueta, acierta el 91,3 %.
 
 ## 2. Las tres causas, por tamaño
