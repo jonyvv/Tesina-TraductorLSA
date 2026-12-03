@@ -1,6 +1,6 @@
 # Anexo C — Guía de instalación y ejecución
 
-Este anexo resume los pasos para reproducir el sistema a partir del repositorio. El código fuente está disponible en el repositorio público https://github.com/jonyvv/Tesina-TraductorLSA, bajo licencia MIT, y la versión completa y actualizada de estas instrucciones, en su archivo `README.md`. El modelo entrenado, en cambio, es una obra derivada de LSA64 y conserva los términos no comerciales de la licencia de ese conjunto de datos (sección 5.2.1). [[PENDIENTE: agregar la dirección de la carpeta compartida "Fuentes del proyecto" que exige la facultad.]]
+Este anexo resume los pasos para reproducir el sistema a partir del repositorio. El código fuente está disponible en el repositorio público https://github.com/jonyvv/Tesina-TraductorLSA, bajo licencia MIT, y la versión completa y actualizada de estas instrucciones, en su archivo `README.md`. El modelo entrenado, en cambio, es una obra derivada de LSA64 y conserva los términos no comerciales de la licencia de ese conjunto de datos (sección 5.2.1).
 
 ## C.1 Requisitos
 

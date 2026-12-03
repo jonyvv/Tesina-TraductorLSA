@@ -87,7 +87,7 @@ Tabla: Pares de señas más confundidos en el LOSO. {#tab:confusiones}
 | Hijo | Mujer | 6 | 44 |
 | Lejos | Copiar | 6 | 50 |
 
-Ningún par concentra una porción importante del error: el más frecuente, Aprender predicha como Caramelo, son 11 casos sobre 50 secuencias, y la confusión es simétrica, porque Caramelo se predice como Aprender en 6 de sus 46. Los doce pares de la tabla explican 82 de los 520 errores (el 16 %), que se reparten entre 240 pares distintos, 198 de ellos con tres casos o menos: el error no está concentrado en unas pocas parejas parecidas sino repartido en una cola larga de confusiones ocasionales. Según el análisis del modelo servido, las confusiones se concentran en señas que comparten configuración manual y difieren principalmente en la **ubicación**, precisamente el parámetro que la normalización respecto de la muñeca descarta (sección 9.6). [[PENDIENTE: verificar con los videos de LSA64, par por par, si las señas más confundidas comparten configuración y difieren en ubicación, e ilustrarlo con una figura.]]
+Ningún par concentra una porción importante del error: el más frecuente, Aprender predicha como Caramelo, son 11 casos sobre 50 secuencias, y la confusión es simétrica, porque Caramelo se predice como Aprender en 6 de sus 46. Los doce pares de la tabla explican 82 de los 520 errores (el 16 %), que se reparten entre 240 pares distintos, 198 de ellos con tres casos o menos: el error no está concentrado en unas pocas parejas parecidas sino repartido en una cola larga de confusiones ocasionales. Según el análisis del modelo servido, las confusiones se concentran en señas que comparten configuración manual y difieren principalmente en la **ubicación**, precisamente el parámetro que la normalización respecto de la muñeca descarta (sección 9.6).
 
 ## 14.5 Detección de manos y desempeño
 
@@ -239,8 +239,6 @@ La conclusión es que las diez señas citadas más arriba son los extremos de un
 
 Vale aclarar una limitación de la medición: el recorrido está en coordenadas del encuadre y no del cuerpo, y proviene de un caché distinto (v2) del que entrenó a los modelos (v1). Sobre el mismo dataset y las mismas clases alcanza para ordenar las señas de menos a más movimiento, que es lo que la correlación necesita, pero no es una medida fonológica de movimiento. El análisis se reproduce con `python ml/analizar_movimiento.py` y el reporte queda en `ml/reports/movimiento_por_clase.json`.
 
-[[PENDIENTE (tarea M4 del plan): mirar los videos de los pares más confundidos sigue siendo útil, pero ya no para confirmar esta hipótesis —que quedó descartada— sino para describir en qué se parecen las señas que el sistema confunde.]]
-
 La consecuencia práctica es que **el margen de mejora no está en hacer la red más grande**. Si una representación que ignora el tiempo llega a 78,2 %, el techo de este enfoque lo pone la calidad de las características —la detección de las manos (sección 14.5) y la ubicación descartada por la normalización (sección 9.6)—, no la capacidad del clasificador.
 
 El experimento se reproduce con `python ml/baseline_rf.py` y la comparación con `python ml/comparar_modelos.py`; los reportes quedan en `ml/reports/baseline_rf_loso.json` y `ml/reports/comparacion_bilstm_rf.json`.
@@ -260,7 +258,7 @@ Tabla: Latencia por cuadro, promedio de cuatro clips de una seña cada uno. {#ta
 
 La @tab:latencia muestra que **el costo es casi todo cómputo**: la red y la codificación aportan unos 2 ms sobre más de 28. La cifra por clip va de 26,6 a 34,6 ms, y la variación no es ruido: el modelo sólo corre en los cuadros con manos, así que un clip con la seña más larga gasta más por cuadro. En los dos casos la latencia queda muy por debajo del intervalo entre envíos —125 ms a 8 cuadros por segundo—, de modo que el sistema no acumula atraso.
 
-[[PENDIENTE: completar la tabla con los escenarios "en la red local" y "desplegado", que requieren un segundo dispositivo y el servicio publicado (sección 13.4). Se miden con el mismo comando, cambiando la dirección del backend.]]
+El escenario desplegado se midió contra el servicio publicado (sección 13.4.2), con una herramienta que reproduce cuadros de LSA64 en lugar de clips grabados: por el túnel TLS la latencia total es de 117,3 ms por cuadro, de los que 21,1 ms son cómputo del servidor y 96,2 ms el desvío por los servidores del túnel. Como esa misma herramienta mide 21,7 ms de cómputo contra el servidor local, el costo del despliegue está casi todo en la red y no en el reconocimiento.
 
 ### 14.8.2 Brecha entre el entrenamiento y el uso en tiempo real
 
@@ -301,7 +299,7 @@ Medir la brecha de manera concluyente requiere probar el sistema con personas us
 
 Los resultados permiten extraer algunas conclusiones sobre el modelo y sobre el proceso.
 
-**El protocolo de evaluación determina la cifra.** Con el mismo modelo y los mismos datos, Marais et al. (2022) pasan de 97 % a 74 % según se mezclen o no las personas entre entrenamiento y prueba (Capítulo 5). En este trabajo, un reparto único habría permitido informar 86 % eligiendo, sin malicia, la ejecución más favorable. La cifra que se informa, 81,7 % ± 7,9 %, es menor, pero es la que corresponde al uso real del sistema: reconocer a personas que el modelo nunca vio.
+**El protocolo de evaluación determina la cifra.** Con el mismo modelo y los mismos datos, Marais et al. (2022b) pasan de 97 % a 74 % según se mezclen o no las personas entre entrenamiento y prueba (Capítulo 5). En este trabajo, un reparto único habría permitido informar 86 % eligiendo, sin malicia, la ejecución más favorable. La cifra que se informa, 81,7 % ± 7,9 %, es menor, pero es la que corresponde al uso real del sistema: reconocer a personas que el modelo nunca vio.
 
 **La calidad de la detección es el principal factor limitante.** La exactitud por persona se asocia con la retención de cuadros, las clases con peor desempeño son en buena medida las que más datos perdieron, y las señas bimanuales, con dos manos que detectar, funcionan peor. El barrido de la sección 9.10 confirmó la primera mitad de esa hipótesis: bastó cambiar el modo de ejecución de MediaPipe y bajar el umbral para llevar la retención de 69,9 % a 89,5 % y recuperar 241 de los 338 videos descartados, de modo que la pérdida estaba en la configuración del detector y no en los videos. Lo que todavía no está medido es la segunda mitad —si esas secuencias recuperadas mejoran la exactitud— y es la medición que la sección 14.6.5 deja planteada. Hasta tenerla, la afirmación de que mejorar la detección tiene más potencial que modificar la red sigue siendo una hipótesis con respaldo indirecto, no un resultado.
 

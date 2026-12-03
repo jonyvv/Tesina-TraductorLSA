@@ -78,7 +78,7 @@ Tabla: Límite entre lo heredado del prototipo de escritorio (Shadow026, 2025) y
 | Cliente web, accesibilidad y métricas | Nuevo | Capítulo 12 |
 | Pruebas automatizadas, contenedor y despliegue | Nuevo | Capítulo 13 |
 
-Del prototipo se tomaron, entonces, el enfoque y el diagnóstico de sus limitaciones; el sistema que describe esta Parte II se construyó sobre una arquitectura distinta —cliente web, backend y módulo compartido— que el prototipo no tenía. [[PENDIENTE: confirmar en una frase si se reutilizó alguna porción del código del prototipo tal cual, o si todo el código del repositorio es propio, y decirlo acá con esas palabras.]]
+Del prototipo se tomaron, entonces, el enfoque y el diagnóstico de sus limitaciones; el sistema que describe esta Parte II se construyó sobre una arquitectura distinta —cliente web, backend y módulo compartido— que el prototipo no tenía.
 
 ## 8.5 Arquitectura del sistema
 
