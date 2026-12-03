@@ -1,0 +1,53 @@
+{
+  "min_seq_len": 8,
+  "keep_empty_frames": false,
+  "viejo": {
+    "modelo": "C:\\Users\\joniv\\Documents\\facultad\\Quinto\\tesis\\lsa-traductor\\lsa-traductor\\backend\\models\\modelo_lsa64_lstm.imagen06.pt",
+    "cache": "C:\\Users\\joniv\\Documents\\facultad\\Quinto\\tesis\\lsa-traductor\\lsa-traductor\\.lsa64_cache\\features_lsa64.npz",
+    "sujetos_prueba": [
+      "sujeto_01",
+      "sujeto_02"
+    ],
+    "n_secuencias": 592,
+    "accuracy": 0.839527027027027
+  },
+  "nuevo": {
+    "modelo": "C:\\Users\\joniv\\Documents\\facultad\\Quinto\\tesis\\lsa-traductor\\lsa-traductor\\backend\\models\\modelo_lsa64_lstm.pt",
+    "cache": "C:\\Users\\joniv\\Documents\\facultad\\Quinto\\tesis\\lsa-traductor\\lsa-traductor\\.lsa64_cache\\features_video_conf04.npz",
+    "sujetos_prueba": [
+      "sujeto_01",
+      "sujeto_02"
+    ],
+    "n_secuencias": 626,
+    "accuracy": 0.8690095846645367
+  },
+  "restringido": {
+    "n_comunes": 592,
+    "accuracy_viejo": 0.839527027027027,
+    "accuracy_nuevo": 0.8716216216216216,
+    "discordantes": 97,
+    "solo_acierta_nuevo": 58,
+    "solo_acierta_viejo": 39,
+    "mcnemar_exacto_p": 0.06705179535289112
+  },
+  "recuperadas": {
+    "n": 34,
+    "accuracy": 0.8235294117647058
+  },
+  "perdidas": {
+    "n": 0,
+    "videos": []
+  },
+  "por_sujeto": {
+    "sujeto_01": {
+      "n": 286,
+      "accuracy_viejo": 0.8741258741258742,
+      "accuracy_nuevo": 0.8671328671328671
+    },
+    "sujeto_02": {
+      "n": 306,
+      "accuracy_viejo": 0.8071895424836601,
+      "accuracy_nuevo": 0.8758169934640523
+    }
+  }
+}
