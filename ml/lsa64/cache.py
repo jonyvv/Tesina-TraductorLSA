@@ -36,6 +36,17 @@ import numpy as np
 
 CACHE_FORMAT_VERSION = 1
 
+# Con que detector se extrajeron los caches anteriores a que estas claves
+# existieran. Un cache viejo no las trae, y tratarlas como "faltantes" lo
+# invalidaria entero: se asumen estos valores, que son los que el proyecto
+# tuvo fijos desde el principio.
+LEGACY_DETECTION_CONFIDENCE = 0.6
+LEGACY_RUNNING_MODE = "IMAGE"
+_LEGACY = {
+    "min_hand_detection_confidence": LEGACY_DETECTION_CONFIDENCE,
+    "running_mode": LEGACY_RUNNING_MODE,
+}
+
 # Parametros que cambian el contenido de las features. Si alguno difiere entre
 # el cache y lo que se pide al entrenar, el cache no sirve y hay que re-extraer.
 INVALIDATING_KEYS = (
@@ -44,25 +55,18 @@ INVALIDATING_KEYS = (
     "feature_vector_length",
     "frame_step",
     "max_frames",
+    # Configuracion del detector. feature_version versiona el ESQUEMA del
+    # vector, no quien produce los landmarks: un cache extraido en modo VIDEO o
+    # con otro umbral tiene features de otra distribucion declarando el mismo
+    # "v1". Sin estas dos claves eso pasaba en silencio.
+    "min_hand_detection_confidence",
+    "running_mode",
     # Orientacion de la imagen (contrato ESPEJADO_CANONICO de common/features.py).
     # Leandro documento que este contrato "no se puede validar automaticamente":
     # con esta clave si se puede, al menos para el cache. Un cache extraido con
     # otra orientacion tiene los slots de mano invertidos y no sirve.
     "espejado",
-    # Configuracion del detector: en modo VIDEO MediaPipe sigue la mano entre
-    # cuadros y con otro umbral detecta mas (o menos) palmas, asi que los
-    # landmarks no son los mismos y los dos caches no son comparables.
-    "running_mode",
-    "min_detection_confidence",
 )
-
-# Con que valores se extrajeron los caches anteriores a que estos parametros
-# fueran configurables. Un cache sin la clave se extrajo asi, no "sin valor":
-# sin esto, cada cache viejo pareceria incompatible con lo que se le pide.
-VALORES_HISTORICOS = {
-    "running_mode": "image",
-    "min_detection_confidence": 0.6,
-}
 
 # keep_empty_frames NO invalida el cache: la extraccion guarda siempre la
 # secuencia completa y el entrenamiento decide si descarta los frames sin mano.
@@ -100,6 +104,9 @@ def build_meta(
     max_frames: int,
     keep_empty_frames: bool,
     espejado: bool = True,
+    min_hand_detection_confidence: float = LEGACY_DETECTION_CONFIDENCE,
+    running_mode: str = LEGACY_RUNNING_MODE,
+    mediapipe_version: str | None = None,
     **extra,
 ) -> dict:
     meta = {
@@ -110,9 +117,37 @@ def build_meta(
         "max_frames": int(max_frames),
         "keep_empty_frames": bool(keep_empty_frames),
         "espejado": bool(espejado),
+        "min_hand_detection_confidence": float(min_hand_detection_confidence),
+        "running_mode": str(running_mode),
+        # Provenencia, no clave invalidante: bloquear por version obligaria a
+        # re-extraer en cada bump de MediaPipe. El aviso lo da
+        # advertencia_de_version() para que la diferencia no sea silenciosa.
+        "mediapipe_version": mediapipe_version,
     }
     meta.update(extra)
     return meta
+
+
+def advertencia_de_version(cache_meta: dict, version_actual: str) -> str | None:
+    """Texto de aviso si el cache se extrajo con otra version de MediaPipe.
+
+    No invalida nada: devuelve el mensaje para que el llamador lo imprima. Un
+    salto de version puede cambiar los valores de los landmarks dejando el
+    esquema intacto, y ni feature_version ni el guard del backend lo detectan.
+    """
+    registrada = cache_meta.get("mediapipe_version")
+    if registrada is None:
+        return (
+            "el cache no registra con que version de MediaPipe se extrajo "
+            f"(se esta usando {version_actual}): si no es la misma, las features "
+            "difieren sin que ningun chequeo avise"
+        )
+    if str(registrada) != str(version_actual):
+        return (
+            f"el cache se extrajo con MediaPipe {registrada} y aca hay "
+            f"{version_actual}: las features pueden no ser comparables"
+        )
+    return None
 
 
 def incompatibilities(cache_meta: dict, expected_meta: dict) -> list[str]:
@@ -120,9 +155,8 @@ def incompatibilities(cache_meta: dict, expected_meta: dict) -> list[str]:
     Vacia => el cache se puede usar tal cual."""
     diffs = []
     for key in INVALIDATING_KEYS:
-        historico = VALORES_HISTORICOS.get(key)
-        got = cache_meta.get(key, historico)
-        want = expected_meta.get(key, historico)
+        got = cache_meta.get(key, _LEGACY.get(key))
+        want = expected_meta.get(key, _LEGACY.get(key))
         if got != want:
             diffs.append(f"{key}: cache={got!r} pedido={want!r}")
     return diffs

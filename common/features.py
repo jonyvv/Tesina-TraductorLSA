@@ -79,6 +79,33 @@ FEATURES_PER_HAND = (
 )  # 1 + 63 + 5 = 69
 
 NUM_HANDS = 2  # slots fijos: [izquierda, derecha]
+
+# Configuracion del detector. Se centraliza porque tiene que ser IDENTICA en
+# extraccion y en servido: cambiarla en un solo lado desalinea las features sin
+# que FEATURE_VERSION se entere (versiona el esquema, no al detector).
+# Nota: en IMAGE, min_tracking_confidence no tiene ningun efecto.
+# Umbral de deteccion. 0,4 y no 0,6: medido sobre los 3200 videos de LSA64,
+# bajarlo sube la retencion de cuadros con mano y recupera 241 de las 338
+# secuencias que se descartaban (ml/reports/deteccion_barrido.json). Vale para
+# la extraccion Y para el backend: el modelo servido se entreno con 0,4, asi
+# que detectar en vivo con 0,6 seria alimentarlo con otra distribucion.
+DEFAULT_DETECTION_CONFIDENCE = 0.4
+
+# Modo del detector. Hay DOS defaults porque los dos usos son distintos:
+#
+#   DEFAULT_RUNNING_MODE      = IMAGE, para uso en vivo (backend, captura).
+#   EXTRACTION_RUNNING_MODE   = VIDEO, para extraer features de un dataset.
+#
+# VIDEO rinde bastante mas —el tracker entre cuadros sube la retencion del
+# 69,9 % al 89,5 %— pero un detector en modo VIDEO es ESTADO DE UN STREAM:
+# necesita un timestamp estrictamente creciente y no se puede compartir entre
+# conexiones (ver HandDetector.process). El backend comparte UN HandLandmarker
+# entre todos los clientes detras de un lock, asi que ahi VIDEO no es una
+# opcion sin darle un detector propio a cada conexion. Por eso el default de
+# la libreria sigue siendo IMAGE y el de la extraccion es explicito.
+DEFAULT_RUNNING_MODE = "IMAGE"
+EXTRACTION_RUNNING_MODE = "VIDEO"
+RUNNING_MODES = ("IMAGE", "VIDEO")
 FEATURE_VECTOR_LENGTH = FEATURES_PER_HAND * NUM_HANDS  # 138
 
 # ---------------------------------------------------------------------------
@@ -401,9 +428,9 @@ class HandDetector:
     """
 
     def __init__(self, model_path: Optional[str] = None, max_num_hands: int = 2,
-                 min_hand_detection_confidence: float = 0.6,
+                 min_hand_detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE,
                  min_tracking_confidence: float = 0.5,
-                 running_mode: str = "image"):
+                 running_mode: str = DEFAULT_RUNNING_MODE):
         import mediapipe as mp
 
         # Se valida ANTES de tocar el disco para que un modo mal escrito falle
@@ -450,6 +477,12 @@ class HandDetector:
         `timestamp_ms` solo se usa en modo VIDEO, que necesita saber en que
         momento del video va cada cuadro para seguir la mano entre uno y otro.
         En modo IMAGE se ignora, asi que el mismo codigo sirve para los dos.
+
+        MediaPipe exige que esos timestamps sean estrictamente crecientes dentro
+        de la vida del detector y aborta con uno que no avanza; aca se corrigen
+        con `siguiente_timestamp_ms`, asi que un redondeo no tira abajo la
+        extraccion entera. Aun asi, un detector en modo VIDEO es ESTADO de UN
+        stream: no se puede compartir entre videos ni entre conexiones.
         """
         import cv2
 
@@ -473,9 +506,9 @@ class HandDetector:
 
 
 def new_hands_detector(model_path: Optional[str] = None, max_num_hands: int = 2,
-                        min_hand_detection_confidence: float = 0.6,
+                        min_hand_detection_confidence: float = DEFAULT_DETECTION_CONFIDENCE,
                         min_tracking_confidence: float = 0.5,
-                        running_mode: str = "image") -> HandDetector:
+                        running_mode: str = DEFAULT_RUNNING_MODE) -> HandDetector:
     """Factory con parámetros consistentes en todo el proyecto (captura,
     entrenamiento y backend). Ver `HandDetector` para el detalle de uso.
 
@@ -490,6 +523,22 @@ def new_hands_detector(model_path: Optional[str] = None, max_num_hands: int = 2,
         min_tracking_confidence=min_tracking_confidence,
         running_mode=running_mode,
     )
+
+
+def mediapipe_version() -> str:
+    """Version de MediaPipe instalada, para registrarla junto a las features.
+
+    FEATURE_VERSION versiona el ESQUEMA del vector (este modulo), no quien
+    produce los landmarks. Un salto de version de MediaPipe puede cambiar los
+    valores dejando el esquema intacto, asi que la provenencia se guarda
+    aparte: ver build_meta() en ml/lsa64/cache.py.
+    """
+    try:
+        import mediapipe
+
+        return str(mediapipe.__version__)
+    except Exception:
+        return "desconocida"
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,46 @@
+{
+  "protocolo": "cuadros de LSA64 enviados por WebSocket a la tasa del cliente",
+  "ancho_px": 480,
+  "calidad_jpeg": 70,
+  "video": ".lsa64_cache/extracted/all/001_001_001.mp4",
+  "escenarios": {
+    "Servidor local (mismo equipo, sin tunel)": {
+      "url": "ws://127.0.0.1:8001/ws/translate",
+      "n_cuadros": 40,
+      "fps_envio": 15.0,
+      "latencia_total_ms": {
+        "media": 24.3,
+        "p95": 30.0
+      },
+      "computo_servidor_ms": {
+        "media": 21.7,
+        "p95": 27.6
+      },
+      "red_ms": {
+        "media": 2.6,
+        "p95": 3.0
+      },
+      "cuadros_con_mano": 35,
+      "respuestas_validas": 14
+    },
+    "Desplegado (por el tunel TLS)": {
+      "url": "wss://freeing-harmless-senator.ngrok-free.dev/ws/translate",
+      "n_cuadros": 40,
+      "fps_envio": 15.0,
+      "latencia_total_ms": {
+        "media": 117.3,
+        "p95": 123.8
+      },
+      "computo_servidor_ms": {
+        "media": 21.1,
+        "p95": 27.9
+      },
+      "red_ms": {
+        "media": 96.2,
+        "p95": 96.7
+      },
+      "cuadros_con_mano": 35,
+      "respuestas_validas": 14
+    }
+  }
+}

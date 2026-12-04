@@ -16,7 +16,14 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
-from common.features import feature_vector_length_de, feature_version_de
+from common.features import (
+    DEFAULT_DETECTION_CONFIDENCE,
+    EXTRACTION_RUNNING_MODE,
+    RUNNING_MODES,
+    feature_vector_length_de,
+    feature_version_de,
+    mediapipe_version,
+)
 from lsa64.cache import FeatureCache, build_meta, save_cache
 from lsa64.config import (
     DEFAULT_FRAME_STEP,
@@ -55,22 +62,17 @@ def parse_args() -> argparse.Namespace:
              "La ubicacion de la mano es un parametro fonologico que v1 descarta.",
     )
     parser.add_argument(
-        "--running-mode",
-        type=str,
-        choices=("image", "video"),
-        default="image",
-        help="modo del HandLandmarker: 'image' detecta la palma de cero en cada "
-             "cuadro (el modo con el que se extrajo el cache del modelo servido) "
-             "y 'video' sigue la mano entre cuadros, lo que deberia mejorar la "
-             "retencion a costa de ~1 s por video",
+        "--detection-confidence",
+        type=float,
+        default=DEFAULT_DETECTION_CONFIDENCE,
+        help=f"min_hand_detection_confidence de MediaPipe (default {DEFAULT_DETECTION_CONFIDENCE})",
     )
     parser.add_argument(
-        "--min-detection-confidence",
-        type=float,
-        default=0.6,
-        help="umbral de deteccion de la palma (0.6 es el del cache del modelo "
-             "servido; bajarlo recupera secuencias que hoy se descartan por "
-             "tener menos de --min-seq-len cuadros con mano)",
+        "--running-mode",
+        choices=RUNNING_MODES,
+        default=EXTRACTION_RUNNING_MODE,
+        help="IMAGE detecta cada frame aislado; VIDEO mantiene un tracker entre "
+             "frames y recupera manos que la deteccion pura pierde",
     )
     parser.add_argument(
         "--workers",
@@ -120,7 +122,8 @@ def main() -> None:
     print(f"Sujetos : {len(sujetos)} -> {sujetos}")
     print(f"Workers : {workers}")
     print(f"Espejado: {ESPEJADO_CANONICO} (contrato ESPEJADO_CANONICO de common/features.py)")
-    print(f"Detector: modo {args.running_mode}, umbral de deteccion {args.min_detection_confidence}")
+    print(f"Detector: modo {args.running_mode}, confianza {args.detection_confidence}, "
+          f"MediaPipe {mediapipe_version()}")
     print("Frames  : se guarda la secuencia completa; los sin mano se filtran al entrenar")
     if not sujetos:
         print("[!] Ningun video tiene sujeto identificable: el split no va a poder")
@@ -135,8 +138,8 @@ def main() -> None:
         min_seq_len=args.min_seq_len,
         keep_empty_frames=True,  # siempre completo; el filtro es del entrenamiento
         incluir_posicion=args.con_posicion,
+        detection_confidence=args.detection_confidence,
         running_mode=args.running_mode,
-        min_detection_confidence=args.min_detection_confidence,
         workers=workers,
     )
     elapsed = time.perf_counter() - start
@@ -159,8 +162,9 @@ def main() -> None:
             max_frames=args.max_frames,
             keep_empty_frames=True,
             espejado=ESPEJADO_CANONICO,
+            min_hand_detection_confidence=args.detection_confidence,
             running_mode=args.running_mode,
-            min_detection_confidence=args.min_detection_confidence,
+            mediapipe_version=mediapipe_version(),
             min_seq_len=args.min_seq_len,
             dataset_dir=str(dataset_root),
             n_videos_encontrados=len(samples),

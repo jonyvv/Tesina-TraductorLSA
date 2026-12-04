@@ -165,7 +165,7 @@ Tabla: Efecto de la regularización (dropout 0,4 y descarte de cuadros 0,30) por
 
 La mejora es de 1,9 puntos y, a diferencia del experimento de la grilla temporal (sección 14.6.1), **no se consigue nivelando hacia abajo**: el mínimo sube de 63,1 % a 66,7 %, el máximo de 89,5 % a 91,8 % y el desvío baja de 8,9 a 7,9. Las dos personas más difíciles, S03 y S08, mejoran 3,5 y 4,2 puntos, que era el objetivo declarado al elegir estas técnicas.
 
-Con el mismo par de pruebas pareadas que en la sección 14.7.1: Wilcoxon sobre las diez personas da p = 0,13 —con diez observaciones y seis mejoras contra tres empeoramientos, no alcanza—, y McNemar sobre las 2862 predicciones da **p = 0,004**: de las 346 secuencias en que las dos configuraciones difieren, la regularizada acierta 200 y la de referencia 146. La evidencia a nivel de muestra es más fuerte que la de la línea base no neuronal (p = 0,04), y en la dirección esperada.
+Con el mismo par de pruebas pareadas que en la sección 14.7.1: Wilcoxon sobre las diez personas da p = 0,13 —con diez observaciones y seis mejoras contra tres empeoramientos, no alcanza—, y McNemar sobre las 2862 predicciones da **p = 0,004**: de las 346 secuencias en que las dos configuraciones difieren, la regularizada acierta 200 y la de referencia 146. La evidencia a nivel de muestra es sólida y está en la dirección esperada, aunque es menos contundente que la de la comparación con la línea base no neuronal (p < 0,001, sección 14.7.1).
 
 La interpretación es coherente con el diagnóstico de la sección 14.3: el modelo sobreajustaba, y las dos técnicas atacan eso. El descarte aleatorio de cuadros, además, simula durante el entrenamiento exactamente la situación que el sistema sufre en la práctica —una persona cuyas manos se detectan mal (sección 14.5)—, lo que explica que las mayores ganancias caigan en las personas con peor retención.
 
@@ -237,11 +237,11 @@ Ninguna de las dos es significativa, y las dos apuntan en la dirección **contra
 
 La conclusión es que las diez señas citadas más arriba son los extremos de una distribución ruidosa, y que la narrativa de "trayectoria contra configuración" se construyó sobre ellas después de verlas. La pequeña ventaja de la BiLSTM existe, pero **no se explica por cuánto se mueve la seña**, y con los datos disponibles queda sin explicar.
 
-Vale aclarar una limitación de la medición: el recorrido está en coordenadas del encuadre y no del cuerpo, y proviene de un caché distinto (v2) del que entrenó a los modelos (v1). Sobre el mismo dataset y las mismas clases alcanza para ordenar las señas de menos a más movimiento, que es lo que la correlación necesita, pero no es una medida fonológica de movimiento. El análisis se reproduce con `python ml/analizar_movimiento.py` y el reporte queda en `ml/reports/movimiento_por_clase.json`.
+Vale aclarar una limitación de la medición: el recorrido está en coordenadas del encuadre y no del cuerpo, y proviene de un caché distinto (v2) del que entrenó a los modelos (v1). Sobre el mismo dataset y las mismas clases alcanza para ordenar las señas de menos a más movimiento, que es lo que la correlación necesita, pero no es una medida fonológica de movimiento. El análisis se reproduce con `python ml/analizar_movimiento.py --comparacion ml/reports/comparacion_definitiva_rf.json` y el reporte queda en `ml/reports/movimiento_definitiva_rf.json`.
 
 La consecuencia práctica es que **el margen de mejora no está en hacer la red más grande**. Si una representación que ignora el tiempo llega a 78,2 %, el techo de este enfoque lo pone la calidad de las características —la detección de las manos (sección 14.5) y la ubicación descartada por la normalización (sección 9.6)—, no la capacidad del clasificador.
 
-El experimento se reproduce con `python ml/baseline_rf.py` y la comparación con `python ml/comparar_modelos.py`; los reportes quedan en `ml/reports/baseline_rf_loso.json` y `ml/reports/comparacion_bilstm_rf.json`.
+El experimento se reproduce con `python ml/baseline_rf.py` y la comparación con `python ml/comparar_modelos.py`; los reportes quedan en `ml/reports/baseline_rf_loso.json` y `ml/reports/comparacion_definitiva_rf.json`.
 
 ## 14.8 Desempeño en tiempo real
 
@@ -264,8 +264,8 @@ El escenario desplegado se midió contra el servicio publicado (sección 13.4.2)
 
 La exactitud del LOSO mide la capacidad del modelo para clasificar una seña completa, recortada de antemano, grabada en condiciones de laboratorio. El uso en la aplicación difiere de esa situación en tres aspectos, que constituyen la principal limitación conocida del sistema:
 
-1. **Frecuencia de muestreo.** El modelo se entrenó con secuencias a 30 cuadros por segundo (sección 9.2). El cliente envía, por defecto, 8 cuadros por segundo. Una seña de un segundo ocupa 30 cuadros en el entrenamiento y 8 en la aplicación: el modelo la ve "acelerada" casi cuatro veces.
-2. **Segmentación.** En el entrenamiento, cada secuencia es exactamente una seña, de principio a fin. En la aplicación no se sabe dónde empieza y termina una seña: la sesión clasifica, por omisión, una ventana deslizante de los últimos 8 cuadros con manos detectadas (sección 11.5), que puede contener el final de una seña, el comienzo de otra o una transición.
+1. **Frecuencia de muestreo.** El modelo se entrenó con secuencias a 30 cuadros por segundo (sección 9.2). El cliente envía, por defecto, 15 cuadros por segundo. Una seña de un segundo ocupa 30 cuadros en el entrenamiento y 15 en la aplicación: el modelo la ve "acelerada" al doble.
+2. **Segmentación.** En el entrenamiento, cada secuencia es exactamente una seña, de principio a fin. En la aplicación no se sabe dónde empieza y termina una seña: la sesión clasifica una ventana deslizante de los últimos 15 cuadros con manos detectadas (sección 11.5), que puede contener el final de una seña, el comienzo de otra o una transición.
 3. **Condiciones de captura.** LSA64 se grabó con fondo blanco, ropa negra, guantes de color e iluminación controlada. Una cámara web doméstica captura escenas más variadas.
 
 Ninguno de estos aspectos se refleja en la cifra del LOSO, y es esperable que el desempeño percibido en la aplicación sea menor. Para reducir esta brecha se prevén dos acciones: (a) alinear la frecuencia, enviando a 15 cuadros por segundo o volviendo a entrenar con un muestreo equivalente al del cliente; y (b) reemplazar la ventana fija por una segmentación según la presencia de las manos, que acumule la seña completa y la clasifique al bajar las manos.

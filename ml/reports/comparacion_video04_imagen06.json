@@ -1,0 +1,78 @@
+{
+  "modelo_a": "video04",
+  "modelo_b": "imagen06",
+  "media_a": 0.8804293446138033,
+  "media_b": 0.8100971140074898,
+  "desvio_a": 0.04798120349765471,
+  "desvio_b": 0.06132382760209481,
+  "diferencia_media": 0.07033223060631344,
+  "por_sujeto": {
+    "sujeto_01": {
+      "video04": 0.8641,
+      "imagen06": 0.8566,
+      "diferencia": 0.0074
+    },
+    "sujeto_02": {
+      "video04": 0.9211,
+      "imagen06": 0.8235,
+      "diferencia": 0.0976
+    },
+    "sujeto_03": {
+      "video04": 0.7956,
+      "imagen06": 0.7128,
+      "diferencia": 0.0828
+    },
+    "sujeto_04": {
+      "video04": 0.9187,
+      "imagen06": 0.8148,
+      "diferencia": 0.1039
+    },
+    "sujeto_05": {
+      "video04": 0.9381,
+      "imagen06": 0.8594,
+      "diferencia": 0.0788
+    },
+    "sujeto_06": {
+      "video04": 0.8471,
+      "imagen06": 0.7838,
+      "diferencia": 0.0633
+    },
+    "sujeto_07": {
+      "video04": 0.8924,
+      "imagen06": 0.8947,
+      "diferencia": -0.0023
+    },
+    "sujeto_08": {
+      "video04": 0.8267,
+      "imagen06": 0.705,
+      "diferencia": 0.1217
+    },
+    "sujeto_09": {
+      "video04": 0.9308,
+      "imagen06": 0.8355,
+      "diferencia": 0.0953
+    },
+    "sujeto_10": {
+      "video04": 0.8696,
+      "imagen06": 0.8148,
+      "diferencia": 0.0548
+    }
+  },
+  "sujetos_gana_a": 9,
+  "sujetos_gana_b": 1,
+  "diferencia_media_pareada": 0.07033223060631348,
+  "diferencia_desvio_pareada": 0.04067260181827735,
+  "wilcoxon": {
+    "estadistico": 1.0,
+    "p_valor": 0.00390625,
+    "n": 10
+  },
+  "mcnemar": null,
+  "clases_donde_gana_a": {},
+  "clases_donde_gana_b": {},
+  "n_clases_gana_a": 0,
+  "n_clases_gana_b": 0,
+  "n_clases_empate": 0,
+  "reporte_a": "ml\\reports\\loso_video_conf04.json",
+  "reporte_b": "ml\\reports\\loso_ref_gpu.json"
+}

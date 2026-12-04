@@ -257,9 +257,12 @@ def sequence_from_video(
         print(f"[!] No se pudo abrir el video: {video_path}")
         return None
 
-    # Momento de cada cuadro dentro del video, que el modo VIDEO del detector
-    # necesita para seguir la mano de uno al siguiente. En modo IMAGE se ignora.
-    fps = cap.get(cv2.CAP_PROP_FPS) or 0.0
+    # El timestamp solo lo usa el modo VIDEO, pero calcularlo es gratis. Si el
+    # contenedor no declara fps (algunos devuelven 0), 30 es una base sana: lo
+    # unico que MediaPipe exige es que crezca de forma monotona.
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    if not fps or fps != fps or fps <= 0:
+        fps = 30.0
 
     frames: list[np.ndarray] = []
     frame_index = 0
@@ -282,9 +285,9 @@ def sequence_from_video(
             if ESPEJADO_CANONICO:
                 frame = cv2.flip(frame, 1)
 
-            timestamp_ms = int(frame_index * 1000 / fps) if fps > 0 else None
+            timestamp_ms = int(frame_index / fps * 1000)
             result = build_feature_vector(
-                detector.process(frame, timestamp_ms), incluir_posicion
+                detector.process(frame, timestamp_ms=timestamp_ms), incluir_posicion
             )
             if keep_empty_frames or result.any_hand_present():
                 frames.append(result.vector.astype(np.float32))
@@ -298,4 +301,5 @@ def sequence_from_video(
     if not frames:
         return None
     return np.stack(frames, axis=0)
+
 

@@ -13,9 +13,11 @@
 FROM python:3.12-slim
 
 # - libglib2.0-0: la requiere MediaPipe en tiempo de ejecución.
-# - libegl1 y libgles2: libmediapipe.so enlaza libEGL.so.1 y libGLESv2.so.2
-#   aunque infiera en CPU; sin ellas el backend no arranca.
-# - No hace falta libGL: se usa `opencv-python-headless`, que no abre ventanas.
+# - libegl1 y libgles2: las carga libmediapipe.so, la biblioteca nativa que
+#   MediaPipe usa para el hand_landmarker. Son EGL y OpenGL ES, no el libGL
+#   de escritorio; sin ellas el backend muere al arrancar (OSError al dlopen).
+# - No hacen falta las bibliotecas de X11: más abajo se fuerza una única
+#   variante headless de OpenCV (ver el RUN de pip).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libglib2.0-0 libegl1 libgles2 \
     && rm -rf /var/lib/apt/lists/*
@@ -31,7 +33,7 @@ WORKDIR /app
 # (que es lo más lento de todo el proceso).
 #
 # PyTorch se instala ANTES y desde el índice de ruedas CPU: la versión por
-# defecto de PyPI arrastra las bibliotecas de CUDA (~2,5 GB) que el contenedor
+# defecto de PyPI arrastra las bibliotecas de CUDA (~4,9 GB medidos) que el contenedor
 # nunca usa, porque la BiLSTM infiere de a una ventana por vez en CPU en pocos
 # milisegundos. Con torch ya instalado, el `torch==2.12.1` de requirements.txt
 # queda satisfecho por la 2.12.1+cpu y pip no baja la versión con CUDA.
@@ -42,6 +44,14 @@ WORKDIR /app
 # arrancaba. Se desinstala y se reinstala la headless, que tiene todo lo que
 # usan backend/ y common/ (imdecode, cvtColor, flip, line, circle).
 COPY backend/requirements.txt ./backend/requirements.txt
+# MediaPipe declara `opencv-contrib-python` (con GUI) y pip la instala por
+# encima del headless que pide requirements.txt: las dos proveen el mismo
+# módulo `cv2` y la que queda en disco necesita libxcb, que esta imagen no
+# trae -> `import cv2` falla y el backend no arranca. Desinstalar contrib y
+# nada más tampoco alcanza, porque al desinstalarla se lleva archivos
+# compartidos de `cv2/`: por eso la headless se reinstala a la fuerza y sin
+# dependencias, en la misma versión exacta que backend/requirements.txt y que
+# la integración continua (.github/workflows/pruebas.yml).
 RUN pip install --no-cache-dir torch==2.12.1 --index-url https://download.pytorch.org/whl/cpu \
     && pip install --no-cache-dir -r backend/requirements.txt \
     && pip uninstall -y opencv-contrib-python \

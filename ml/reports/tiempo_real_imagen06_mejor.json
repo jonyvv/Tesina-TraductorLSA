@@ -1,0 +1,82 @@
+{
+  "protocolo": "stream simulado sobre el cache (submuestreo + ventana deslizante + suavizado)",
+  "modelo": "backend\\models\\modelo_lsa64_lstm.imagen06.pt",
+  "cache": ".lsa64_cache\\features_lsa64.npz",
+  "cache_meta": {
+    "cache_format_version": 1,
+    "feature_version": "v1",
+    "feature_vector_length": 138,
+    "frame_step": 2,
+    "max_frames": 120,
+    "keep_empty_frames": true,
+    "espejado": true,
+    "min_seq_len": 8,
+    "dataset_dir": ".lsa64_cache\\extracted\\all",
+    "n_videos_encontrados": 3200,
+    "n_descartados": 338,
+    "extraccion_segundos": 2838.4
+  },
+  "sujetos": [
+    "sujeto_01",
+    "sujeto_02"
+  ],
+  "n_secuencias": 592,
+  "umbral": 0.6,
+  "tolerancia_ms": 333.34,
+  "voto_vacio": "repetir",
+  "referencia_sena_completa": 0.839527027027027,
+  "duracion_segundos": 7.8,
+  "condiciones": [
+    {
+      "fps": 15.0,
+      "ventana_frames": 8,
+      "span_s": 0.533,
+      "tam_buffer": 3,
+      "tolerancia_ms": 333.34,
+      "tolerancia_frames": 5,
+      "voto_vacio": "repetir",
+      "corridas": 1184,
+      "ventanas_evaluadas": 19494,
+      "acc_por_ventana": 0.5605827434082282,
+      "tasa_con_salida": 0.8834459459459459,
+      "acc_final_global": 0.5557432432432432,
+      "acc_final_sobre_emitidas": 0.6290630975143403,
+      "acc_modal_global": 0.6114864864864865,
+      "sin_ventana_completa": 0.056587837837837836
+    },
+    {
+      "fps": 15.0,
+      "ventana_frames": 8,
+      "span_s": 0.533,
+      "tam_buffer": 5,
+      "tolerancia_ms": 333.34,
+      "tolerancia_frames": 5,
+      "voto_vacio": "repetir",
+      "corridas": 1184,
+      "ventanas_evaluadas": 19494,
+      "acc_por_ventana": 0.5605827434082282,
+      "tasa_con_salida": 0.8538851351351351,
+      "acc_final_global": 0.5532094594594594,
+      "acc_final_sobre_emitidas": 0.6478733926805144,
+      "acc_modal_global": 0.5945945945945946,
+      "sin_ventana_completa": 0.056587837837837836
+    },
+    {
+      "fps": 15.0,
+      "ventana_frames": 8,
+      "span_s": 0.533,
+      "tam_buffer": 10,
+      "tolerancia_ms": 333.34,
+      "tolerancia_frames": 5,
+      "voto_vacio": "repetir",
+      "corridas": 1184,
+      "ventanas_evaluadas": 19494,
+      "acc_por_ventana": 0.5605827434082282,
+      "tasa_con_salida": 0.706081081081081,
+      "acc_final_global": 0.4814189189189189,
+      "acc_final_sobre_emitidas": 0.6818181818181818,
+      "acc_modal_global": 0.49324324324324326,
+      "sin_ventana_completa": 0.056587837837837836
+    }
+  ]
+}

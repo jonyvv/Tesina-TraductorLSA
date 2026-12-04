@@ -37,6 +37,9 @@ lsa-traductor/
 │   ├── clip.py                     # formato de clip (cuadros tal como van por el cable)
 │   ├── grabar_clip.py              # graba un clip de la cámara o de un video
 │   ├── medir_tiempo_real.py        # latencia y modos de segmentación, sobre un clip
+│   ├── evaluar_tiempo_real.py      # el modelo con ventana deslizante, como en la app
+│   ├── medir_deteccion.py          # tasa de detección de MediaPipe (umbral y modo)
+│   ├── medir_costo_frame.py        # costo por frame del backend y fps sostenibles
 │   ├── lsa64/                      # implementación de LSA64 (cache, folds, fit)
 │   ├── tests/                      # tests de splits, cache y entrenamiento
 │   ├── reports/                    # matrices de confusión y reportes .json
@@ -437,8 +440,100 @@ permitirlo no debilita la protección contra otros sitios, y es lo que mandan lo
 que no son navegadores. Contra un script, ni CORS ni esto sirven —quien controla el
 cliente controla el header—; para eso haría falta autenticación.
 
-La imagen instala PyTorch desde el índice de ruedas CPU: la versión por defecto
-trae ~2,5 GB de CUDA que el contenedor no usa.
+La imagen instala PyTorch desde el índice de ruedas CPU. Medido sobre esta misma
+imagen: con la distribución que PyPI entrega por defecto pesa 10,2 GB y la capa de
+dependencias de Python concentra 6,64 GB, de los que la mayor parte son trece
+paquetes `nvidia-*` y `triton` que el contenedor nunca ejecuta; con la rueda sólo
+para CPU queda en 2,76 GB y esa capa en 1,75 GB. Los tamaños son los que informa
+`docker images`, o sea descomprimidos: es lo que ocupa en disco y lo que hay que
+desempaquetar en el arranque en frío. Comprimidos, que es lo que viaja en el
+push/pull del deploy, son 3,41 GB y 638 MB.
+
+## Despliegue público (Vercel + ngrok)
+
+Es la arquitectura del despliegue, elegida para cumplir el requisito de costo sin pagar
+hosting del backend: Vercel sirve el frontend estático (gratis) y un túnel de ngrok expone
+el contenedor, que corre en una máquina propia.
+
+```
+navegador  ->  https://<proyecto>.vercel.app          (frontend estático)
+     WSS   ->  https://<algo>.ngrok-free.dev  ->  localhost:8001  (contenedor)
+```
+
+Esta es la topología del despliegue, no un apaño para la demo: el requisito de costo se
+cumple separando las dos mitades, interfaz estática en Vercel e inferencia por el túnel.
+El Dockerfile igual sirve API, WebSocket y frontend en un solo servicio, y ese modo es el
+del desarrollo local, donde el navegador nunca hace pedidos cross-origin.
+
+Lo que sí hay que tener en cuenta al medir: cada frame hace el desvío por los servidores
+de ngrok, unos 96 ms de ida y vuelta, así que las cifras del panel son las del sistema
+publicado y no las del cómputo. Para separar las dos cosas está
+`ml/medir_latencia_despliegue.py`, que usa el `ms_servidor` que devuelve el backend.
+
+### 1. Frontend en Vercel
+
+El orden importa: el backend necesita el dominio de Vercel para `LSA_CORS_ORIGINS`,
+y ese dominio no se conoce hasta el primer deploy.
+
+```bash
+npm i -g vercel
+```
+
+```bash
+vercel login
+```
+
+```bash
+vercel deploy --cwd frontend --prod --yes
+```
+
+El deploy imprime la URL de producción. Hay que desplegar `frontend/` y no la raíz del
+repo: son cuatro archivos estáticos sin build, y apuntando a la raíz Vercel intenta
+detectar un framework que no existe. El CLI deja un `frontend/.vercel/` y un
+`frontend/.env.local` con un token (ambos quedan ignorados por git y fuera del deploy).
+
+### 2. Backend en un contenedor
+
+```bash
+docker run --rm -p 8001:8000 -e LSA_CORS_ORIGINS=https://<proyecto>.vercel.app --name lsa-demo traductor-lsa
+```
+
+`LSA_CORS_ORIGINS` no es opcional acá: sin el dominio exacto de Vercel, el WebSocket
+cierra con 1008 antes del `accept` (ver la sección de Docker). Se usa el puerto 8001 del
+host para no chocar con un `uvicorn` de desarrollo en el 8000.
+
+### 3. Túnel
+
+```bash
+ngrok http 8001
+```
+
+La pantalla de ngrok muestra una línea `Forwarding` con la URL pública. También queda en
+`http://127.0.0.1:4040/api/tunnels` si hace falta leerla desde un script.
+
+### 4. Abrir el frontend apuntado al túnel
+
+```
+https://<proyecto>.vercel.app/?backend=https://<algo>.ngrok-free.dev
+```
+
+La cuenta tiene reservado un dominio estático de ngrok, así que la URL del túnel **no**
+cambia al reiniciarlo y vive cableada en `frontend/config.js`. El frontend acepta igual
+`?backend=` y lo guarda en `localStorage` (`resolverBackend()` en `frontend/app.js`),
+que es lo que permite apuntar la interfaz publicada a otro backend —otro túnel, o uno
+local— sin volver a desplegarla.
+El frontend manda además el header `ngrok-skip-browser-warning`, porque sin él la
+pantalla de advertencia de ngrok devuelve HTML donde el `fetch` espera JSON. Ese header
+no se puede mandar al abrir un WebSocket —la API del navegador no lo permite—, pero en
+la práctica ngrok no interpone la advertencia en el handshake.
+
+### Si Docker Desktop no arranca
+
+Un cierre sucio deja sockets huérfanos que el propio Docker no puede borrar (error 1920,
+`El sistema no tiene acceso al archivo`), y el arranque falla al inicializar el *Inference
+manager* o el *Secrets Engine*. Se destraba cerrando Docker Desktop, renombrando
+`%LOCALAPPDATA%\Docker\run` (renombrar el directorio no requiere abrir los archivos de
+adentro, que es lo que falla) y volviendo a abrirlo. Docker recrea la carpeta limpia.
 
 ## Tests
 
@@ -483,7 +578,7 @@ y nadie se enteró de que el backend no se probaba de punta a punta.
 - [x] **Documento de la tesina** (`docs/tesina/`): 119 páginas en Markdown por capítulo, con figuras generadas desde los reportes y build a Word/PDF. Ver `docs/tesina/PLAN.md` para las tareas y decisiones abiertas.
 - [ ] **Promover el resultado principal a 81,7 %** en la tesina y el anteproyecto, si la configuración regularizada queda como definitiva (sección 14.6.3).
 - [ ] **Dataset propio real.** Sigue pendiente para las señas estáticas: hace falta capturar cada seña en **al menos 2 sesiones distintas** (idealmente con más de un sujeto). Con una sola sesión por seña, el split agrupado deja clases enteras fuera del entrenamiento y las métricas no significan nada — `ml/train.py` ahora lo detecta y aborta con un mensaje explicando el problema.
-- [ ] **Cerrar la brecha con el tiempo real**: el modelo se entrenó con señas completas a 30 fps y en la app recibe ventanas de 8 frames a 8 fps. Ningún número del LOSO dice cómo anda en vivo.
+- [ ] **Cerrar la brecha con el tiempo real**: el modelo se entrenó con señas completas a 30 fps y en la app recibe ventanas deslizantes. Medida y reducida el 28/11/2026 —de 12,0 % a 68,4 % punta a punta, pasando a ventana de 15 cuadros a 15 fps con buffer 3 (`ml/reports/tiempo_real_video04_*.json`)—, pero sigue abierta: falta medirla con personas que no estén en LSA64.
 - [ ] **Recuperar secuencias descartadas**: MediaPipe no detecta manos en el 24–42 % de los frames según la persona, y esa retención es lo que más explica la variación entre sujetos (r = 0,68). Probar `min_hand_detection_confidence` más bajo y `RunningMode.VIDEO`.
 - [ ] Deploy efectivo en Render/Railway/GCP (la imagen está lista y CORS ya es configurable; falta publicarla).
 - [ ] Validación de usabilidad con usuarios reales de LSA.

@@ -123,11 +123,21 @@ class ResultadoFrame:
     manos_detectadas: int = 0
 
 
+# Condicion de operacion. No son numeros de gusto: salen de la grilla de
+# ml/reports/tiempo_real_video04_*.json sobre el modelo servido. Con la ventana
+# de 8 y buffer 10 anteriores, el sistema reconocia 28,8% de las senas punta a
+# punta; con ventana de 15 (1 s a 15 cps) y buffer 3, 68,4%. El cliente tiene
+# que mandar a 15 cps para que la ventana represente un segundo.
+VENTANA_INFERENCIA = 15
+TAM_BUFFER_SUAVIZADO = 3
+
+
 class TraductorService:
     """Sin estado por cliente: se puede compartir entre todas las conexiones."""
 
     def __init__(self, preprocesador: Preprocesador, modelo: ModeloLSE,
-                 tam_buffer_suavizado: int = 10,
+                 tam_buffer_suavizado: int = TAM_BUFFER_SUAVIZADO,
+                 ventana_inferencia: int = VENTANA_INFERENCIA,
                  modo: str = MODO_VENTANA,
                  cuadros_para_cerrar: int = CUADROS_SIN_MANOS_PARA_CERRAR,
                  max_cuadros_sena: int = MAX_CUADROS_POR_SENA,
@@ -135,6 +145,15 @@ class TraductorService:
         self.preprocesador = preprocesador
         self.modelo = modelo
         self.tam_buffer_suavizado = tam_buffer_suavizado
+        # La ventana que pide el checkpoint (su min_seq_len) es un piso, no la
+        # ventana a usar: es el largo minimo con que se entreno. Se respeta ese
+        # piso y por encima manda la configuracion medida. Con un modelo
+        # estatico `ventana_inferencia` del modelo es 1 y la ventana no se usa,
+        # asi que no se toca.
+        if modelo.requiere_secuencia:
+            self.ventana_inferencia = max(modelo.ventana_inferencia, ventana_inferencia)
+        else:
+            self.ventana_inferencia = modelo.ventana_inferencia
         self.modo = modo_valido(modo)
         self.cuadros_para_cerrar = max(1, int(cuadros_para_cerrar))
         self.max_cuadros_sena = max(1, int(max_cuadros_sena))
@@ -217,7 +236,7 @@ class TraductorService:
 class SesionTraduccion:
     """Estado de UNA conexión WebSocket: buffer de suavizado + ventana + historial."""
 
-    def __init__(self, servicio: TraductorService, tam_buffer: int = 10,
+    def __init__(self, servicio: TraductorService, tam_buffer: int = TAM_BUFFER_SUAVIZADO,
                  modo: str = MODO_VENTANA,
                  cuadros_para_cerrar: int = CUADROS_SIN_MANOS_PARA_CERRAR,
                  sostener_resultado_s: float = SOSTENER_RESULTADO_S,
@@ -245,7 +264,7 @@ class SesionTraduccion:
         self._buffer: deque[tuple[str | None, float]] = deque(maxlen=tam_buffer)
         # Ventana de features para los modelos dinámicos. Con un modelo estático
         # `ventana_inferencia` es 1 y la ventana no se usa.
-        self._secuencia: deque = deque(maxlen=max(1, servicio.modelo.ventana_inferencia))
+        self._secuencia: deque = deque(maxlen=max(1, servicio.ventana_inferencia))
         self._historial: list[Prediccion] = []
 
     def traducir(self, datos: bytes) -> dict:

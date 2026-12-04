@@ -24,7 +24,14 @@ from fastapi.staticfiles import StaticFiles
 
 from .modelo_lse import ModeloLSE
 from .preprocesador import Preprocesador
-from .traductor_service import MODO_SENAS, MODO_VENTANA, TraductorService, modo_valido
+from .traductor_service import (
+    MODO_SENAS,
+    MODO_VENTANA,
+    TAM_BUFFER_SUAVIZADO,
+    VENTANA_INFERENCIA,
+    TraductorService,
+    modo_valido,
+)
 from .websocket_handler import WebSocketHandler
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
@@ -47,6 +54,11 @@ RUTA_MODELO = Path(
     or (_MODELO_LSTM if _MODELO_LSTM.exists() else MODELS_DIR / "modelo_lse.joblib")
 )
 UMBRAL_CONFIANZA = 0.6
+# Ventana de inferencia y buffer de suavizado: los valores medidos viven en
+# backend/app/traductor_service.py, y estas variables permiten moverlos sin
+# tocar codigo (mismo criterio que LSA_MODEL_PATH).
+VENTANA_INFERENCIA_EFECTIVA = int(os.getenv("LSA_VENTANA_INFERENCIA") or VENTANA_INFERENCIA)
+BUFFER_SUAVIZADO_EFECTIVO = int(os.getenv("LSA_BUFFER_SUAVIZADO") or TAM_BUFFER_SUAVIZADO)
 
 
 def modo_segmentacion_del_entorno() -> str:
@@ -154,8 +166,14 @@ def inicializar() -> None:
         )
 
     if preprocesador is not None:
-        traductor_service = TraductorService(preprocesador=preprocesador, modelo=modelo,
-                                            modo=MODO_SEGMENTACION, remuestreo=REMUESTREO)
+        traductor_service = TraductorService(
+            preprocesador=preprocesador,
+            modelo=modelo,
+            tam_buffer_suavizado=BUFFER_SUAVIZADO_EFECTIVO,
+            ventana_inferencia=VENTANA_INFERENCIA_EFECTIVA,
+            modo=MODO_SEGMENTACION,
+            remuestreo=REMUESTREO,
+        )
         ws_handler = WebSocketHandler(servicio=traductor_service)
 
 
@@ -205,7 +223,11 @@ def model_info() -> dict:
         # predecir hasta juntar `ventana_inferencia` frames CON mano detectada.
         # El cliente lo necesita para no interpretar ese arranque como un error.
         "requiere_secuencia": modelo.requiere_secuencia,
-        "ventana_inferencia": modelo.ventana_inferencia,
+        # La efectiva es la del servicio, no la del checkpoint: el checkpoint
+        # solo fija el piso (ver TraductorService.__init__).
+        "ventana_inferencia": (traductor_service.ventana_inferencia
+                               if traductor_service is not None
+                               else modelo.ventana_inferencia),
         # Cómo se decide qué tramo de video se clasifica (ver los modos en
         # traductor_service.py). El cliente lo muestra y puede pedir el otro con
         # `?modo=` al abrir el WebSocket.

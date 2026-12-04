@@ -17,6 +17,10 @@ sys.path.insert(0, str(REPO_ROOT / "ml"))
 
 import numpy as np
 
+from common.features import (  # noqa: E402
+    DEFAULT_DETECTION_CONFIDENCE,
+    EXTRACTION_RUNNING_MODE,
+)
 from lsa64.cache import FeatureCache, build_meta, save_cache
 from lsa64.config import LSA64TrainingConfig
 from lsa64.data import VideoSample, train_val_test_split
@@ -43,6 +47,8 @@ def _cache_sintetico(n_clases=8, n_sujetos=6, n_reps=3, seed=0) -> FeatureCache:
         meta=build_meta(
             feature_version="v1", feature_vector_length=138,
             frame_step=2, max_frames=120, keep_empty_frames=False,
+            min_hand_detection_confidence=DEFAULT_DETECTION_CONFIDENCE,
+            running_mode=EXTRACTION_RUNNING_MODE,
         ),
     )
 
@@ -109,6 +115,8 @@ def _cache_con_huecos(tmp: str) -> Path:
         meta=build_meta(
             feature_version="v1", feature_vector_length=138,
             frame_step=2, max_frames=120, keep_empty_frames=True, min_seq_len=1,
+            min_hand_detection_confidence=DEFAULT_DETECTION_CONFIDENCE,
+            running_mode=EXTRACTION_RUNNING_MODE,
         ),
     )
     path = Path(tmp) / "completo.npz"
@@ -192,6 +200,8 @@ def test_min_seq_len_se_aplica_al_cargar_sin_reextraer():
                 feature_version="v1", feature_vector_length=138,
                 frame_step=2, max_frames=120, keep_empty_frames=False,
                 min_seq_len=1,
+                min_hand_detection_confidence=DEFAULT_DETECTION_CONFIDENCE,
+                running_mode=EXTRACTION_RUNNING_MODE,
             ),
         )
         cache_path = Path(tmp) / "features.npz"

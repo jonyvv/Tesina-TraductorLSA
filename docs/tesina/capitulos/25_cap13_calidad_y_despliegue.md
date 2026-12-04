@@ -4,7 +4,7 @@ Este capítulo describe las pruebas automatizadas del sistema, las consideracion
 
 ## 13.1 Pruebas automatizadas
 
-El proyecto cuenta con **222 pruebas automatizadas** escritas con pytest, organizadas en dos carpetas: `tests/`, para el backend y el módulo compartido, y `ml/tests/`, para el pipeline de datos y entrenamiento de LSA64. Todas se ejecutan sin cámara, sin un modelo entrenado y, salvo las de integración, sin MediaPipe: utilizan **dobles de prueba** —objetos que imitan la interfaz de un componente real con un comportamiento controlado— y datos sintéticos. Esto permite ejecutarlas en cualquier máquina en menos de un minuto. La @tab:pruebas resume su distribución.
+El proyecto cuenta con **225 pruebas automatizadas** escritas con pytest, organizadas en dos carpetas: `tests/`, para el backend y el módulo compartido, y `ml/tests/`, para el pipeline de datos y entrenamiento de LSA64. Todas se ejecutan sin cámara, sin un modelo entrenado y, salvo las de integración, sin MediaPipe: utilizan **dobles de prueba** —objetos que imitan la interfaz de un componente real con un comportamiento controlado— y datos sintéticos. Esto permite ejecutarlas en cualquier máquina en menos de un minuto. La @tab:pruebas resume su distribución.
 
 Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 
@@ -12,7 +12,7 @@ Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 |---|---|---|
 | `tests/test_features.py` | 21 | Invarianza a traslación y escala, posiciones fijas por mano, indicador de presencia, serialización de los puntos para el dibujo |
 | `tests/test_modelo_lse.py` | 14 | Carga de modelos, rechazo de esquemas incompatibles, correspondencia entre columnas y clases |
-| `tests/test_traductor_service.py` | 20 | Suavizado, separación de confianza y estabilidad, aislamiento entre sesiones, ventana temporal |
+| `tests/test_traductor_service.py` | 23 | Suavizado, separación de confianza y estabilidad, aislamiento entre sesiones, ventana temporal |
 | `tests/test_backend_e2e.py` | 12 | Arranque de la aplicación, servicios HTTP, ida y vuelta de un cuadro por WebSocket, conexiones simultáneas, modo de segmentación |
 | `tests/test_cors.py` | 9 | Orígenes permitidos: lectura de la variable de entorno, aceptación y rechazo del encabezado `Origin` en el WebSocket (sección 13.2) |
 | `tests/test_segmentacion_senas.py` | 22 | Modo de seña completa: cierre al bajar las manos, tolerancia a cuadros sin detección, descarte de secuencias cortas, techo de cuadros, alineación de frecuencia |
@@ -26,7 +26,7 @@ Tabla: Distribución de las pruebas automatizadas. {#tab:pruebas}
 | `ml/tests/test_baseline_rf.py` | 7 | Resumen de secuencias de la línea base: largo y orden de los agregados, secuencias de un cuadro, que el resumen descarte el orden temporal |
 | `ml/tests/test_lsa64_cache_detector.py` | 4 | Que un caché extraído con otro modo o umbral de detección se declare incompatible, y que los extraídos antes de que eso fuera configurable sigan sirviendo |
 | `ml/tests/test_medir_tiempo_real.py` | 45 | Arnés de medición en tiempo real: formato del clip, salteo de cuadros, contrapresión y apareo de respuestas (sección 14.8) |
-| **Total** | **222** | |
+| **Total** | **225** | |
 
 ### 13.1.1 Pruebas de regresión
 
@@ -44,7 +44,7 @@ Las pruebas de `test_backend_e2e.py` levantan la aplicación completa con el cli
 
 ### 13.1.3 Ejecución automática
 
-Las pruebas no dependen de que alguien se acuerde de correrlas: un flujo de trabajo de **integración continua** (GitHub Actions; GitHub Inc., s.f.) las ejecuta en cada envío al repositorio y en cada solicitud de incorporación de cambios. Cada ejecución parte de un entorno de Linux limpio, instala las dependencias en las mismas versiones exactas que el entorno de desarrollo, descarga el archivo de pesos de MediaPipe —que no se versiona— y corre las 222 pruebas. La instalación replica dos decisiones del contenedor (sección 13.3), la distribución de PyTorch para CPU y la versión de OpenCV sin interfaz gráfica, para que el entorno donde se prueba no se aparte del que se despliega.
+Las pruebas no dependen de que alguien se acuerde de correrlas: un flujo de trabajo de **integración continua** (GitHub Actions; GitHub Inc., s.f.) las ejecuta en cada envío al repositorio y en cada solicitud de incorporación de cambios. Cada ejecución parte de un entorno de Linux limpio, instala las dependencias en las mismas versiones exactas que el entorno de desarrollo, descarga el archivo de pesos de MediaPipe —que no se versiona— y corre las 225 pruebas. La instalación replica dos decisiones del contenedor (sección 13.3), la distribución de PyTorch para CPU y la versión de OpenCV sin interfaz gráfica, para que el entorno donde se prueba no se aparte del que se despliega.
 
 Una prueba omitida se considera un error: las de integración se omiten solas si falta una dependencia o el archivo de pesos (sección 13.1.2), lo que dejaría la ejecución en verde habiendo probado doce pruebas menos, así que el flujo verifica que ninguna se haya omitido y falla si alguna lo fue. Un segundo trabajo ejecuta los controles del propio documento: que toda referencia de la bibliografía esté citada, que toda cita tenga su entrada, que los términos del glosario aparezcan en negrita y que las referencias cruzadas apunten a secciones existentes.
 
@@ -69,7 +69,9 @@ El sistema se empaqueta en una única imagen de Docker, definida en el `Dockerfi
 - **Dependencias en una capa propia.** El archivo de dependencias se copia e instala antes que el código. Docker reutiliza esa capa mientras las dependencias no cambien, de modo que modificar el código no obliga a reinstalar MediaPipe y PyTorch en cada construcción.
 - **Modelo de MediaPipe descargado durante la construcción.** Si se descargara al arrancar, cada despliegue y cada reinicio del contenedor dependerían de que el servidor de Google sea accesible en ese momento. Descargándolo en la construcción, la imagen queda autocontenida.
 - **Modelo entrenado incluido en la imagen.** El modelo se versiona junto con el código y se copia a la imagen; nunca se entrena en producción.
-- **Puerto configurable.** El contenedor respeta la variable de entorno `PORT` y usa el 8000 en forma local, que es el que se expone a través del túnel.
+- **Versiones fijas.** MediaPipe, OpenCV, NumPy y PyTorch se instalan en las mismas versiones exactas que el entorno de entrenamiento. La primera construcción de la imagen, con versiones mínimas en lugar de exactas, instaló una versión mayor de MediaPipe distinta de la usada para extraer las características: el contenedor no llegó a arrancar, pero si lo hubiera hecho habría roto en silencio el requisito de preprocesamiento idéntico (RNF-08).
+- **Bibliotecas gráficas que MediaPipe enlaza.** Su biblioteca nativa pide EGL y OpenGL ES aunque la inferencia se haga en CPU, de modo que la imagen las incluye. Como MediaPipe declara como dependencia la versión de OpenCV con interfaz gráfica, el `Dockerfile` fuerza la variante sin interfaz después de instalar: las dos proveen el mismo módulo y la que quedaba en disco necesitaba bibliotecas de ventanas que la imagen no tiene.
+- **Puerto configurable.** El contenedor respeta la variable de entorno `PORT` y usa el 8000 en forma local, que es el que se expone a través del túnel (sección 13.4).
 
 ### 13.3.1 Tamaño de la imagen
 

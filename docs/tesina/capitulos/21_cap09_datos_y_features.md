@@ -131,3 +131,4 @@ Durante la revisión del pipeline de LSA64 se detectaron errores que invalidaban
 
 Cada uno de estos errores tiene hoy una prueba automatizada que lo reproduce (sección 13.1).
 
+

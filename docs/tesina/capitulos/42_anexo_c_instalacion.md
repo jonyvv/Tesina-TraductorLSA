@@ -49,7 +49,11 @@ python -m venv .venv-ml
 pip install -r ml/requirements.txt
 
 # Etapa 1: extracción de características (una sola vez, ~47 minutos)
-python ml/extract_features.py --dataset-dir ".lsa64_cache/extracted/all"
+# Las opciones del detector son las de la extracción con la que se midió el
+# resultado principal de la sección 14.2; omitirlas usa los valores por
+# omisión actuales (modo de video y umbral 0,4), que producen el caché de 3102
+# secuencias de la sección 14.6.5 y tardan unos 65 minutos.
+python ml/extract_features.py --dataset-dir ".lsa64_cache/extracted/all" --running-mode IMAGE --detection-confidence 0.6
 
 # Etapa 2: entrenamiento del modelo que se sirve, con la configuración definitiva (pocos minutos)
 python ml/train_lsa64.py --labels-map ml/lsa64_labels.json --dropout 0.4 --aug-frame-drop 0.30
