@@ -228,3 +228,22 @@ No lo toqué porque es una afirmación sobre la procedencia de una medición aje
 
 La segunda alcanza para que el capítulo sea honesto. La primera es la que deja la tabla
 describiendo el sistema que se entrega.
+
+---
+
+## El PDF de entrega del 03/12/2026, y de qué fuente salió
+
+`docs/tesina/salida/ProvenzanoVidela20261203v01.pdf` — 135 páginas, 40 847 palabras, con
+marcadores de títulos. Subido a la carpeta «1ra entrega tesina» con el nombre que pide la
+facultad, el de `build/postproceso.ps1`: apellidos + fecha + versión. Queda fuera de git, como
+los anteriores (`salida/ProvenzanoVidela*.pdf` está en el `.gitignore`).
+
+**Ojo con la fuente, porque hay dos y no dicen lo mismo.** Este PDF se exportó de
+`docs/tesina/Tesina-TraductorLSA-V2-correcciones.docx`, que viene del `.docx` de Lean con las
+correcciones aplicadas encima. **No** de `salida/Tesina-TraductorLSA.docx`, que es lo que arma
+`build/build.js` a partir de `docs/tesina/capitulos/`. Esa segunda fuente está atrasada: no tiene
+§14.6.5 escrita, ni los valores por defecto nuevos, ni la numeración con campos.
+
+Si alguien corre `postproceso.ps1` tal cual, va a regenerar el PDF desde la fuente vieja y a
+perder todo eso sin que falle nada. Antes de volver a usar ese pipeline hay que poner
+`capitulos/` al día, o exportar desde el `.docx` corregido como se hizo acá.
