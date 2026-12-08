@@ -48,7 +48,11 @@ MODELS_DIR = BASE_DIR / "backend" / "models"
 #   2. la BiLSTM de LSA64, si el .pt está presente (señas dinámicas, 64 clases)
 #   3. el .joblib de scikit-learn (señas estáticas del dataset propio)
 # El formato lo resuelve `modelos/factory.py` por la extensión del archivo.
-_MODELO_LSTM = MODELS_DIR / "modelo_lsa64_lstm.pt"
+# Se sirve el entrenado con la extracción original (IMAGE, umbral 0,6): 83,95 %
+# sobre S01 y S02. `modelo_lsa64_lstm.pt` mide 86,90 %, pero se entrenó con la
+# extracción nueva (VIDEO, 0,4) mientras el backend detecta en IMAGE, y esa
+# combinación no está evaluada. La mejora se informa en la sección 14.6.5.
+_MODELO_LSTM = MODELS_DIR / "modelo_lsa64_lstm.imagen06.pt"
 RUTA_MODELO = Path(
     os.getenv("LSA_MODEL_PATH")
     or (_MODELO_LSTM if _MODELO_LSTM.exists() else MODELS_DIR / "modelo_lse.joblib")

@@ -84,12 +84,13 @@ NUM_HANDS = 2  # slots fijos: [izquierda, derecha]
 # extraccion y en servido: cambiarla en un solo lado desalinea las features sin
 # que FEATURE_VERSION se entere (versiona el esquema, no al detector).
 # Nota: en IMAGE, min_tracking_confidence no tiene ningun efecto.
-# Umbral de deteccion. 0,4 y no 0,6: medido sobre los 3200 videos de LSA64,
-# bajarlo sube la retencion de cuadros con mano y recupera 241 de las 338
-# secuencias que se descartaban (ml/reports/deteccion_barrido.json). Vale para
-# la extraccion Y para el backend: el modelo servido se entreno con 0,4, asi
-# que detectar en vivo con 0,6 seria alimentarlo con otra distribucion.
-DEFAULT_DETECTION_CONFIDENCE = 0.4
+# Umbral de deteccion. 0,6 y no 0,4: el modelo servido se entreno con la
+# extraccion original (IMAGE, 0,6), asi que detectar en vivo con 0,4 seria
+# alimentarlo con otra distribucion. En modo VIDEO, bajarlo a 0,4 recupera 241
+# de las 338 secuencias descartadas y mide mejor (deteccion_barrido.json,
+# seccion 14.6.5), pero ese modelo no es el que se sirve: para reproducir esa
+# extraccion hay que pasar --detection-confidence 0.4 explicito.
+DEFAULT_DETECTION_CONFIDENCE = 0.6
 
 # Modo del detector. Hay DOS defaults porque los dos usos son distintos:
 #
