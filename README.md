@@ -1,11 +1,59 @@
-# Traductor LSA — Proyecto base (tesina)
+# Traductor de Lengua de Señas Argentina
 
-Implementación de la arquitectura cliente/backend/modelo definida en
-`docs/ARQUITECTURA.md`, a partir del diagrama de arquitectura y del diagrama de
-clases/secuencia provistos. Corrige los problemas detectados en el análisis
-del prototipo de escritorio previo (ver ese informe): soporte de dos manos,
-normalización de landmarks, separación real entre señas estáticas y
-dinámicas, y comparación explícita Random Forest vs. red neuronal.
+Tesina de grado — Universidad Champagnat, 2026.
+Leandro Provenzano y Jonatan Videla.
+
+Aplicación web que reconoce señas aisladas de la LSA desde la cámara y muestra
+su traducción al castellano escrito. El cliente captura el video; un backend en
+Python con FastAPI extrae los 21 landmarks de cada mano con MediaPipe y arma un
+vector de 138 características por cuadro; una red neuronal recurrente
+bidireccional (BiLSTM), entrenada con PyTorch sobre el dataset público LSA64
+(3200 videos, 64 señas, 10 personas), clasifica la secuencia.
+
+## Resultados
+
+Medidos con validación **leave-one-subject-out**: diez modelos, cada uno
+evaluado sobre una persona que nunca vio durante el entrenamiento.
+
+| Extracción de características | Exactitud (LOSO) | Sobre los 3200 videos | Reporte |
+|---|---|---|---|
+| Original — MediaPipe en modo imagen, umbral 0,6 (**es la que sirve el sistema**) | **81,7 % ± 7,9 %** | 73,2 % | `ml/reports/loso_do40_fd30.json` |
+| Nueva — modo video, umbral 0,4 (mejora medida, todavía no desplegada) | **88,0 % ± 4,8 %** | 85,3 % | `ml/reports/loso_video_conf04.json` |
+
+Las dos columnas de exactitud miden cosas distintas. La primera se calcula sobre
+las secuencias en las que MediaPipe llega a detectar las manos. La segunda cuenta
+como error los videos descartados por esa detección, así que es la cifra que
+corresponde al dataset completo.
+
+## El sistema desplegado
+
+| Componente | Dirección pública |
+|---|---|
+| Interfaz web (sitio estático en Vercel) | https://frontend-theta-ten-45.vercel.app |
+| Servicio de inferencia (túnel TLS) | https://freeing-harmless-senator.ngrok-free.dev |
+
+El túnel se levanta a demanda y la dirección cambia al reiniciarlo: si no
+responde, el servicio no está corriendo.
+
+## Pruebas
+
+225 pruebas automáticas entre `tests/` y `ml/tests/`. Corren en cada push, en
+`.github/workflows/pruebas.yml`.
+
+```bash
+pytest tests ml/tests -q
+```
+
+## Punto de partida
+
+El proyecto partió del prototipo de escritorio de
+[Shadow026 (2025)](https://github.com/Shadow026/Traductor_de_Se-as). La Tabla 10
+de la tesina delimita, componente por componente, qué se heredó de ahí y qué es
+aporte propio.
+
+## Licencia
+
+MIT — ver [LICENSE](LICENSE).
 
 ## Estructura
 

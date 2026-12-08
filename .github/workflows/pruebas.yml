@@ -1,7 +1,7 @@
 # Ejecución automática de las pruebas en cada envío al repositorio (sección
 # 13.1.3 de la tesina). Dos trabajos independientes:
 #
-#   pruebas    las 132 pruebas de pytest (tests/ y ml/tests/)
+#   pruebas    las 225 pruebas de pytest (tests/ y ml/tests/)
 #   documento  los controles editoriales de docs/tesina/build/verificar.py
 #
 # El segundo no necesita dependencias, así que corre en segundos y avisa de un
