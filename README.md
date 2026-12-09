@@ -590,7 +590,7 @@ pip install -r requirements-dev.txt
 pytest tests/ ml/tests/ -v
 ```
 
-**222 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
+**225 tests, ninguno salteado.** Cubren el módulo de features (invarianza a
 traslación/escala, slots estables por mano), la carga y validación de modelos, el
 suavizado temporal con aislamiento entre conexiones, el pipeline de LSA64 (splits, caché,
 augmentation, línea base), los orígenes permitidos y el arnés de medición en tiempo real
